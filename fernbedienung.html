@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c1013">
+<title>Ride Europe – Fernbedienung</title>
+<style>
+:root{--bg:#0c1013;--panel:#151d22;--line:#26323a;--text:#eef2f4;--muted:#8d9aa3;--acc:#e8572a;--ok:#5cc98a;--warn:#f4a259}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:active{transform:scale(.97)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+header b{font-size:15px;letter-spacing:.04em} header b span{color:var(--acc)}
+#st{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#st i{width:10px;height:10px;border-radius:50%;background:var(--warn);display:inline-block}
+#st.on i{background:var(--ok)} #st.off i{background:#c0392b}
+main{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.pane[hidden]{display:none!important}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v{background:var(--panel);border-radius:12px;padding:8px 12px}
+.v small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.v b{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+.v span{font-size:13px;color:var(--muted);margin-left:3px}
+.v.big{grid-column:span 2;text-align:center} .v.big b{font-size:56px}
+.gap{grid-column:span 2;text-align:center;background:var(--panel);border-radius:12px;padding:8px}
+.gap b{font-size:34px} .gap div{font-size:13px;color:var(--muted)}
+.wk{grid-column:span 2;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.wk b{font-size:34px} .wk div{flex:1;font-size:13px;color:var(--muted)}
+.shift{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.shift button{font-size:22px;font-weight:700;padding:26px 8px;border-radius:18px}
+.shift .up{background:#2a3640} .shift .dn{background:#2a3640}
+.gear{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:86px}
+.gear b{font-size:40px;line-height:1} .gear span{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap} .row button{flex:1}
+h3{margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{padding:12px 4px;font-size:14px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
+nav button{padding:12px}
+.msg{background:var(--panel);border-radius:12px;padding:14px;line-height:1.5;color:#c9d2d7}
+.hint{font-size:13px;color:var(--muted);line-height:1.4;margin:0}
+.wide{grid-column:span 2}
+</style>
+</head>
+<body>
+<header><b>RIDE <span>EUROPE</span></b><div id="st"><i></i><span id="stT">Verbinde …</span></div></header>
+<main>
+  <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
+  <section class="pane" id="pRide">
+    <div class="vals">
+      <div class="wk" id="wk" hidden><b id="wkSoll">–</b><div id="wkInfo"></div><button id="wkM" aria-label="5 Watt weniger">−5</button><button id="wkP" aria-label="5 Watt mehr">+5</button></div>
+      <div class="v big"><small>Leistung</small><b id="vP">–</b><span>W</span></div>
+      <div class="v"><small>Tempo</small><b id="vV">–</b><span>km/h</span></div>
+      <div class="v"><small>Trittfrequenz</small><b id="vC">–</b><span>U/min</span></div>
+      <div class="v"><small>Steigung</small><b id="vG">–</b><span>%</span></div>
+      <div class="v"><small>Zeit</small><b id="vT">–</b></div>
+      <div class="v wide"><small>Strecke</small><b id="vD">–</b><span id="vDt"></span></div>
+      <div class="gap" id="gapBox"><b id="vGap">–</b><div id="vGapL"></div></div>
+    </div>
+    <div class="shift" id="shiftBox" style="margin-top:12px">
+      <button class="dn" id="sDn">leichter</button>
+      <div class="gear"><b id="vGear">–</b><span id="vGearS"></span></div>
+      <button class="up" id="sUp">schwerer</button>
+    </div>
+    <p class="hint" id="chainHint" hidden style="margin-top:8px">Kettenschaltung: Du schaltest am Rad.</p>
+    <div class="row" style="margin-top:12px"><button id="bStart">Start</button><button id="bPause">Pause</button></div>
+  </section>
+  <section class="pane" id="pCtl" hidden>
+    <h3>Im Bild</h3>
+    <div class="seg" id="sView"><button data-v="3d">Karte</button><button data-v="street">Straßenfotos</button><button data-v="side">Nebenbei</button></div>
+    <h3>Kartenart</h3>
+    <div class="seg" id="sMap"><button data-s="sat">Luftbild</button><button data-s="etopo">Gelände</button><button data-s="osm">Straßen</button><button data-s="topo">Topo</button></div>
+    <h3>Ansicht am Laptop</h3>
+    <div class="seg" id="sLay"><button data-l="l-video">Standard</button><button data-l="l-over">Vollbild</button><button data-l="l-split">Geteilt</button><button data-l="l-dash">Kacheln</button></div>
+    <h3>Bilder</h3>
+    <div class="row"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad">Straßenfoto fährt rückwärts: ausblenden</button></div>
+    <p class="hint" style="margin-top:10px">Diese Seite bleibt mit dem Rollentrainer verbunden, solange er am Laptop offen ist. Der Bildschirm des Handys bleibt dabei an.</p>
+  </section>
+</main>
+<nav><button id="tRide" aria-pressed="true">Fahren</button><button id="tCtl" aria-pressed="false">Steuern</button></nav>
+<script>
+const $ = id => document.getElementById(id);
+const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
+let target = (location.hash.match(/rideeurope-[a-z0-9]+/) || [])[0] || null;
+try { if (target) localStorage.setItem('re-target', target); else target = localStorage.getItem('re-target'); } catch(e){}
+let peer = null, conn = null, last = null, retryT = null, lastWkI = null;
+const mmss = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const fmt = (x, d = 0) => x == null || !isFinite(x) ? '–' : Number(x).toLocaleString('de-DE', {minimumFractionDigits:d, maximumFractionDigits:d});
+function status(t, cls){ $('stT').textContent = t; $('st').className = cls || ''; }
+function loadLib(){ return new Promise((res, rej) => { if (window.Peer) return res(); let i = 0; const next = () => { if (i >= LIBS.length) return rej(); const s = document.createElement('script'); s.src = LIBS[i++]; s.onload = () => window.Peer ? res() : next(); s.onerror = next; document.head.append(s); }; next(); }); }
+async function start(){
+  if (!target){ $('noId').hidden = false; status('Nicht verbunden', 'off'); return; }
+  status('Verbinde …');
+  try { await loadLib(); } catch(e){ status('Kein Internet?', 'off'); retry(); return; }
+  if (!peer || peer.destroyed){ peer = new Peer(); peer.on('open', connect); peer.on('error', err => { status(err && err.type === 'peer-unavailable' ? 'Rollentrainer nicht offen' : 'Verbindungsproblem', 'off'); retry(); }); peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} }); }
+  else if (peer.open) connect();
+}
+function connect(){
+  if (conn && conn.open) return;
+  conn = peer.connect(target, {reliable: true});
+  conn.on('open', () => { status('Verbunden', 'on'); clearTimeout(retryT); });
+  conn.on('data', d => { if (d && d.t === 'st') show(d); });
+  conn.on('close', () => { status('Getrennt, verbinde neu …', 'off'); retry(); });
+  conn.on('error', () => retry());
+}
+function retry(){ clearTimeout(retryT); retryT = setTimeout(start, 3000); }
+function send(c, extra){ if (conn && conn.open) conn.send(Object.assign({t:'cmd', c}, extra || {})); if (navigator.vibrate) navigator.vibrate(18); }
+function show(d){
+  last = d;
+  $('vP').textContent = fmt(d.P); $('vV').textContent = fmt(d.v, 1); $('vC').textContent = d.cad == null ? '–' : fmt(d.cad); $('vG').textContent = fmt(d.grade, 1);
+  $('vT').textContent = mmss(d.elapsed); $('vD').textContent = fmt(d.dist, 1); $('vDt').textContent = ` von ${fmt(d.total, 1)} km`;
+  $('vGap').textContent = d.gap; $('vGapL').textContent = d.gapL;
+  $('vGear').textContent = d.vshift ? `${d.gear}/${d.gears}` : '–'; $('vGearS').textContent = d.vshift ? `${d.ring} × ${d.cog}` : 'am Rad';
+  $('shiftBox').hidden = !d.vshift; $('chainHint').hidden = d.vshift;
+  $('bStart').hidden = !(d.startCard || (d.paused && d.started)); $('bStart').textContent = d.startCard ? 'Start (Countdown)' : 'Weiter';
+  $('bPause').hidden = !d.started || d.finished; $('bPause').textContent = d.paused ? 'Weiter' : 'Pause';
+  const w = d.wk; $('wk').hidden = !w;
+  if (w){ $('wkSoll').textContent = w.soll + ' W'; $('wkInfo').textContent = w.free ? 'Training mit fester Wattzahl' : `Abschnitt ${w.i}/${w.n} · noch ${mmss(w.left)}` + (w.next != null ? ` · danach ${w.next} W` : '');
+    $('wkM').hidden = $('wkP').hidden = !w.free;
+    if (lastWkI != null && w.i !== lastWkI && navigator.vibrate) navigator.vibrate([120, 80, 120]); lastWkI = w.i; } else lastWkI = null;
+  for (const b of $('sView').children) b.setAttribute('aria-pressed', b.dataset.v === d.view);
+  for (const b of $('sMap').children) b.setAttribute('aria-pressed', d.view === '3d' && b.dataset.s === d.mapStyle);
+  for (const b of $('sLay').children) b.setAttribute('aria-pressed', b.dataset.l === d.layout);
+  $('sView').style.opacity = $('sMap').style.opacity = d.mode === 'gpx' ? 1 : .4;
+  $('bPhotos').textContent = d.phOn ? 'Bilder ausschalten' : 'Bilder einschalten'; $('bSvBad').hidden = !d.street;
+}
+$('sUp').onclick = () => send('shift', {d: 1}); $('sDn').onclick = () => send('shift', {d: -1});
+$('bPause').onclick = () => send('pause'); $('bStart').onclick = () => send('start');
+$('wkM').onclick = () => send('wk', {d: -1}); $('wkP').onclick = () => send('wk', {d: 1});
+$('sView').onclick = e => { const b = e.target.closest('[data-v]'); if (b) send('view', {v: b.dataset.v}); };
+$('sMap').onclick = e => { const b = e.target.closest('[data-s]'); if (b) send('map', {s: b.dataset.s}); };
+$('sLay').onclick = e => { const b = e.target.closest('[data-l]'); if (b) send('layout', {l: b.dataset.l}); };
+$('bPhotos').onclick = () => send('photos'); $('bSvBad').onclick = () => send('svBad');
+const tab = r => { $('pRide').hidden = !r; $('pCtl').hidden = r; $('tRide').setAttribute('aria-pressed', r); $('tCtl').setAttribute('aria-pressed', !r); };
+$('tRide').onclick = () => tab(true); $('tCtl').onclick = () => tab(false);
+// Bildschirm anlassen
+let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch(e){} };
+document.addEventListener('click', wake); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ wake(); if (!conn || !conn.open) start(); } });
+start();
+</script>
+</body>
+</html>
