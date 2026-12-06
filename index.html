@@ -194,6 +194,10 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finish.photo::before{content:'';position:absolute;inset:0;background:rgba(6,9,11,.62);backdrop-filter:blur(2px)}
 .finish.photo > *{position:relative}
 /* Trainingsbildschirm */
+.tslide{position:absolute;inset:0;z-index:-1;overflow:hidden;display:none} .tpane.show .tslide{display:block}
+.tslide .pl{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;transition:opacity 2s,transform 22s linear} .tslide .pl.on{opacity:.45;transform:scale(1.08)}
+.tpane.show .tb,.tpane.show #tChart{background:rgba(21,29,34,.78);backdrop-filter:blur(3px)}
+.tpane{isolation:isolate}
 .tpane{position:fixed;inset:0;z-index:40;background:#0c1013;color:#eef2f4;display:flex;flex-direction:column;gap:14px;padding:18px 22px}
 .thead{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .thead b{font-size:20px;margin-right:6px} .thead span{flex:1;color:var(--muted);font-size:14px}
 .tbig{display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr 1fr;gap:12px}
@@ -748,7 +752,10 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
   <div class="band b2"><div class="track" id="sb2"></div></div>
 </div>
 <div class="tpane" id="tPane" hidden>
+  <div class="tslide" id="tSlide"><div class="pl"></div><div class="pl"></div></div>
   <div class="thead"><b id="tName">Training</b><span id="tMsg"></span>
+    <div class="seg" role="group" aria-label="Wie die Watt entstehen"><button type="button" data-wkm="erg" title="Der Trainer hält die Watt, deine Trittfrequenz ist frei">Trainer hält Watt</button><button type="button" data-wkm="gear" title="Du schaltest selbst, bis die Watt passen">Selbst schalten</button></div>
+    <button type="button" id="tMinus">−5 W</button><button type="button" id="tPlus">+5 W</button><button type="button" id="tShow" title="Diaschau aus deinen Bildern im Hintergrund">Diaschau</button>
     <button type="button" id="tPause">Pause</button><button type="button" id="tPip" title="Trainingswerte klein über anderen Programmen, z. B. Fernsehen">Mini-Fenster</button><button type="button" id="tBt">Trainer verbinden</button><button type="button" id="tStop">Training beenden</button><button type="button" id="tHome">⌂ Start</button></div>
   <div class="tbig">
     <div class="tb soll"><small>Soll</small><b id="tSoll">–</b><span>Watt</span></div>
@@ -772,7 +779,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <div class="hacts">
         <button type="button" class="hact main ph" id="hRoute"><b>Strecke laden</b><span>GPX-Datei oder Tour-Paket, auf Wunsch mit Video oder Straßenfotos</span></button>
         <button type="button" class="hact ph" id="hTrain"><b>Training</b><span>Feste Wattzahl oder Intervalle, z. B. 5 min 100 W, dann 10 min 150 W</span></button>
-        <button type="button" class="hact ph" id="hDemo"><b>Beispielstrecke</b><span>Fotofahrt Richtung Col d’Izoard, ohne etwas zu laden</span></button>
+        <button type="button" class="hact ph" id="hDemo" hidden><b>Beispielstrecke</b><span>Fotofahrt Richtung Col d’Izoard, ohne etwas zu laden</span></button>
         <button type="button" class="hact" id="hGo" hidden><b>Weiterfahren</b><span id="hGoInfo"></span></button>
       </div>
     </section>
@@ -1545,7 +1552,7 @@ $('wMinus').onclick = () => setWatt(+wattIn.value - 10); $('wPlus').onclick = ()
 let toastT = 0;
 function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 700); }
 function showGear(){ $('gearNum').textContent = `${gear+1} / ${COGS.length}`; $('gearRatio').textContent = `${settings.ring} × ${COGS[gear]}`; $('sGear').textContent = gear+1; $('gDown').disabled = gear === 0; $('gUp').disabled = gear === COGS.length-1; }
-function shift(dir){ if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkTarget() != null){ toast('Im Training regelt der Trainer die Watt'); } const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
+function shift(dir){ if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkErg() != null){ wkAdj(dir > 0 ? 5 : -5); return; } /* im ERG-Training: Schalttasten ändern die Soll-Watt */ const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
 $('gUp').onclick = () => shift(1); $('gDown').onclick = () => shift(-1);
 const gearFactor = () => settings.vshift === false ? 1 : (settings.realCog || 14) / COGS[gear];
 const diffIn = $('diff'); diffIn.value = settings.diff;
@@ -1653,7 +1660,7 @@ function trainerParams(){
 }
 function sendSim(now){
   if (BT.kind !== 'ftms' || !BT.cp) return;
-  const tw = wkTarget();
+  const tw = wkErg();
   if (tw != null){ const w = Math.round(tw); if (w !== lastErg || now - lastErgAt > 5000){ lastErg = w; lastErgAt = now; lastSim = null; cpWrite([0x05, w & 255, (w >> 8) & 255]); } return; }
   if (lastErg != null){ lastErg = null; lastSim = null; }
   const p = trainerParams(), gradeU = clamp(Math.round(p.grade*10000), -4000, 4000), crrU = clamp(Math.round(p.crr*10000), 0, 255), cwU = clamp(Math.round(p.cw*100), 0, 255);
@@ -1664,7 +1671,7 @@ function sendSim(now){
 // ============ Fahrphysik ============
 function currentPower(){ if (BT.kind && performance.now() - BT.last < 3000) return Math.max(0, BT.power ?? 0); if (BT.kind) return 0; return +wattIn.value; }
 function driveSpeed(){ // m/s aus dem Trainertempo, umgerechnet auf den virtuellen Gang
-  if (!settings.cadSpeed || wkTarget() != null || BT.kind !== 'ftms' || BT.speed == null || performance.now() - BT.speedAt > 3000) return null;
+  if (!settings.cadSpeed || wkErg() != null || BT.kind !== 'ftms' || BT.speed == null || performance.now() - BT.speedAt > 3000) return null;
   return BT.speed/3.6 * gearFactor() * (settings.speedCal || 1);
 }
 function physics(dt){
@@ -1982,7 +1989,7 @@ function updateHud(){
   else if (stopped) $('gapL').textContent = 'Stillstand: Zeit angehalten, die Gegner warten';
   const tp = trainerParams(), tg = tp.grade*100;
   const bar = $('tbar'); bar.style.width = clamp((tg+2)/16*100, 3, 100) + '%'; bar.style.background = gradeColor(gradeAt(dist)*settings.diff);
-  if (wkTarget() != null) $('ttext').innerHTML = `Training: Trainer hält <b>${Math.round(wkTarget())} W</b>`; else $('ttext').innerHTML = `${BT.kind === 'ftms' ? 'stellt ein' : 'würde einstellen'}: <b>${tg>0.05?'+':''}${fmt(tg,1)} %</b>` + (BT.kind === 'ftms' ? ` · Rolle ${BT.speed != null && performance.now() - BT.speedAt < 3000 ? fmt(BT.speed,1) + ' km/h' : 'meldet kein Tempo'}` : '');
+  if (wkErg() != null) $('ttext').innerHTML = `Training: Trainer hält <b>${Math.round(wkErg())} W</b>`; else $('ttext').innerHTML = `${BT.kind === 'ftms' ? 'stellt ein' : 'würde einstellen'}: <b>${tg>0.05?'+':''}${fmt(tg,1)} %</b>` + (BT.kind === 'ftms' ? ` · Rolle ${BT.speed != null && performance.now() - BT.speedAt < 3000 ? fmt(BT.speed,1) + ' km/h' : 'meldet kein Tempo'}` : '');
   updateTiles(); updateRank();
 }
 const shortName = r => r.kind === 'own' ? r.name.replace(/ \d.*$/, '') : r.kind === 'bot' ? r.name.replace(/ \(.*$/, '') : r.name.replace(/ \d.*$/, '');
@@ -3561,7 +3568,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '7';
+const PH_VER = '8';
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
@@ -3595,7 +3602,7 @@ function phState(){
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
     view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
-    wk: st && !st.done ? {soll: st.step.w, left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
+    wk: st && !st.done ? {soll: wkTarget(), mode: disp.wkMode || 'erg', left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
 setInterval(() => { if (PH.conns.size) phSend(); }, 300);
@@ -3616,7 +3623,8 @@ function phCmd(d){
     case 'svBad': svBlockCur(); break;
     case 'svUnblock': svUnblock(false); break;
     case 'panels': if (layout !== 'l-over') setLayout('l-over'); else toggleOvHide(); break;
-    case 'wk': if (wk && wk.steps.length === 1){ wk.steps[0].w = clamp(wk.steps[0].w + (d.d > 0 ? 5 : -5), 30, 800); lastErg = null; toast(`Soll ${wk.steps[0].w} W`); } break;
+    case 'wk': wkAdj(d.d > 0 ? 5 : -5); break;
+    case 'wkMode': setWkMode(d.m === 'gear' ? 'gear' : 'erg'); break;
   }
   phSend();
 }
@@ -3673,13 +3681,14 @@ if (disp.splash !== 'off') showSplash();
 
 // ============ Trainingsbildschirm ============
 function tPaneUpdate(st){
-  const P = currentPower(), free = wk.steps.length === 1 && wk.steps[0].min >= 600, dev = (P - st.step.w)/Math.max(1, st.step.w);
-  $('tSoll').textContent = st.step.w; $('tIst').textContent = Math.round(P);
+  const P = currentPower(), free = wk.steps.length === 1 && wk.steps[0].min >= 600, dev = (P - wkTarget())/Math.max(1, wkTarget());
+  $('tSoll').textContent = wkTarget(); $('tIst').textContent = Math.round(P);
   $('tIst').parentElement.classList.toggle('off', started && Math.abs(dev) > 0.12); $('tIst').parentElement.classList.toggle('ok', started && Math.abs(dev) <= 0.12);
   $('tLeft').textContent = free ? '–' : mmss(st.left); $('tLeftSub').textContent = free ? 'frei' : `Abschnitt ${st.i + 1} von ${wk.steps.length}`;
   const cad = cadence(); $('tCad').textContent = cad.v ? Math.round(cad.v) : '–';
   const T = wkTotal(wk)*60; $('tTime').textContent = mmss(elapsed); $('tTimeSub').textContent = free ? `Ø ${Math.round(energy/Math.max(1, elapsed))} W` : `noch ${mmss(Math.max(0, T - elapsed))} von ${mmss(T)}`;
-  $('tMsg').textContent = !started ? (BT.kind ? 'Tritt los, dann startet das Training.' : 'Kein Trainer verbunden: Enter drückt den Start, die Watt kommen vom Regler.') : (paused || autoPaused) ? 'Pause: alles angehalten' : '';
+  const how = !BT.kind ? 'Kein Trainer verbunden' : BT.kind !== 'ftms' ? 'Leistungsmesser: Watt selbst halten' : disp.wkMode === 'gear' ? 'Selbst schalten: Gang wählen, bis die Watt passen' : `Trainer hält ${wkTarget()} W, Trittfrequenz frei (z. B. 85–95)`;
+  $('tMsg').textContent = [how, (!started ? (BT.kind ? 'Tritt los, dann startet das Training.' : 'Kein Trainer verbunden: Enter drückt den Start, die Watt kommen vom Regler.') : (paused || autoPaused) ? 'Pause: alles angehalten' : '')].filter(Boolean).join(' · ');
   $('tNext').textContent = free ? 'Freies Fahren: Der Trainer hält die Wattzahl. Ändern über ⌂ Start → Training.' : st.next ? `Danach: ${mmss(st.next.min*60)} min mit ${st.next.w} W` : 'Danach: geschafft!';
   $('tBt').hidden = !!BT.kind; $('tPause').textContent = paused ? 'Weiter' : 'Pause';
   const now = performance.now(); if (now - tChartAt > 400){ tChartAt = now; tDrawChart(free); }
@@ -3702,6 +3711,13 @@ function tDrawChart(free){
   c.fillStyle = '#7d8b94'; c.fillText(mmss(T0), pad, H - 6); const e = mmss(T1); c.fillText(e, W - 10 - c.measureText(e).width, H - 6);
 }
 $('tPause').onclick = () => togglePause();
+for (const b of document.querySelectorAll('[data-wkm]')) b.onclick = () => setWkMode(b.dataset.wkm);
+$('tMinus').onclick = () => wkAdj(-5); $('tPlus').onclick = () => wkAdj(5);
+let tShowT = 0, tShowK = 0, tShowB = 0;
+function tShowStep(){ const imgs = (typeof RIDE_IMGS !== 'undefined' ? RIDE_IMGS : []).concat(SPLASH_IMGS.filter((_, i) => i % 3 === 0)), els = $('tSlide').children;
+  tShowB ^= 1; const el = els[tShowB]; el.style.transition = 'none'; el.style.transform = 'scale(1)'; el.style.backgroundImage = `url(${imgs[tShowK++ % imgs.length]})`; void el.offsetWidth; el.style.transition = ''; el.classList.add('on'); els[tShowB ^ 1].classList.remove('on'); }
+function setTShow(on){ disp.tShow = on; store.set('disp', disp); $('tPane').classList.toggle('show', on); $('tShow').setAttribute('aria-pressed', on); clearInterval(tShowT); if (on){ tShowK = Math.floor(Math.random()*20); tShowStep(); tShowT = setInterval(tShowStep, 20000); } }
+$('tShow').onclick = () => setTShow(!disp.tShow);
 $('tPip').onclick = () => $('pipBtn').click();
 $('tBt').onclick = () => $('btBtn').click();
 $('tStop').onclick = () => { const done = $('tStop').textContent === 'Schließen'; stopWk(done ? '' : 'Training beendet'); tMode = false; showHome(); };
@@ -4314,7 +4330,11 @@ function wkState(){
   for (; i < wk.steps.length; i++){ const d = wk.steps[i].min*60; if (t < d) return {i, step: wk.steps[i], left: d - t, part: t/d, next: wk.steps[i+1]}; t -= d; }
   return {done: true};
 }
-function wkTarget(){ const st = wkState(); return st && !st.done ? st.step.w : null; }
+function wkTarget(){ const st = wkState(); return st && !st.done ? Math.max(30, st.step.w + (wk.off || 0)) : null; }
+function wkErg(){ return disp.wkMode === 'gear' ? null : wkTarget(); } // ERG: Trainer hält die Watt · Gang: du regelst selbst mit den Gängen
+function wkAdj(dw){ if (!wk) return; wk.off = clamp((wk.off || 0) + dw, -300, 300); lastErg = null; toast(`Soll jetzt ${wkTarget()} W` + (wk.off ? ` (${wk.off > 0 ? '+' : ''}${wk.off})` : '')); }
+function setWkMode(m){ disp.wkMode = m; store.set('disp', disp); lastErg = null; lastSim = null; for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === m);
+  toast(m === 'gear' ? 'Selbst schalten: Gänge wählen, bis die Watt passen' : 'ERG: Der Trainer hält die Watt, egal wie schnell du trittst'); }
 function drawWk(cv, w, prog){
   const c = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1; if (!W) return;
   if (cv.width !== Math.round(W*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); } c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
@@ -4327,10 +4347,11 @@ function trainRoute(){ const L = 500000, pts = []; for (let d = 0; d <= L; d += 
 function startWk(w){
   wk = {name: w.name, steps: w.steps.map(x => ({min: +x.min, w: +x.w}))}; wkDone = false; wkDlg.close(); hideHome(); lastSim = null; wkHist = [];
   tMode = !$('wkOnRoute').checked;
-  if (tMode){ route = trainRoute(); vid.removeAttribute('src'); setMode('gpx'); newRoute(); $('tName').textContent = w.name; $('tStop').textContent = 'Training beenden'; $('tPane').hidden = false; }
+  wk.off = 0; for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg'));
+  if (tMode){ setTShow(!!disp.tShow); route = trainRoute(); vid.removeAttribute('src'); setMode('gpx'); newRoute(); $('tName').textContent = w.name; $('tStop').textContent = 'Training beenden'; $('tPane').hidden = false; }
   $('wkBar').hidden = $('wkHud').hidden = false; toast(`Training „${w.name}“: Es startet, sobald du losfährst`); requestAnimationFrame(resize);
 }
-function stopWk(msg){ wk = null; $('tPane').hidden = true; $('wkBar').hidden = $('wkHud').hidden = true; lastSim = null; if (msg) toast(msg); requestAnimationFrame(resize); }
+function stopWk(msg){ clearInterval(tShowT); wk = null; $('tPane').hidden = true; $('wkBar').hidden = $('wkHud').hidden = true; lastSim = null; if (msg) toast(msg); requestAnimationFrame(resize); }
 for (const b of document.querySelectorAll('.wkStop')) b.onclick = () => stopWk('Training beendet');
 for (const id of ['wkHud','svBad','photoPop']) $(id).addEventListener('pointerdown', e => e.stopPropagation()); // sonst fängt das Umschauen im Bild den Klick ab
 function wkTick(){
@@ -4339,12 +4360,12 @@ function wkTick(){
       if (tMode && !$('tPane').hidden){ wk = null; lastSim = null; $('wkBar').hidden = $('wkHud').hidden = true; $('tMsg').textContent = sum; $('tNext').textContent = 'Gut gemacht. Mit „Schließen“ geht es zur Startseite.'; $('tStop').textContent = 'Schließen'; } else stopWk(sum); } return; }
   if (started && !paused && !autoPaused && (!wkHist.length || elapsed - wkHist[wkHist.length-1].t >= 1)) wkHist.push({t: elapsed, p: currentPower()});
   if (!$('tPane').hidden) tPaneUpdate(st);
-  const P = currentPower(), off = started && P > 0 && Math.abs(P - st.step.w) > st.step.w*0.12;
-  if (!BT.kind && +wattIn.value !== st.step.w){ wattIn.value = st.step.w; wattIn.dispatchEvent(new Event('input')); }
+  const P = currentPower(), off = started && P > 0 && Math.abs(P - wkTarget()) > wkTarget()*0.12;
+  if (!BT.kind && +wattIn.value !== wkTarget()){ wattIn.value = wkTarget(); wattIn.dispatchEvent(new Event('input')); }
   const free = wk.steps.length === 1 && wk.steps[0].min >= 600, T = wkTotal(wk)*60;
   const info = free ? `Frei fahren mit fester Wattzahl · Ändern über ⌂ Start → Training` + (started ? '' : ' · startet, wenn du losfährst')
     : `${wk.name} · Abschnitt ${st.i + 1}/${wk.steps.length} · noch ${mmss(st.left)}` + (st.next ? ` · danach ${st.next.w} W` : ' · danach geschafft') + (started ? '' : ' · startet, wenn du losfährst');
-  for (const el of [$('wkBar'), $('wkHud')]){ el.querySelector('.wkNow').textContent = `${st.step.w} W`; el.classList.toggle('off', off); el.querySelector('.wkInfo').textContent = info;
+  for (const el of [$('wkBar'), $('wkHud')]){ el.querySelector('.wkNow').textContent = `${wkTarget()} W`; el.classList.toggle('off', off); el.querySelector('.wkInfo').textContent = info;
     el.querySelector('.wkprog').hidden = el.querySelector('canvas').hidden = free;
     if (!free && el.offsetWidth){ el.querySelector('.wkprog i').style.width = (Math.min(1, elapsed/T)*100) + '%'; drawWk(el.querySelector('canvas'), wk, Math.min(1, elapsed/T)); } }
   if (st.left < 5.05 && st.left > 4.95 && st.next) toast(`Gleich: ${st.next.w} W`);
