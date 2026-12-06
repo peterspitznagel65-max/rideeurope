@@ -60,7 +60,7 @@ nav .sp{flex:.3}
 </head>
 <body>
 <div id="app">
-<header><b>RIDE <span>EUROPE</span></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
+<header><b>RIDE <span>EUROPE</span> <small style="color:var(--muted);font-weight:400;font-size:10px">v4</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
 <div class="body">
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
@@ -145,7 +145,7 @@ function show(d){
   for (const b of $('sView').children) b.setAttribute('aria-pressed', b.dataset.v === d.view);
   for (const b of $('sMap').children) b.setAttribute('aria-pressed', d.view === '3d' && b.dataset.s === d.mapStyle);
   const ov = d.target === 'ov'; $('bFit').hidden = !ov;
-  $('sDir').style.opacity = $('zOut').parentElement.style.opacity = d.mapVis ? 1 : .35; if (!d.mapVis){ $('hDir').textContent = 'Karte ausrichten (gerade keine Karte sichtbar)'; }
+  $('sDir').style.opacity = $('zOut').parentElement.style.opacity = d.mapVis ? 1 : .35; if (!d.mapVis){ $('hDir').textContent = 'Keine Karte sichtbar'; $('hZoom').textContent = 'Tipp: Ansicht Vollbild oder Geteilt'; }
   $('hDir').textContent = ov ? 'Kleine Karte ausrichten' : 'Große Karte ausrichten'; $('hZoom').textContent = ov ? 'Kleine Karte zoomen' : 'Große Karte zoomen';
   for (const b of $('sDir').children) b.setAttribute('aria-pressed', b.dataset.f ? d.north === null : b.dataset.n != null ? d.north !== null && (b.dataset.n === '1') === !!d.north : (b.dataset.d === '1') === !!d.map2d);
   $('vZoom').textContent = (d.zoom > 0 ? '+' : '') + (d.zoom || 0);

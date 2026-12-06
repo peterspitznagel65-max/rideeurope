@@ -3553,7 +3553,8 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const phUrl = () => store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html'); // online: eigene Adresse
+const PH_VER = '4';
+const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
   if (PH.lib) return PH.lib;
@@ -3578,7 +3579,7 @@ async function phStart(){
   peer.on('error', err => { if (err && err.type === 'unavailable-id') phSetStatus('Der Rollentrainer ist schon in einem anderen Fenster offen und dort mit dem Handy verbunden. Schließ das andere Fenster.', 'warn');
     else if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) { phSetStatus('Keine Verbindung zum Vermittlungsdienst. Neuer Versuch …', 'warn'); setTimeout(() => { try { peer.destroy(); } catch(e){} PH.peer = null; phStart(); }, 5000); } });
 }
-function mapTarget(){ return (layout === 'l-over' || mode !== 'gpx' || viewSub !== '3d' || layout === 'l-dash') ? 'ov' : 'big'; }
+function mapTarget(){ return (mode === 'gpx' && viewSub === '3d' && layout !== 'l-dash') ? 'big' : 'ov'; } // große Karte nur, wenn sie im großen Bild läuft
 function phState(){
   const st = typeof wkState === 'function' ? wkState() : null, cad = cadence();
   return {t:'st', name: route.name, gear: gear + 1, gears: COGS.length, vshift: settings.vshift !== false, ring: settings.ring, cog: COGS[gear],
@@ -3597,7 +3598,7 @@ function phCmd(d){
     case 'pause': if (started && !finished) togglePause(); break;
     case 'start': if (!$('startCard').hidden) countdown(); else if (paused) togglePause(); break;
     case 'view': if (['3d','street','side'].includes(d.v)){ viewSub = d.v; disp.street = d.v === 'street'; store.set('disp', disp); applyViewSub(); requestAnimationFrame(resize); } break;
-    case 'map': if (MAPSTYLES[d.s]){ setMapStyle(d.s); if (viewSub !== '3d' && mode === 'gpx'){ viewSub = '3d'; disp.street = false; store.set('disp', disp); applyViewSub(); } } break;
+    case 'map': if (MAPSTYLES[d.s]) setMapStyle(d.s); break; // Straßenfotos bleiben, die Kartenart gilt dann für die kleine Karte
     case 'north': if (mapTarget() === 'ov') ovMode(true, !!d.v); else setNorth(!!d.v); break;
     case 'fit': ovMode(false); break;
     case 'map2d': if (mapTarget() === 'ov'){ disp.ov3d = !d.v; store.set('disp', disp); if (!disp.ovDir) ovMode(true); } else set2d(!!d.v); break;
