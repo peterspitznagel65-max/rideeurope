@@ -45,10 +45,30 @@ nav button{padding:12px}
 .msg{background:var(--panel);border-radius:12px;padding:14px;line-height:1.5;color:#c9d2d7}
 .hint{font-size:13px;color:var(--muted);line-height:1.4;margin:0}
 .wide{grid-column:span 2}
+#who{font-size:12px;color:var(--muted);padding:4px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Querformat: Werte links, Schalten groß rechts */
+@media (orientation: landscape){
+  main{flex-direction:row;padding:8px 10px;gap:10px}
+  #pRide{display:grid!important;grid-template-columns:1fr 150px;gap:10px;flex:1;min-height:0}
+  #pRide[hidden]{display:none!important}
+  #pRide .vals{grid-template-columns:repeat(4,1fr);align-content:start;gap:6px}
+  #pRide .v.big{grid-column:span 2} #pRide .v.big b{font-size:42px}
+  #pRide .v b{font-size:24px} #pRide .v.wide{grid-column:span 2}
+  #pRide .gap{grid-column:span 2} #pRide .gap b{font-size:26px}
+  #pRide .wk{grid-column:span 4}
+  .rcol{display:flex;flex-direction:column;gap:8px;min-height:0}
+  #shiftBox{display:flex!important;flex-direction:column;margin:0!important;flex:1}
+  #shiftBox[hidden]{display:none!important}
+  #shiftBox .up{order:1;flex:1} #shiftBox .gear{order:2;padding:4px 0} #shiftBox .dn{order:3;flex:1}
+  #shiftBox button{font-size:20px;padding:10px 6px}
+  .rcol .row{margin:0!important} .rcol .row button{padding:10px 4px}
+  header{padding:6px 12px} nav{padding:6px 10px}
+}
 </style>
 </head>
 <body>
 <header><b>RIDE <span>EUROPE</span></b><div id="st"><i></i><span id="stT">Verbinde …</span></div></header>
+<div id="who"></div>
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
   <section class="pane" id="pRide">
@@ -62,6 +82,7 @@ nav button{padding:12px}
       <div class="v wide"><small>Strecke</small><b id="vD">–</b><span id="vDt"></span></div>
       <div class="gap" id="gapBox"><b id="vGap">–</b><div id="vGapL"></div></div>
     </div>
+    <div class="rcol">
     <div class="shift" id="shiftBox" style="margin-top:12px">
       <button class="dn" id="sDn">leichter</button>
       <div class="gear"><b id="vGear">–</b><span id="vGearS"></span></div>
@@ -69,6 +90,7 @@ nav button{padding:12px}
     </div>
     <p class="hint" id="chainHint" hidden style="margin-top:8px">Kettenschaltung: Du schaltest am Rad.</p>
     <div class="row" style="margin-top:12px"><button id="bStart">Start</button><button id="bPause">Pause</button></div>
+    </div>
   </section>
   <section class="pane" id="pCtl" hidden>
     <h3>Im Bild</h3>
@@ -112,6 +134,7 @@ function retry(){ clearTimeout(retryT); retryT = setTimeout(start, 3000); }
 function send(c, extra){ if (conn && conn.open) conn.send(Object.assign({t:'cmd', c}, extra || {})); if (navigator.vibrate) navigator.vibrate(18); }
 function show(d){
   last = d;
+  $('who').textContent = `Verbunden mit: ${d.name || 'Rollentrainer'}` + (d.trainer ? ' · Trainer verbunden' : ' · ohne Trainer, Watt vom Regler am Laptop');
   $('vP').textContent = fmt(d.P); $('vV').textContent = fmt(d.v, 1); $('vC').textContent = d.cad == null ? '–' : fmt(d.cad); $('vG').textContent = fmt(d.grade, 1);
   $('vT').textContent = mmss(d.elapsed); $('vD').textContent = fmt(d.dist, 1); $('vDt').textContent = ` von ${fmt(d.total, 1)} km`;
   $('vGap').textContent = d.gap; $('vGapL').textContent = d.gapL;
