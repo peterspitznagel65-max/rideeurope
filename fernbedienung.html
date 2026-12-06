@@ -81,8 +81,8 @@ nav .sp{flex:.3}
     <h3>Ansicht am Laptop</h3><h3>Bilder</h3>
     <div class="seg" id="sLay"><button data-l="l-video">Standard</button><button data-l="l-over">Vollbild</button><button data-l="l-split">Geteilt</button><button data-l="l-dash">Kacheln</button></div>
     <div class="seg"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad">Foto fährt rückwärts</button></div>
-    <h3>Karte ausrichten</h3><h3>Karte zoomen</h3>
-    <div class="seg" id="sDir"><button data-n="0">Fahrt&shy;richtung</button><button data-n="1">Norden oben</button><button data-d="0">3D</button><button data-d="1">2D</button></div>
+    <h3 id="hDir">Karte ausrichten</h3><h3 id="hZoom">Karte zoomen</h3>
+    <div class="seg" id="sDir"><button data-f="1" id="bFit">Ganze Strecke</button><button data-n="0">Fahrt&shy;richtung</button><button data-n="1">Norden oben</button><button data-d="0">3D</button><button data-d="1">2D</button></div>
     <div class="seg"><button id="zOut">− weiter weg</button><b id="vZoom" style="display:flex;align-items:center;justify-content:center;font-size:18px">0</b><button id="zIn">+ näher</button></div>
   </section>
 </main>
@@ -135,15 +135,19 @@ function show(d){
   $('vGap').textContent = d.gap; $('vGapL').textContent = d.gapL;
   $('vGear').textContent = d.vshift ? `${d.gear}/${d.gears}` : '–'; $('vGearS').textContent = d.vshift ? `${d.ring} × ${d.cog}` : 'am Rad';
   $('shiftCol').classList.toggle('chain', !d.vshift);
-  $('bStart').hidden = !(d.startCard || (d.paused && d.started)); $('bStart').textContent = d.startCard ? 'Start' : 'Weiter';
-  $('bPause').hidden = !d.started || d.finished; $('bPause').textContent = d.paused ? 'Weiter' : 'Pause';
+  $('bStart').hidden = !d.startCard; $('bStart').textContent = 'Start';
+  $('bPause').hidden = d.startCard || !d.started || d.finished;
+  $('bPause').textContent = d.autoPaused ? 'Pause: tritt los' : d.paused ? 'Weiter' : 'Pause'; $('bPause').disabled = !!d.autoPaused;
   const w = d.wk; $('wk').hidden = !w; $('pRide').classList.toggle('wk', !!w);
   if (w){ $('wkSoll').textContent = w.soll + ' W'; $('wkInfo').textContent = w.free ? 'Training mit fester Wattzahl' : `Abschnitt ${w.i}/${w.n} · noch ${mmss(w.left)}` + (w.next != null ? ` · danach ${w.next} W` : '');
     $('wkM').hidden = $('wkP').hidden = !w.free;
     if (lastWkI != null && w.i !== lastWkI && navigator.vibrate) navigator.vibrate([120, 80, 120]); lastWkI = w.i; } else lastWkI = null;
   for (const b of $('sView').children) b.setAttribute('aria-pressed', b.dataset.v === d.view);
   for (const b of $('sMap').children) b.setAttribute('aria-pressed', d.view === '3d' && b.dataset.s === d.mapStyle);
-  for (const b of $('sDir').children) b.setAttribute('aria-pressed', b.dataset.n != null ? (b.dataset.n === '1') === !!d.north : (b.dataset.d === '1') === !!d.map2d);
+  const ov = d.target === 'ov'; $('bFit').hidden = !ov;
+  $('sDir').style.opacity = $('zOut').parentElement.style.opacity = d.mapVis ? 1 : .35; if (!d.mapVis){ $('hDir').textContent = 'Karte ausrichten (gerade keine Karte sichtbar)'; }
+  $('hDir').textContent = ov ? 'Kleine Karte ausrichten' : 'Große Karte ausrichten'; $('hZoom').textContent = ov ? 'Kleine Karte zoomen' : 'Große Karte zoomen';
+  for (const b of $('sDir').children) b.setAttribute('aria-pressed', b.dataset.f ? d.north === null : b.dataset.n != null ? d.north !== null && (b.dataset.n === '1') === !!d.north : (b.dataset.d === '1') === !!d.map2d);
   $('vZoom').textContent = (d.zoom > 0 ? '+' : '') + (d.zoom || 0);
   for (const b of $('sLay').children) b.setAttribute('aria-pressed', b.dataset.l === d.layout);
   $('sView').style.opacity = $('sMap').style.opacity = d.mode === 'gpx' ? 1 : .4;
@@ -155,7 +159,7 @@ $('wkM').onclick = () => send('wk', {d: -1}); $('wkP').onclick = () => send('wk'
 $('sView').onclick = e => { const b = e.target.closest('[data-v]'); if (b) send('view', {v: b.dataset.v}); };
 $('sMap').onclick = e => { const b = e.target.closest('[data-s]'); if (b) send('map', {s: b.dataset.s}); };
 $('sLay').onclick = e => { const b = e.target.closest('[data-l]'); if (b) send('layout', {l: b.dataset.l}); };
-$('sDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n != null) send('north', {v: b.dataset.n === '1'}); else send('map2d', {v: b.dataset.d === '1'}); };
+$('sDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) send('fit'); else if (b.dataset.n != null) send('north', {v: b.dataset.n === '1'}); else send('map2d', {v: b.dataset.d === '1'}); };
 $('zOut').onclick = () => send('zoom', {d: -1}); $('zIn').onclick = () => send('zoom', {d: 1});
 $('bPhotos').onclick = () => send('photos'); $('bSvBad').onclick = () => send('svBad');
 const tab = r => { $('pRide').hidden = !r; $('pCtl').hidden = r; $('tRide').setAttribute('aria-pressed', r); $('tCtl').setAttribute('aria-pressed', !r); };

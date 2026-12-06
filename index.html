@@ -2151,9 +2151,9 @@ function updateMaps(now){
       syncMarkers(mp); syncPhotoMarkers(mp);
       if (now - mp.doneAt > 1000){ mp.doneAt = now; const src = mp.map.getSource('done'); if (src) src.setData(routeGeo(Math.floor(dist/STEP) + 1)); }
       if (!mp.follow && disp.ovDir){
-        const [x, y] = xyAt(dist), [x2, y2] = xyAt(Math.min(route.total, dist + 80)), target = (Math.atan2(x2 - x, y2 - y)*180/Math.PI + 360) % 360;
+        const [x, y] = xyAt(dist), [x2, y2] = xyAt(Math.min(route.total, dist + 80)), target = disp.ovNorth ? 0 : (Math.atan2(x2 - x, y2 - y)*180/Math.PI + 360) % 360;
         let diff = ((target - mp.bearing + 540) % 360) - 180; mp.bearing = (mp.bearing + diff*0.05 + 360) % 360;
-        if (!mp.userMoved) mp.map.jumpTo({center: ll(x, y), bearing: mp.bearing, pitch: 0, zoom: 14.6 + (disp.mapZoom || 0)});
+        if (!mp.userMoved) mp.map.jumpTo({center: ll(x, y), bearing: mp.bearing, pitch: disp.ov3d ? 55 : 0, zoom: 14.6 + (disp.ovZoom || 0)});
       }
       if (mp.follow){
         const [x, y] = xyAt(dist), [x2, y2] = xyAt(Math.min(route.total, dist + 60));
@@ -3578,13 +3578,14 @@ async function phStart(){
   peer.on('error', err => { if (err && err.type === 'unavailable-id') phSetStatus('Der Rollentrainer ist schon in einem anderen Fenster offen und dort mit dem Handy verbunden. Schließ das andere Fenster.', 'warn');
     else if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) { phSetStatus('Keine Verbindung zum Vermittlungsdienst. Neuer Versuch …', 'warn'); setTimeout(() => { try { peer.destroy(); } catch(e){} PH.peer = null; phStart(); }, 5000); } });
 }
+function mapTarget(){ return (layout === 'l-over' || mode !== 'gpx' || viewSub !== '3d' || layout === 'l-dash') ? 'ov' : 'big'; }
 function phState(){
   const st = typeof wkState === 'function' ? wkState() : null, cad = cadence();
   return {t:'st', name: route.name, gear: gear + 1, gears: COGS.length, vshift: settings.vshift !== false, ring: settings.ring, cog: COGS[gear],
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', north: !!disp.mapNorth, map2d: !!disp.map2d, zoom: disp.mapZoom || 0, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
+    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: st.step.w, left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
@@ -3597,9 +3598,10 @@ function phCmd(d){
     case 'start': if (!$('startCard').hidden) countdown(); else if (paused) togglePause(); break;
     case 'view': if (['3d','street','side'].includes(d.v)){ viewSub = d.v; disp.street = d.v === 'street'; store.set('disp', disp); applyViewSub(); requestAnimationFrame(resize); } break;
     case 'map': if (MAPSTYLES[d.s]){ setMapStyle(d.s); if (viewSub !== '3d' && mode === 'gpx'){ viewSub = '3d'; disp.street = false; store.set('disp', disp); applyViewSub(); } } break;
-    case 'north': setNorth(!!d.v); break;
-    case 'map2d': set2d(!!d.v); break;
-    case 'zoom': zoomMap(d.d > 0 ? 1 : -1); break;
+    case 'north': if (mapTarget() === 'ov') ovMode(true, !!d.v); else setNorth(!!d.v); break;
+    case 'fit': ovMode(false); break;
+    case 'map2d': if (mapTarget() === 'ov'){ disp.ov3d = !d.v; store.set('disp', disp); if (!disp.ovDir) ovMode(true); } else set2d(!!d.v); break;
+    case 'zoom': if (mapTarget() === 'ov'){ disp.ovZoom = clamp((disp.ovZoom || 0) + (d.d > 0 ? 1 : -1), -4, 4); store.set('disp', disp); if (!disp.ovDir) ovMode(true, true); } else zoomMap(d.d > 0 ? 1 : -1); break;
     case 'layout': if (['l-video','l-over','l-split','l-dash','l-side'].includes(d.l)) setLayout(d.l); break;
     case 'photos': togglePhotos(); break;
     case 'svBad': svBlockCur(); break;
@@ -3621,7 +3623,7 @@ $('phAuto').onchange = () => store.set('remoteOn', $('phAuto').checked);
 if (store.get('remoteOn', false)) setTimeout(phStart, 1500);
 
 // ============ kleine Karte: ganze Strecke / mitfahren ============
-function ovMode(dir){ disp.ovDir = dir; store.set('disp', disp); $('ovFit').setAttribute('aria-pressed', !dir); $('ovDir').setAttribute('aria-pressed', dir);
+function ovMode(dir, north){ disp.ovDir = dir; if (north != null) disp.ovNorth = north; store.set('disp', disp); $('ovFit').setAttribute('aria-pressed', !dir); $('ovDir').setAttribute('aria-pressed', dir);
   const mp = maps.ov; if (mp && mp.map){ mp.userMoved = false; if (!dir) try { mp.map.jumpTo({bearing:0}); mp.bearing = 0; fitRoute(mp); } catch(e){} } }
 $('ovFit').onclick = () => ovMode(false); $('ovDir').onclick = () => ovMode(true); ovMode(!!disp.ovDir);
 
