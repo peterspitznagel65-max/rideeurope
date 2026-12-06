@@ -119,7 +119,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
     <div id="map3d" class="mlmap" hidden></div>
     <div id="pride" class="pride" hidden><div class="pl"></div><div class="pl"></div><div class="pcap">Fotos: Peter Spitznagel · Höhenprofil nachgebildet</div></div>
     <div id="street" class="street" hidden><div class="sv"></div><div class="sv"></div><div class="svcap" id="svCap"></div><div class="svmsg" id="svMsg" hidden></div><button type="button" class="svbad" id="svBad" title="Taste X">Fährt rückwärts? Diese Aufnahme ausblenden</button></div>
-    <div class="mapctl" id="mapctl" hidden><select id="mapSel" aria-label="Kartenart"><option value="sat">Luftbild</option><option value="etopo">Gelände</option><option value="topo">OpenTopoMap</option><option value="osm">Straßenkarte</option></select><div class="seg" role="group" aria-label="Ansicht der Karte"><button id="m3dB" aria-pressed="true">3D</button><button id="m2dB" aria-pressed="false">2D</button></div><div class="seg" role="group" aria-label="Ausrichtung"><button id="mDir" aria-pressed="true">Fahrtrichtung</button><button id="mNorth" aria-pressed="false">Norden oben</button></div></div>
+    <div class="mapctl" id="mapctl" hidden><div class="seg" role="group" aria-label="Kartenzoom"><button id="mZo" title="Karte weiter weg">−</button><button id="mZi" title="Karte näher heran">+</button></div><select id="mapSel" aria-label="Kartenart"><option value="sat">Luftbild</option><option value="etopo">Gelände</option><option value="topo">OpenTopoMap</option><option value="osm">Straßenkarte</option></select><div class="seg" role="group" aria-label="Ansicht der Karte"><button id="m3dB" aria-pressed="true">3D</button><button id="m2dB" aria-pressed="false">2D</button></div><div class="seg" role="group" aria-label="Ausrichtung"><button id="mDir" aria-pressed="true">Fahrtrichtung</button><button id="mNorth" aria-pressed="false">Norden oben</button></div></div>
     <div class="vtabs" id="vtabs" hidden><div class="seg" role="group" aria-label="Linke Seite"><button id="v3d" aria-pressed="true">Karte</button><button id="vStreet" aria-pressed="false" title="Straßenfotos von Panoramax statt Video: Das Bild wechselt, während du fährst">Straßenfotos</button><button id="vSide" aria-pressed="false">Nebenbei schauen</button></div></div>
     <div id="side" hidden>
       <div class="pick" id="sidePick">
@@ -2153,13 +2153,13 @@ function updateMaps(now){
       if (!mp.follow && disp.ovDir){
         const [x, y] = xyAt(dist), [x2, y2] = xyAt(Math.min(route.total, dist + 80)), target = (Math.atan2(x2 - x, y2 - y)*180/Math.PI + 360) % 360;
         let diff = ((target - mp.bearing + 540) % 360) - 180; mp.bearing = (mp.bearing + diff*0.05 + 360) % 360;
-        if (!mp.userMoved) mp.map.jumpTo({center: ll(x, y), bearing: mp.bearing, pitch: 0, zoom: 14.6});
+        if (!mp.userMoved) mp.map.jumpTo({center: ll(x, y), bearing: mp.bearing, pitch: 0, zoom: 14.6 + (disp.mapZoom || 0)});
       }
       if (mp.follow){
         const [x, y] = xyAt(dist), [x2, y2] = xyAt(Math.min(route.total, dist + 60));
         const target = disp.mapNorth ? 0 : (Math.atan2(x2 - x, y2 - y) * 180/Math.PI + 360) % 360;
         let diff = ((target - mp.bearing + 540) % 360) - 180; mp.bearing = (mp.bearing + diff*0.06 + 360) % 360;
-        mp.map.jumpTo({center: ll(x, y), bearing: mp.bearing, pitch: disp.map2d ? 0 : 70, zoom: disp.map2d ? 15.6 : 16.4, padding:{top: disp.map2d ? 0 : mp.el.clientHeight*0.35, bottom:0, left:0, right:0}});
+        mp.map.jumpTo({center: ll(x, y), bearing: mp.bearing, pitch: disp.map2d ? 0 : 70, zoom: (disp.map2d ? 15.6 : 16.4) + (disp.mapZoom || 0), padding:{top: disp.map2d ? 0 : mp.el.clientHeight*0.35, bottom:0, left:0, right:0}});
       }
     } catch(e){}
   }
@@ -2201,8 +2201,10 @@ $('mEx').oninput = () => { disp.mapEx = +$('mEx').value; $('mExV').textContent =
 function setMapStyle(k){ disp.mapStyle = k; saveDisp(); $('mapSel').value = k; for (const mp of [maps.ov, maps.f3]) if (mp && mp.map) try { mp.styleKey = k; mp.map.setStyle(mapStyle(k)); } catch(e){} }
 function setNorth(n){ disp.mapNorth = n; saveDisp(); $('mDir').setAttribute('aria-pressed', !n); $('mNorth').setAttribute('aria-pressed', n); }
 $('mapSel').value = MAPSTYLES[disp.mapStyle] ? disp.mapStyle : 'sat'; $('mapSel').onchange = () => setMapStyle($('mapSel').value);
+function zoomMap(dz){ disp.mapZoom = clamp((disp.mapZoom || 0) + dz, -4, 3); saveDisp(); toast(`Kartenzoom ${disp.mapZoom > 0 ? '+' : ''}${disp.mapZoom}`); }
 function set2d(on){ disp.map2d = on; saveDisp(); $('m3dB').setAttribute('aria-pressed', !on); $('m2dB').setAttribute('aria-pressed', on); }
 $('m3dB').onclick = () => set2d(false); $('m2dB').onclick = () => set2d(true); set2d(!!disp.map2d);
+$('mZo').onclick = () => zoomMap(-1); $('mZi').onclick = () => zoomMap(1);
 $('mDir').onclick = () => setNorth(false); $('mNorth').onclick = () => setNorth(true); setNorth(!!disp.mapNorth);
 document.querySelectorAll('#mStyle [data-s]').forEach(b => b.onclick = () => { setMapStyle(b.dataset.s); fillDisplay(); });
 $('avList').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (!b) return; settings.avatar = b.dataset.av; store.set('settings', settings); fillDisplay(); });
@@ -3582,7 +3584,7 @@ function phState(){
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
+    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', north: !!disp.mapNorth, map2d: !!disp.map2d, zoom: disp.mapZoom || 0, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: st.step.w, left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
@@ -3595,6 +3597,9 @@ function phCmd(d){
     case 'start': if (!$('startCard').hidden) countdown(); else if (paused) togglePause(); break;
     case 'view': if (['3d','street','side'].includes(d.v)){ viewSub = d.v; disp.street = d.v === 'street'; store.set('disp', disp); applyViewSub(); requestAnimationFrame(resize); } break;
     case 'map': if (MAPSTYLES[d.s]){ setMapStyle(d.s); if (viewSub !== '3d' && mode === 'gpx'){ viewSub = '3d'; disp.street = false; store.set('disp', disp); applyViewSub(); } } break;
+    case 'north': setNorth(!!d.v); break;
+    case 'map2d': set2d(!!d.v); break;
+    case 'zoom': zoomMap(d.d > 0 ? 1 : -1); break;
     case 'layout': if (['l-video','l-over','l-split','l-dash','l-side'].includes(d.l)) setLayout(d.l); break;
     case 'photos': togglePhotos(); break;
     case 'svBad': svBlockCur(); break;

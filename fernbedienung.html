@@ -4,107 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0c1013">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Ride Europe – Fernbedienung</title>
 <style>
 :root{--bg:#0c1013;--panel:#151d22;--line:#26323a;--text:#eef2f4;--muted:#8d9aa3;--acc:#e8572a;--ok:#5cc98a;--warn:#f4a259}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;touch-action:manipulation}
 button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
-button:active{transform:scale(.97)}
-header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
-header b{font-size:15px;letter-spacing:.04em} header b span{color:var(--acc)}
-#st{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
-#st i{width:10px;height:10px;border-radius:50%;background:var(--warn);display:inline-block}
+button:active{transform:scale(.96)}
+/* immer Querformat: im Hochformat wird alles um 90° gedreht */
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (orientation: portrait){ #app{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg)} }
+header{display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line);min-width:0}
+header b{font-size:14px;letter-spacing:.04em;white-space:nowrap} header b span{color:var(--acc)}
+#who{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+#st i{width:9px;height:9px;border-radius:50%;background:var(--warn);display:inline-block}
 #st.on i{background:var(--ok)} #st.off i{background:#c0392b}
-main{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
-.pane[hidden]{display:none!important}
-.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.v{background:var(--panel);border-radius:12px;padding:8px 12px}
-.v small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.v b{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
-.v span{font-size:13px;color:var(--muted);margin-left:3px}
-.v.big{grid-column:span 2;text-align:center} .v.big b{font-size:56px}
-.gap{grid-column:span 2;text-align:center;background:var(--panel);border-radius:12px;padding:8px}
-.gap b{font-size:34px} .gap div{font-size:13px;color:var(--muted)}
-.wk{grid-column:span 2;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px}
-.wk b{font-size:34px} .wk div{flex:1;font-size:13px;color:var(--muted)}
-.shift{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
-.shift button{font-size:22px;font-weight:700;padding:26px 8px;border-radius:18px}
-.shift .up{background:#2a3640} .shift .dn{background:#2a3640}
-.gear{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:86px}
-.gear b{font-size:40px;line-height:1} .gear span{font-size:13px;color:var(--muted)}
-.row{display:flex;gap:8px;flex-wrap:wrap} .row button{flex:1}
-h3{margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.seg button{padding:12px 4px;font-size:14px}
-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
-nav button{padding:12px}
+#bFull{padding:3px 8px;font-size:14px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 92px 30%;gap:8px;padding:8px;min-height:0}
+main{min-height:0;overflow:hidden;position:relative}
 .msg{background:var(--panel);border-radius:12px;padding:14px;line-height:1.5;color:#c9d2d7}
-.hint{font-size:13px;color:var(--muted);line-height:1.4;margin:0}
-.wide{grid-column:span 2}
-#who{font-size:12px;color:var(--muted);padding:4px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Querformat: Werte links, Schalten groß rechts */
-@media (orientation: landscape){
-  main{flex-direction:row;padding:8px 10px;gap:10px}
-  #pRide{display:grid!important;grid-template-columns:1fr 150px;gap:10px;flex:1;min-height:0}
-  #pRide[hidden]{display:none!important}
-  #pRide .vals{grid-template-columns:repeat(4,1fr);align-content:start;gap:6px}
-  #pRide .v.big{grid-column:span 2} #pRide .v.big b{font-size:42px}
-  #pRide .v b{font-size:24px} #pRide .v.wide{grid-column:span 2}
-  #pRide .gap{grid-column:span 2} #pRide .gap b{font-size:26px}
-  #pRide .wk{grid-column:span 4}
-  .rcol{display:flex;flex-direction:column;gap:8px;min-height:0}
-  #shiftBox{display:flex!important;flex-direction:column;margin:0!important;flex:1}
-  #shiftBox[hidden]{display:none!important}
-  #shiftBox .up{order:1;flex:1} #shiftBox .gear{order:2;padding:4px 0} #shiftBox .dn{order:3;flex:1}
-  #shiftBox button{font-size:20px;padding:10px 6px}
-  .rcol .row{margin:0!important} .rcol .row button{padding:10px 4px}
-  header{padding:6px 12px} nav{padding:6px 10px}
-}
+/* Fahren */
+#pRide{height:100%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1.4fr 1fr 1fr;gap:6px}
+.v{background:var(--panel);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden}
+.v small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.v b{font-size:clamp(18px,6.2vh,34px);font-variant-numeric:tabular-nums;line-height:1.05}
+.v span{font-size:12px;color:var(--muted);margin-left:2px}
+.v.big b{font-size:clamp(30px,13vh,72px)}
+.v.gap{align-items:center;text-align:center} .v.gap b{font-size:clamp(22px,9vh,46px)} .v.gap div{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wkb{grid-column:span 3;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:4px 10px;display:flex;align-items:center;gap:8px}
+.wkb b{font-size:clamp(20px,8vh,36px)} .wkb div{flex:1;font-size:12px;color:var(--muted)}
+#pRide.wk{grid-template-rows:auto 1.3fr 1fr 1fr}
+/* Steuern */
+#pCtl{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto 1fr auto 1fr;gap:4px 10px}
+h3{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);align-self:end}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;min-height:0;min-width:0}
+.seg button{padding:4px 2px;font-size:clamp(11px,3.4vh,14px);overflow-wrap:anywhere;hyphens:auto;line-height:1.2;min-width:0}
+/* mittlere Spalte */
+nav{display:flex;flex-direction:column;gap:6px}
+nav button{flex:1;padding:4px;font-size:14px}
+nav .sp{flex:.3}
+/* Schaltspalte ganz rechts */
+#shiftCol{position:relative;display:grid;grid-template-rows:1fr auto 1fr;gap:6px;border-radius:18px;overflow:hidden}
+#shiftCol::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.08;background:center/80% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23fff'%3E%3Cpath d='M50 18a32 32 0 1 0 0 64a32 32 0 1 0 0-64zm0 20a12 12 0 1 1 0 24a12 12 0 1 1 0-24z'/%3E%3Cg id='t'%3E%3Crect x='45' y='4' width='10' height='18' rx='2'/%3E%3C/g%3E%3Cuse href='%23t' transform='rotate(30 50 50)'/%3E%3Cuse href='%23t' transform='rotate(60 50 50)'/%3E%3Cuse href='%23t' transform='rotate(90 50 50)'/%3E%3Cuse href='%23t' transform='rotate(120 50 50)'/%3E%3Cuse href='%23t' transform='rotate(150 50 50)'/%3E%3Cuse href='%23t' transform='rotate(180 50 50)'/%3E%3Cuse href='%23t' transform='rotate(210 50 50)'/%3E%3Cuse href='%23t' transform='rotate(240 50 50)'/%3E%3Cuse href='%23t' transform='rotate(270 50 50)'/%3E%3Cuse href='%23t' transform='rotate(300 50 50)'/%3E%3Cuse href='%23t' transform='rotate(330 50 50)'/%3E%3C/g%3E%3C/svg%3E")}
+#shiftCol button{position:relative;font-size:clamp(18px,7vh,30px);font-weight:800;border-radius:18px;background:rgba(42,54,64,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#shiftCol button small{font-size:12px;font-weight:400;color:var(--muted)}
+#sUp{border-color:rgba(232,87,42,.6)}
+.gear{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gear b{font-size:clamp(26px,11vh,52px);line-height:1} .gear span{font-size:12px;color:var(--muted)}
+#shiftCol.chain button{display:none} #shiftCol.chain{grid-template-rows:1fr} #shiftCol.chain .gear b{font-size:20px}
 </style>
 </head>
 <body>
-<header><b>RIDE <span>EUROPE</span></b><div id="st"><i></i><span id="stT">Verbinde …</span></div></header>
-<div id="who"></div>
+<div id="app">
+<header><b>RIDE <span>EUROPE</span></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
+<div class="body">
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
-  <section class="pane" id="pRide">
-    <div class="vals">
-      <div class="wk" id="wk" hidden><b id="wkSoll">–</b><div id="wkInfo"></div><button id="wkM" aria-label="5 Watt weniger">−5</button><button id="wkP" aria-label="5 Watt mehr">+5</button></div>
-      <div class="v big"><small>Leistung</small><b id="vP">–</b><span>W</span></div>
-      <div class="v"><small>Tempo</small><b id="vV">–</b><span>km/h</span></div>
-      <div class="v"><small>Trittfrequenz</small><b id="vC">–</b><span>U/min</span></div>
-      <div class="v"><small>Steigung</small><b id="vG">–</b><span>%</span></div>
-      <div class="v"><small>Zeit</small><b id="vT">–</b></div>
-      <div class="v wide"><small>Strecke</small><b id="vD">–</b><span id="vDt"></span></div>
-      <div class="gap" id="gapBox"><b id="vGap">–</b><div id="vGapL"></div></div>
-    </div>
-    <div class="rcol">
-    <div class="shift" id="shiftBox" style="margin-top:12px">
-      <button class="dn" id="sDn">leichter</button>
-      <div class="gear"><b id="vGear">–</b><span id="vGearS"></span></div>
-      <button class="up" id="sUp">schwerer</button>
-    </div>
-    <p class="hint" id="chainHint" hidden style="margin-top:8px">Kettenschaltung: Du schaltest am Rad.</p>
-    <div class="row" style="margin-top:12px"><button id="bStart">Start</button><button id="bPause">Pause</button></div>
-    </div>
+  <section id="pRide">
+    <div class="wkb" id="wk" hidden><b id="wkSoll">–</b><div id="wkInfo"></div><button id="wkM" aria-label="5 Watt weniger">−5</button><button id="wkP" aria-label="5 Watt mehr">+5</button></div>
+    <div class="v big"><small>Leistung</small><div><b id="vP">–</b><span>W</span></div></div>
+    <div class="v gap" style="grid-column:span 2"><b id="vGap">–</b><div id="vGapL"></div></div>
+    <div class="v"><small>Tempo</small><div><b id="vV">–</b><span>km/h</span></div></div>
+    <div class="v"><small>Trittfrequenz</small><div><b id="vC">–</b><span>U/min</span></div></div>
+    <div class="v"><small>Steigung</small><div><b id="vG">–</b><span>%</span></div></div>
+    <div class="v"><small>Zeit</small><div><b id="vT">–</b></div></div>
+    <div class="v" style="grid-column:span 2"><small>Strecke</small><div><b id="vD">–</b><span id="vDt"></span></div></div>
   </section>
-  <section class="pane" id="pCtl" hidden>
-    <h3>Im Bild</h3>
-    <div class="seg" id="sView"><button data-v="3d">Karte</button><button data-v="street">Straßenfotos</button><button data-v="side">Nebenbei</button></div>
-    <h3>Kartenart</h3>
+  <section id="pCtl" hidden>
+    <h3>Im Bild</h3><h3>Kartenart</h3>
+    <div class="seg" id="sView"><button data-v="3d">Karte</button><button data-v="street">Straßen&shy;fotos</button><button data-v="side">Nebenbei</button></div>
     <div class="seg" id="sMap"><button data-s="sat">Luftbild</button><button data-s="etopo">Gelände</button><button data-s="osm">Straßen</button><button data-s="topo">Topo</button></div>
-    <h3>Ansicht am Laptop</h3>
+    <h3>Ansicht am Laptop</h3><h3>Bilder</h3>
     <div class="seg" id="sLay"><button data-l="l-video">Standard</button><button data-l="l-over">Vollbild</button><button data-l="l-split">Geteilt</button><button data-l="l-dash">Kacheln</button></div>
-    <h3>Bilder</h3>
-    <div class="row"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad">Straßenfoto fährt rückwärts: ausblenden</button></div>
-    <p class="hint" style="margin-top:10px">Diese Seite bleibt mit dem Rollentrainer verbunden, solange er am Laptop offen ist. Der Bildschirm des Handys bleibt dabei an.</p>
+    <div class="seg"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad">Foto fährt rückwärts</button></div>
+    <h3>Karte ausrichten</h3><h3>Karte zoomen</h3>
+    <div class="seg" id="sDir"><button data-n="0">Fahrt&shy;richtung</button><button data-n="1">Norden oben</button><button data-d="0">3D</button><button data-d="1">2D</button></div>
+    <div class="seg"><button id="zOut">− weiter weg</button><b id="vZoom" style="display:flex;align-items:center;justify-content:center;font-size:18px">0</b><button id="zIn">+ näher</button></div>
   </section>
 </main>
-<nav><button id="tRide" aria-pressed="true">Fahren</button><button id="tCtl" aria-pressed="false">Steuern</button></nav>
+<nav>
+  <button id="tRide" aria-pressed="true">Fahren</button>
+  <button id="tCtl" aria-pressed="false">Steuern</button>
+  <div class="sp"></div>
+  <button id="bStart">Start</button>
+  <button id="bPause">Pause</button>
+</nav>
+<div id="shiftCol">
+  <button id="sUp">schwerer<small>▲</small></button>
+  <div class="gear"><b id="vGear">–</b><span id="vGearS"></span></div>
+  <button id="sDn"><small>▼</small>leichter</button>
+</div>
+</div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
@@ -139,18 +134,20 @@ function show(d){
   $('vT').textContent = mmss(d.elapsed); $('vD').textContent = fmt(d.dist, 1); $('vDt').textContent = ` von ${fmt(d.total, 1)} km`;
   $('vGap').textContent = d.gap; $('vGapL').textContent = d.gapL;
   $('vGear').textContent = d.vshift ? `${d.gear}/${d.gears}` : '–'; $('vGearS').textContent = d.vshift ? `${d.ring} × ${d.cog}` : 'am Rad';
-  $('shiftBox').hidden = !d.vshift; $('chainHint').hidden = d.vshift;
-  $('bStart').hidden = !(d.startCard || (d.paused && d.started)); $('bStart').textContent = d.startCard ? 'Start (Countdown)' : 'Weiter';
+  $('shiftCol').classList.toggle('chain', !d.vshift);
+  $('bStart').hidden = !(d.startCard || (d.paused && d.started)); $('bStart').textContent = d.startCard ? 'Start' : 'Weiter';
   $('bPause').hidden = !d.started || d.finished; $('bPause').textContent = d.paused ? 'Weiter' : 'Pause';
-  const w = d.wk; $('wk').hidden = !w;
+  const w = d.wk; $('wk').hidden = !w; $('pRide').classList.toggle('wk', !!w);
   if (w){ $('wkSoll').textContent = w.soll + ' W'; $('wkInfo').textContent = w.free ? 'Training mit fester Wattzahl' : `Abschnitt ${w.i}/${w.n} · noch ${mmss(w.left)}` + (w.next != null ? ` · danach ${w.next} W` : '');
     $('wkM').hidden = $('wkP').hidden = !w.free;
     if (lastWkI != null && w.i !== lastWkI && navigator.vibrate) navigator.vibrate([120, 80, 120]); lastWkI = w.i; } else lastWkI = null;
   for (const b of $('sView').children) b.setAttribute('aria-pressed', b.dataset.v === d.view);
   for (const b of $('sMap').children) b.setAttribute('aria-pressed', d.view === '3d' && b.dataset.s === d.mapStyle);
+  for (const b of $('sDir').children) b.setAttribute('aria-pressed', b.dataset.n != null ? (b.dataset.n === '1') === !!d.north : (b.dataset.d === '1') === !!d.map2d);
+  $('vZoom').textContent = (d.zoom > 0 ? '+' : '') + (d.zoom || 0);
   for (const b of $('sLay').children) b.setAttribute('aria-pressed', b.dataset.l === d.layout);
   $('sView').style.opacity = $('sMap').style.opacity = d.mode === 'gpx' ? 1 : .4;
-  $('bPhotos').textContent = d.phOn ? 'Bilder ausschalten' : 'Bilder einschalten'; $('bSvBad').hidden = !d.street;
+  $('bPhotos').textContent = d.phOn ? 'Bilder aus' : 'Bilder an'; $('bSvBad').hidden = !d.street;
 }
 $('sUp').onclick = () => send('shift', {d: 1}); $('sDn').onclick = () => send('shift', {d: -1});
 $('bPause').onclick = () => send('pause'); $('bStart').onclick = () => send('start');
@@ -158,10 +155,15 @@ $('wkM').onclick = () => send('wk', {d: -1}); $('wkP').onclick = () => send('wk'
 $('sView').onclick = e => { const b = e.target.closest('[data-v]'); if (b) send('view', {v: b.dataset.v}); };
 $('sMap').onclick = e => { const b = e.target.closest('[data-s]'); if (b) send('map', {s: b.dataset.s}); };
 $('sLay').onclick = e => { const b = e.target.closest('[data-l]'); if (b) send('layout', {l: b.dataset.l}); };
+$('sDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.n != null) send('north', {v: b.dataset.n === '1'}); else send('map2d', {v: b.dataset.d === '1'}); };
+$('zOut').onclick = () => send('zoom', {d: -1}); $('zIn').onclick = () => send('zoom', {d: 1});
 $('bPhotos').onclick = () => send('photos'); $('bSvBad').onclick = () => send('svBad');
 const tab = r => { $('pRide').hidden = !r; $('pCtl').hidden = r; $('tRide').setAttribute('aria-pressed', r); $('tCtl').setAttribute('aria-pressed', !r); };
 $('tRide').onclick = () => tab(true); $('tCtl').onclick = () => tab(false);
 // Bildschirm anlassen
+// Bild maximieren und Querformat festhalten (Android: im Vollbild)
+async function goFull(){ try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch(e){} try { await screen.orientation.lock('landscape'); } catch(e){} }
+document.addEventListener('click', goFull, {once:true}); $('bFull').onclick = e => { e.stopPropagation(); goFull(); };
 let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch(e){} };
 document.addEventListener('click', wake); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ wake(); if (!conn || !conn.open) start(); } });
 start();
