@@ -3553,7 +3553,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '4';
+const PH_VER = '5';
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
@@ -3586,7 +3586,7 @@ function phState(){
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
+    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: st.step.w, left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
@@ -3606,6 +3606,7 @@ function phCmd(d){
     case 'layout': if (['l-video','l-over','l-split','l-dash','l-side'].includes(d.l)) setLayout(d.l); break;
     case 'photos': togglePhotos(); break;
     case 'svBad': svBlockCur(); break;
+    case 'svUnblock': $('svUnblock').click(); break;
     case 'wk': if (wk && wk.steps.length === 1){ wk.steps[0].w = clamp(wk.steps[0].w + (d.d > 0 ? 5 : -5), 30, 800); lastErg = null; toast(`Soll ${wk.steps[0].w} W`); } break;
   }
   phSend();
@@ -4463,7 +4464,7 @@ function svTick(){
     if (loading && !SV.cur){ st.classList.add('gap'); svMsg(`Straßenfotos werden geladen … ${SV.segs.filter(x => x >= 2).length}/${SV.segs.length} Abschnitte`); return; }
     if (SV.failed && SV.failed === SV.segs.filter(x => x >= 2).length){ st.classList.add('gap'); svMsg('Panoramax ist nicht erreichbar. Ist der PC online? Du siehst die Karte.'); return; }
     if (disp.svGap === 'hold' && SV.cur){ st.classList.remove('gap'); svMsg('Hier gibt es keine Straßenfotos, das letzte bleibt stehen'); }
-    else { st.classList.add('gap'); svMsg('Hier gibt es keine Straßenfotos, du siehst die Karte'); }
+    else { st.classList.add('gap'); svMsg(svBlock.size && SV.segs.every(x => x >= 2) && !SV.cols.size ? `Alle Aufnahmen hier sind ausgeblendet (${svBlock.size}). Wieder zeigen: ⚙ Einstellungen → Anzeige oder am Handy` : 'Hier gibt es keine Straßenfotos, du siehst die Karte'); }
     return;
   }
   svMsg('');
