@@ -321,6 +321,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
   <div class="ovp" id="ovMap" data-p="map"><div class="ovh"><span>Karte</span><button class="ovx" data-hide="map" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovRank" data-p="rank"><div class="ovh"><span>Rangliste</span><button class="ovx" data-hide="rank" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovhint" id="ovHint">Fenster oben am Titel verschieben, unten rechts größer ziehen · Steuerleiste mit dem Pfeil unten einklappen</div>
+  <button type="button" class="ovarr" id="ovHideBtn" style="right:170px" title="Alle Fenster aus- oder einblenden (Taste F)">◻ Fenster ausblenden</button>
   <button type="button" class="ovarr" id="ovArrange" title="Alle eingeschalteten Fenster platzsparend an den Rand legen">▦ Fenster anordnen</button>
 </div>
 <style>
@@ -338,6 +339,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .ovp .rank{background:transparent;padding:0}
 .ovp .gapban{padding:6px 12px}
 .ovp .rivalbtn{display:none}
+#stage.ovhide .ovp{display:none!important}
 .ovarr{display:none;position:absolute;z-index:7;right:12px;bottom:12px;font-size:12px;padding:5px 12px;background:rgba(12,16,19,.75)}
 #stage.l-over .ovarr{display:block}
 #ovMap .ovb{padding:0 6px 12px}
@@ -1248,7 +1250,7 @@ for (const el of document.querySelectorAll('.ovp')){ // Fenster verschieben (Tit
 let deckT = 0, hintT = 0;
 function showDeck(){ if (layout !== 'l-over') return; const d = document.querySelector('.deck'); d.classList.add('show'); clearTimeout(deckT);
   deckT = setTimeout(function hide(){ if (d.matches(':hover') || anyDialog()) { deckT = setTimeout(hide, 1500); return; } d.classList.remove('show'); }, 3000); }
-function setDeck(show){ const d = document.querySelector('.deck'), t = $('deckTog'); d.classList.toggle('show', show);
+function setDeck(show, keep){ const d = document.querySelector('.deck'), t = $('deckTog'); d.classList.toggle('show', show); if (!keep){ disp.deckOpen = show; store.set('disp', disp); }
   t.textContent = show ? '▼ Steuerleiste einklappen' : '▲ Steuerleiste'; requestAnimationFrame(() => { t.style.bottom = (show ? d.offsetHeight : 0) + 'px'; }); }
 $('deckTog').onclick = () => setDeck(!document.querySelector('.deck').classList.contains('show'));
 { const sp = $('splitter'); let on = false;
@@ -1270,12 +1272,13 @@ function setLayout(l){
   for (const [id, v] of [['lVideo','l-video'],['lSide','l-side'],['lOver','l-over'],['lDash','l-dash'],['lSplit','l-split']]) $(id).setAttribute('aria-pressed', l === v);
   document.querySelector('.app').classList.toggle('over', l === 'l-over');
   const deck = document.querySelector('.deck'); deck.classList.toggle('mini', l === 'l-side' || l === 'l-over'); deck.classList.remove('show');
-  if (l === 'l-over'){ applyPanels(); const h = $('ovHint'); h.classList.remove('fade'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('fade'), 8000); setDeck(true); }
+  if (l === 'l-over'){ applyPanels(); const h = $('ovHint'); h.classList.remove('fade'); clearTimeout(hintT); hintT = setTimeout(() => h.classList.add('fade'), 8000); setDeck(disp.deckOpen !== false, true); applyOvHide(); }
   placeBlocks(); ensureMaps();
   requestAnimationFrame(resize);
 }
-$('lVideo').onclick = () => setLayout('l-video'); $('lDash').onclick = () => setLayout('l-dash'); $('lSplit').onclick = () => setLayout('l-split');
-$('lSide').onclick = () => setLayout('l-side'); $('lOver').onclick = () => setLayout('l-over');
+function pickLayout(l){ disp.lastLayout = l; store.set('disp', disp); setLayout(l); } // selbst gewählte Ansicht merken
+$('lVideo').onclick = () => pickLayout('l-video'); $('lDash').onclick = () => pickLayout('l-dash'); $('lSplit').onclick = () => pickLayout('l-split');
+$('lSide').onclick = () => pickLayout('l-side'); $('lOver').onclick = () => pickLayout('l-over');
 
 // ============ Nebenbei schauen (geteilte Ansicht ohne Streckenvideo) ============
 function sideShow(kind, name){
@@ -1361,11 +1364,11 @@ $('applySetup').onclick = () => {
   }
   route = r; active = {duration: pending.duration, offset: +$('offset').value || 0, gpxText: g ? pending.gpxText : ''};
   setTimeout(() => routePhotos(r), 0);
-  if (pending.videoURL){ if (vid.src !== pending.videoURL) vid.src = pending.videoURL; setMode(pending.kind); setLayout('l-video'); }
-  else { vid.removeAttribute('src'); setMode('gpx'); setLayout('l-split'); }
+  if (pending.videoURL){ if (vid.src !== pending.videoURL) vid.src = pending.videoURL; setMode(pending.kind); setLayout(disp.lastLayout || 'l-video'); }
+  else { vid.removeAttribute('src'); setMode('gpx'); setLayout(disp.lastLayout || 'l-split'); }
   setupDlg.close(); newRoute();
 };
-$('useDemo').onclick = () => { route = demoRoute(); setMode('demo'); setLayout('l-video'); setupDlg.close(); newRoute(); };
+$('useDemo').onclick = () => { route = demoRoute(); setMode('demo'); setLayout(disp.lastLayout || 'l-video'); setupDlg.close(); newRoute(); };
 function newRoute(){
   $('routeName').textContent = route.name;
   $('routeMeta').textContent = `${fmt(route.total/1000, route.total < 10000 ? 2 : 1)} km · ${fmt(route.gain)} Hm bergauf · max. ${fmt(route.maxG*100,1)} %` + (route.hasEle ? '' : ' · ohne Höhendaten');
@@ -1579,6 +1582,7 @@ function onKey(e){
   }
   if (e.key === 'Escape' && phCur){ hidePhoto(); return; }
   if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey && viewSub === 'street'){ svBlockCur(); e.preventDefault(); return; }
+  if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && layout === 'l-over'){ toggleOvHide(); e.preventDefault(); return; }
   if ((e.key === 'u' || e.key === 'U') && !e.ctrlKey && !e.metaKey && viewSub === 'street'){ svUnblock(false); e.preventDefault(); return; }
   if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey){ togglePhotos(); e.preventDefault(); return; }
   if (keymap.up.includes(e.key)){ shift(1); e.preventDefault(); }
@@ -2244,6 +2248,9 @@ function arrangeOv(){ // Fenster platzsparend an die Ränder legen, je nachdem w
   store.set('disp', disp); applyPanels(); setTimeout(resize, 50); toast('Fenster angeordnet');
 }
 $('ovArrange').onclick = arrangeOv;
+function applyOvHide(){ $('stage').classList.toggle('ovhide', !!disp.ovHide); $('ovHideBtn').textContent = disp.ovHide ? '◼ Fenster einblenden' : '◻ Fenster ausblenden'; $('ovArrange').hidden = !!disp.ovHide; requestAnimationFrame(resize); }
+function toggleOvHide(){ disp.ovHide = !disp.ovHide; store.set('disp', disp); applyOvHide(); toast(disp.ovHide ? 'Fenster ausgeblendet' : 'Fenster eingeblendet'); }
+$('ovHideBtn').onclick = toggleOvHide; applyOvHide();
 $('ovReset').onclick = () => { disp.ov = JSON.parse(JSON.stringify(OV_DEFAULT)); saveDisp(); applyPanels(); fillVideoOpts(); };
 
 // ============ Ziel ============
@@ -3554,7 +3561,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '6';
+const PH_VER = '7';
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
@@ -3587,7 +3594,7 @@ function phState(){
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
+    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: st.step.w, left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
@@ -3604,10 +3611,11 @@ function phCmd(d){
     case 'fit': ovMode(false); break;
     case 'map2d': if (mapTarget() === 'ov'){ disp.ov3d = !d.v; store.set('disp', disp); if (!disp.ovDir) ovMode(true); } else set2d(!!d.v); break;
     case 'zoom': if (mapTarget() === 'ov'){ disp.ovZoom = clamp((disp.ovZoom || 0) + (d.d > 0 ? 1 : -1), -4, 4); store.set('disp', disp); if (!disp.ovDir) ovMode(true, true); } else zoomMap(d.d > 0 ? 1 : -1); break;
-    case 'layout': if (['l-video','l-over','l-split','l-dash','l-side'].includes(d.l)) setLayout(d.l); break;
+    case 'layout': if (['l-video','l-over','l-split','l-dash','l-side'].includes(d.l)) pickLayout(d.l); break;
     case 'photos': togglePhotos(); break;
     case 'svBad': svBlockCur(); break;
     case 'svUnblock': svUnblock(false); break;
+    case 'panels': if (layout !== 'l-over') setLayout('l-over'); else toggleOvHide(); break;
     case 'wk': if (wk && wk.steps.length === 1){ wk.steps[0].w = clamp(wk.steps[0].w + (d.d > 0 ? 5 : -5), 30, 800); lastErg = null; toast(`Soll ${wk.steps[0].w} W`); } break;
   }
   phSend();
