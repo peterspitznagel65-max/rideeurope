@@ -61,7 +61,7 @@ nav .sp{flex:.3}
 </head>
 <body>
 <div id="app">
-<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v5</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
+<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v6</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
 <div class="body">
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
@@ -79,9 +79,9 @@ nav .sp{flex:.3}
     <h3>Im Bild</h3><h3>Kartenart</h3>
     <div class="seg" id="sView"><button data-v="3d">Karte</button><button data-v="street">Straßen&shy;fotos</button><button data-v="side">Nebenbei</button></div>
     <div class="seg" id="sMap"><button data-s="sat">Luftbild</button><button data-s="etopo">Gelände</button><button data-s="osm">Straßen</button><button data-s="topo">Topo</button></div>
-    <h3>Ansicht am Laptop</h3><h3>Bilder</h3>
+    <h3>Ansicht am Laptop</h3><h3 title="Aufnahme ausblenden: Wenn ein Straßenfoto nach hinten schaut oder nicht gefällt, nimmt das Programm eine andere Aufnahme dieser Straße">Bilder · Straßenfotos</h3>
     <div class="seg" id="sLay"><button data-l="l-video">Standard</button><button data-l="l-over">Vollbild</button><button data-l="l-split">Geteilt</button><button data-l="l-dash">Kacheln</button></div>
-    <div class="seg"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad">Foto fährt rückwärts</button><button id="bSvUn">Ausgeblendete zeigen</button></div>
+    <div class="seg"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad">Aufnahme ausblenden</button><button id="bSvUn">Rückgängig</button></div>
     <h3 id="hDir">Karte ausrichten</h3><h3 id="hZoom">Karte zoomen</h3>
     <div class="seg" id="sDir"><button data-f="1" id="bFit">Ganze Strecke</button><button data-n="0">Fahrt&shy;richtung</button><button data-n="1">Norden oben</button><button data-d="0">3D</button><button data-d="1">2D</button></div>
     <div class="seg"><button id="zOut">− weiter weg</button><b id="vZoom" style="display:flex;align-items:center;justify-content:center;font-size:18px">0</b><button id="zIn">+ näher</button></div>
@@ -130,7 +130,7 @@ function retry(){ clearTimeout(retryT); retryT = setTimeout(start, 3000); }
 function send(c, extra){ if (conn && conn.open) conn.send(Object.assign({t:'cmd', c}, extra || {})); if (navigator.vibrate) navigator.vibrate(18); }
 function show(d){
   last = d;
-  $('ver').textContent = `Handy v5 · Laptop v${d.ver || '?'}`; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = `Ausgeblendete zeigen (${d.blocked || 0})`;
+  $('ver').textContent = `Handy v6 · Laptop v${d.ver || '?'}`; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
   $('who').textContent = `Verbunden mit: ${d.name || 'Rollentrainer'}` + (d.trainer ? ' · Trainer verbunden' : ' · ohne Trainer, Watt vom Regler am Laptop');
   $('vP').textContent = fmt(d.P); $('vV').textContent = fmt(d.v, 1); $('vC').textContent = d.cad == null ? '–' : fmt(d.cad); $('vG').textContent = fmt(d.grade, 1);
   $('vT').textContent = mmss(d.elapsed); $('vD').textContent = fmt(d.dist, 1); $('vDt').textContent = ` von ${fmt(d.total, 1)} km`;

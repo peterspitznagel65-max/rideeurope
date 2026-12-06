@@ -118,7 +118,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
     <video id="vid" muted playsinline hidden></video>
     <div id="map3d" class="mlmap" hidden></div>
     <div id="pride" class="pride" hidden><div class="pl"></div><div class="pl"></div><div class="pcap">Fotos: Peter Spitznagel · Höhenprofil nachgebildet</div></div>
-    <div id="street" class="street" hidden><div class="sv"></div><div class="sv"></div><div class="svcap" id="svCap"></div><div class="svmsg" id="svMsg" hidden></div><button type="button" class="svbad" id="svBad" title="Taste X">Fährt rückwärts? Diese Aufnahme ausblenden</button></div>
+    <div id="street" class="street" hidden><div class="sv"></div><div class="sv"></div><div class="svcap" id="svCap"></div><div class="svmsg" id="svMsg" hidden></div><button type="button" class="svbad" id="svBad" title="Taste X · zurückholen mit U">Aufnahme passt nicht? Ausblenden</button></div>
     <div class="mapctl" id="mapctl" hidden><div class="seg" role="group" aria-label="Kartenzoom"><button id="mZo" title="Karte weiter weg">−</button><button id="mZi" title="Karte näher heran">+</button></div><select id="mapSel" aria-label="Kartenart"><option value="sat">Luftbild</option><option value="etopo">Gelände</option><option value="topo">OpenTopoMap</option><option value="osm">Straßenkarte</option></select><div class="seg" role="group" aria-label="Ansicht der Karte"><button id="m3dB" aria-pressed="true">3D</button><button id="m2dB" aria-pressed="false">2D</button></div><div class="seg" role="group" aria-label="Ausrichtung"><button id="mDir" aria-pressed="true">Fahrtrichtung</button><button id="mNorth" aria-pressed="false">Norden oben</button></div></div>
     <div class="vtabs" id="vtabs" hidden><div class="seg" role="group" aria-label="Linke Seite"><button id="v3d" aria-pressed="true">Karte</button><button id="vStreet" aria-pressed="false" title="Straßenfotos von Panoramax statt Video: Das Bild wechselt, während du fährst">Straßenfotos</button><button id="vSide" aria-pressed="false">Nebenbei schauen</button></div></div>
     <div id="side" hidden>
@@ -1579,6 +1579,7 @@ function onKey(e){
   }
   if (e.key === 'Escape' && phCur){ hidePhoto(); return; }
   if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey && viewSub === 'street'){ svBlockCur(); e.preventDefault(); return; }
+  if ((e.key === 'u' || e.key === 'U') && !e.ctrlKey && !e.metaKey && viewSub === 'street'){ svUnblock(false); e.preventDefault(); return; }
   if ((e.key === 'b' || e.key === 'B') && !e.ctrlKey && !e.metaKey){ togglePhotos(); e.preventDefault(); return; }
   if (keymap.up.includes(e.key)){ shift(1); e.preventDefault(); }
   else if (keymap.down.includes(e.key)){ shift(-1); e.preventDefault(); }
@@ -3553,7 +3554,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '5';
+const PH_VER = '6';
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
@@ -3606,7 +3607,7 @@ function phCmd(d){
     case 'layout': if (['l-video','l-over','l-split','l-dash','l-side'].includes(d.l)) setLayout(d.l); break;
     case 'photos': togglePhotos(); break;
     case 'svBad': svBlockCur(); break;
-    case 'svUnblock': $('svUnblock').click(); break;
+    case 'svUnblock': svUnblock(false); break;
     case 'wk': if (wk && wk.steps.length === 1){ wk.steps[0].w = clamp(wk.steps[0].w + (d.d > 0 ? 5 : -5), 30, 800); lastErg = null; toast(`Soll ${wk.steps[0].w} W`); } break;
   }
   phSend();
@@ -4478,10 +4479,13 @@ function svBlockCur(){
   if (!SV.cur || viewSub !== 'street') return;
   const col = SV.cur.col; svBlock.add(col); store.set('svBlock', [...svBlock]); SV.cols.delete(col); SV.cur = null;
   for (const el of $('street').querySelectorAll('.sv')) el.classList.remove('on', 'top');
-  toast('Aufnahme ausgeblendet');
+  toast('Aufnahme ausgeblendet · zurückholen mit Taste U oder am Handy „Rückgängig“'); fillSvOpts();
 }
 $('svBad').onclick = svBlockCur;
-$('svUnblock').onclick = () => { svBlock.clear(); store.set('svBlock', []); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); toast('Alle Aufnahmen wieder an'); };
+function svUnblock(all){ // ausgeblendete Aufnahmen zurückholen: die zuletzt ausgeblendete oder alle
+  if (!svBlock.size) return; if (all) svBlock.clear(); else svBlock.delete([...svBlock].pop());
+  store.set('svBlock', [...svBlock]); SV.key = null; if (viewSub === 'street' && mode === 'gpx') svStart(); fillSvOpts(); toast(all ? 'Alle Aufnahmen wieder da' : 'Aufnahme ist wieder da'); }
+$('svUnblock').onclick = () => svUnblock(true);
 $('svFade').oninput = () => { disp.svFade = +$('svFade').value; store.set('disp', disp); fillSvOpts(); };
 $('svHold').oninput = () => { disp.svHold = +$('svHold').value; store.set('disp', disp); fillSvOpts(); };
 $('svQN').onclick = () => { disp.svHQ = false; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
