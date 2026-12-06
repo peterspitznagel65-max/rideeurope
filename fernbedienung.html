@@ -51,7 +51,9 @@ main{min-height:0;overflow:hidden;position:relative}
 #pRide.n4 .wkb,#pRide.n6 .wkb{grid-column:1/-1}
 /* Steuern */
 #pCtl,#pMore{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto 1fr 1.1fr;gap:4px 10px}
-#pMore{grid-template-rows:auto 1fr auto 1fr}
+#pMore,#pTrain{grid-template-rows:auto 1fr auto 1fr}
+#pTrain{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+#tStopB{border-color:#c0392b}
 .big2{grid-column:1/-1;margin-top:4px} .big2 button{font-size:clamp(14px,5vh,20px);font-weight:700}
 #bPan{background:#2a3640;border-color:rgba(232,87,42,.6)}
 h3{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);align-self:end}
@@ -74,7 +76,7 @@ nav .sp{flex:.3}
 </head>
 <body>
 <div id="app">
-<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v9</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
+<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v10</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
 <div class="body">
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
@@ -97,6 +99,14 @@ nav .sp{flex:.3}
     <div class="seg"><button id="zOut">− weiter weg</button><b id="vZoom" style="display:flex;align-items:center;justify-content:center;font-size:18px">0</b><button id="zIn">+ näher</button></div>
     <div class="seg big2"><button id="bPan">Fenster aus</button><button id="bMore">Ansicht, Bilder, Handy ▸</button></div>
   </section>
+  <section id="pTrain" hidden>
+    <h3>Trainingsmodus</h3><h3>Soll-Watt anpassen</h3>
+    <div class="seg" id="sWkm"><button data-m="erg">Trainer hält Watt</button><button data-m="gear">Selbst schalten</button></div>
+    <div class="seg"><button id="tM">−5 W</button><b id="tSollC" style="display:flex;align-items:center;justify-content:center;font-size:22px">–</b><button id="tP">+5 W</button></div>
+    <h3>Am Laptop</h3><h3></h3>
+    <div class="seg"><button id="tShowB">Diaschau</button></div>
+    <div class="seg"><button id="tStopB">Training beenden</button></div>
+  </section>
   <section id="pMore" hidden>
     <h3>Ansicht am Laptop</h3><h3>Bilder · Straßenfotos</h3>
     <div class="seg" id="sLay"><button data-l="l-video">Standard</button><button data-l="l-over">Vollbild</button><button data-l="l-split">Geteilt</button><button data-l="l-dash">Kacheln</button></div>
@@ -114,9 +124,9 @@ nav .sp{flex:.3}
   <button id="bPause">Pause</button>
 </nav>
 <div id="shiftCol">
-  <button id="sUp">schwerer<small>▲</small></button>
+  <button id="sUp"><span id="sUpT">schwerer</span><small>▲</small></button>
   <div class="gear"><b id="vGear">–</b><span id="vGearS"></span></div>
-  <button id="sDn"><small>▼</small>leichter</button>
+  <button id="sDn"><small>▼</small><span id="sDnT">leichter</span></button>
 </div>
 </div>
 </div>
@@ -149,8 +159,12 @@ function retry(){ clearTimeout(retryT); retryT = setTimeout(start, 3000); }
 function send(c, extra){ if (conn && conn.open) conn.send(Object.assign({t:'cmd', c}, extra || {})); if (navigator.vibrate) navigator.vibrate(18); }
 function show(d){
   last = d;
-  $('ver').textContent = `Handy v9 · Laptop v${d.ver || '?'}`; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
+  $('ver').textContent = `Handy v10 · Laptop v${d.ver || '?'}`; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
   $('who').textContent = `Verbunden mit: ${d.name || 'Rollentrainer'}` + (d.trainer ? ' · Trainer verbunden' : ' · ohne Trainer, Watt vom Regler am Laptop');
+  if (ctlTab){ const t = !!d.tpane; if (t !== !$('pTrain').hidden){ $('pTrain').hidden = !t; $('pCtl').hidden = t; $('pMore').hidden = true; } }
+  if (d.tpane && d.wk){ for (const b of $('sWkm').children) b.setAttribute('aria-pressed', b.dataset.m === d.wk.mode); $('tSollC').textContent = d.wk.soll + ' W'; }
+  $('tShowB').setAttribute('aria-pressed', !!d.tShow);
+  const ergK = !!(d.wk && d.wk.mode !== 'gear'); $('sUpT').textContent = ergK ? '+5 W' : 'schwerer'; $('sDnT').textContent = ergK ? '−5 W' : 'leichter';
   $('vP').textContent = fmt(d.P); $('vV').textContent = fmt(d.v, 1); $('vC').textContent = d.cad == null ? '–' : fmt(d.cad); $('vG').textContent = fmt(d.grade, 1);
   $('vT').textContent = mmss(d.elapsed); $('vD').textContent = fmt(d.dist, 1); $('vDt').textContent = ` von ${fmt(d.total, 1)} km`;
   $('vGap').textContent = d.gap; $('vGapL').textContent = d.gapL;
@@ -186,6 +200,10 @@ $('sLay').onclick = e => { const b = e.target.closest('[data-l]'); if (b) send('
 $('sDir').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) send('fit'); else if (b.dataset.n != null) send('north', {v: b.dataset.n === '1'}); else send('map2d', {v: b.dataset.d === '1'}); };
 $('zOut').onclick = () => send('zoom', {d: -1}); $('zIn').onclick = () => send('zoom', {d: 1});
 $('bPan').onclick = e => { e.stopPropagation(); send('panels'); };
+$('sWkm').onclick = e => { const b = e.target.closest('[data-m]'); if (b) send('wkMode', {m: b.dataset.m}); };
+$('tM').onclick = () => send('wk', {d: -1}); $('tP').onclick = () => send('wk', {d: 1});
+$('tShowB').onclick = () => send('tShow');
+$('tStopB').onclick = () => { if ($('tStopB').dataset.sure){ delete $('tStopB').dataset.sure; $('tStopB').textContent = 'Training beenden'; send('tStop'); } else { $('tStopB').dataset.sure = 1; $('tStopB').textContent = 'Wirklich beenden?'; setTimeout(() => { delete $('tStopB').dataset.sure; $('tStopB').textContent = 'Training beenden'; }, 4000); } };
 $('bMore').onclick = () => { $('pCtl').hidden = true; $('pMore').hidden = false; };
 $('bBack').onclick = () => { $('pMore').hidden = true; $('pCtl').hidden = false; };
 let nVals = +(localStorage.getItem('re-n') || 8);
@@ -193,7 +211,8 @@ function setN(n){ nVals = n; try { localStorage.setItem('re-n', n); } catch(e){}
 $('sN').onclick = e => { const b = e.target.closest('[data-n]'); if (b) setN(+b.dataset.n); }; setN(nVals);
 $('bSvUn').onclick = () => send('svUnblock');
 $('bPhotos').onclick = () => send('photos'); $('bSvBad').onclick = () => send('svBad');
-const tab = r => { $('pRide').hidden = !r; $('pCtl').hidden = r; $('pMore').hidden = true; $('tRide').setAttribute('aria-pressed', r); $('tCtl').setAttribute('aria-pressed', !r); };
+let ctlTab = false;
+const tab = r => { ctlTab = !r; $('pRide').hidden = !r; const t = !!(last && last.tpane); $('pCtl').hidden = r || t; $('pTrain').hidden = r || !t; $('pMore').hidden = true; $('tRide').setAttribute('aria-pressed', r); $('tCtl').setAttribute('aria-pressed', !r); };
 $('tRide').onclick = () => tab(true); $('tCtl').onclick = () => tab(false);
 // Bildschirm anlassen
 // Bild maximieren und Querformat festhalten (Android: im Vollbild)

@@ -807,9 +807,14 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
   <div class="dlg" style="gap:14px">
     <div class="row" style="justify-content:space-between"><h2>Training</h2><button type="button" id="wkClose">Schließen</button></div>
     <section>
+      <h3>Wie sollen die Watt entstehen?</h3>
+      <div class="seg" role="group" aria-label="Trainingsmodus"><button type="button" data-wkm="erg">Trainer hält Watt (Trittfrequenz frei)</button><button type="button" data-wkm="gear">Selbst schalten</button></div>
+      <p class="help" style="margin:6px 0 0">Beides kannst du während des Trainings oben im Trainingsbildschirm oder am Handy umschalten. Dort gibt es auch −5 / +5 W, eine Diaschau und das Mini-Fenster.</p>
+    </section>
+    <section>
       <h3>Frei fahren mit fester Wattzahl</h3>
       <div class="row"><input type="number" id="wkFreeW" min="30" max="800" step="5" value="150"> W <button type="button" class="primary" id="wkFreeGo">Starten</button></div>
-      <p class="help">Der Trainer hält die Wattzahl, egal wie schnell du trittst (ERG-Modus). Steigungen der Strecke spürst du dann nicht, das Tempo auf dem Bildschirm kommt aus den Watt.</p>
+      <p class="help">Eine Wattzahl ohne Abschnitte, so lange du willst.</p>
     </section>
     <section>
       <h3>Trainings</h3>
@@ -825,8 +830,8 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <canvas id="wkPrev" height="60" style="width:100%;height:60px"></canvas>
       <div class="actions"><button type="button" id="wkCancel">Abbrechen</button><button type="button" class="primary" id="wkSave">Speichern</button></div>
     </section>
-    <label class="chk"><input type="checkbox" id="wkOnRoute"> Dabei die geladene Strecke fahren (<span id="wkRoute"></span>) mit Karte, Video oder Straßenfotos</label>
-    <p class="help">Ohne Haken bekommst du einen eigenen Trainingsbildschirm ohne virtuelle Welt. Willst du nebenbei fernsehen, nimm dort den Knopf „Mini-Fenster“: Dann schweben die Trainingswerte klein über dem anderen Programm. Ohne Trainer stellt das Programm den Regler auf die Soll-Watt.</p>
+    <details id="wkRouteBox"><summary style="cursor:pointer;color:var(--muted)">Statt Trainingsbildschirm eine Strecke fahren …</summary>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="wkOnRoute"> Dabei die geladene Strecke fahren (<span id="wkRoute"></span>)</label></details>
   </div>
 </dialog>
 <dialog id="partDlg" style="width:min(980px, calc(100% - 32px))">
@@ -3568,7 +3573,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '8';
+const PH_VER = '9';
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
@@ -3601,7 +3606,7 @@ function phState(){
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
+    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, tpane: !$('tPane').hidden, tShow: !!disp.tShow, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: wkTarget(), mode: disp.wkMode || 'erg', left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
@@ -3624,6 +3629,8 @@ function phCmd(d){
     case 'svUnblock': svUnblock(false); break;
     case 'panels': if (layout !== 'l-over') setLayout('l-over'); else toggleOvHide(); break;
     case 'wk': wkAdj(d.d > 0 ? 5 : -5); break;
+    case 'tShow': if (!$('tPane').hidden) setTShow(!disp.tShow); break;
+    case 'tStop': if (!$('tPane').hidden) $('tStop').click(); break;
     case 'wkMode': setWkMode(d.m === 'gear' ? 'gear' : 'erg'); break;
   }
   phSend();
@@ -3688,7 +3695,7 @@ function tPaneUpdate(st){
   const cad = cadence(); $('tCad').textContent = cad.v ? Math.round(cad.v) : '–';
   const T = wkTotal(wk)*60; $('tTime').textContent = mmss(elapsed); $('tTimeSub').textContent = free ? `Ø ${Math.round(energy/Math.max(1, elapsed))} W` : `noch ${mmss(Math.max(0, T - elapsed))} von ${mmss(T)}`;
   const how = !BT.kind ? 'Kein Trainer verbunden' : BT.kind !== 'ftms' ? 'Leistungsmesser: Watt selbst halten' : disp.wkMode === 'gear' ? 'Selbst schalten: Gang wählen, bis die Watt passen' : `Trainer hält ${wkTarget()} W, Trittfrequenz frei (z. B. 85–95)`;
-  $('tMsg').textContent = [how, (!started ? (BT.kind ? 'Tritt los, dann startet das Training.' : 'Kein Trainer verbunden: Enter drückt den Start, die Watt kommen vom Regler.') : (paused || autoPaused) ? 'Pause: alles angehalten' : '')].filter(Boolean).join(' · ');
+  $('tMsg').textContent = [how, (!started ? (BT.kind ? 'Tritt los, dann startet das Training.' : 'Enter startet, die Watt kommen vom Regler.') : (paused || autoPaused) ? 'Pause: alles angehalten' : '')].filter(Boolean).join(' · ');
   $('tNext').textContent = free ? 'Freies Fahren: Der Trainer hält die Wattzahl. Ändern über ⌂ Start → Training.' : st.next ? `Danach: ${mmss(st.next.min*60)} min mit ${st.next.w} W` : 'Danach: geschafft!';
   $('tBt').hidden = !!BT.kind; $('tPause').textContent = paused ? 'Weiter' : 'Pause';
   const now = performance.now(); if (now - tChartAt > 400){ tChartAt = now; tDrawChart(free); }
@@ -4370,7 +4377,7 @@ function wkTick(){
     if (!free && el.offsetWidth){ el.querySelector('.wkprog i').style.width = (Math.min(1, elapsed/T)*100) + '%'; drawWk(el.querySelector('canvas'), wk, Math.min(1, elapsed/T)); } }
   if (st.left < 5.05 && st.left > 4.95 && st.next) toast(`Gleich: ${st.next.w} W`);
 }
-function openWk(){ $('wkEdit').hidden = true; $('wkRoute').textContent = route.name || 'Beispielstrecke'; showWkList(); wkDlg.showModal(); }
+function openWk(){ $('wkEdit').hidden = true; $('wkOnRoute').checked = false; $('wkRouteBox').open = false; $('wkRouteBox').hidden = !(mode === 'gpx' && route.name !== 'Training'); $('wkRoute').textContent = route.name || ''; for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg')); showWkList(); wkDlg.showModal(); }
 function showWkList(){
   const box = $('wkList'); box.innerHTML = '';
   for (const w of WK_BUILTIN.concat(workouts)){
