@@ -79,7 +79,7 @@ nav .sp{flex:.3}
 </head>
 <body>
 <div id="app">
-<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v14</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
+<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v15</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
 <div class="body">
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
@@ -159,7 +159,7 @@ function retry(){ clearTimeout(retryT); retryT = setTimeout(start, 3000); }
 function send(c, extra){ if (conn && conn.open) conn.send(Object.assign({t:'cmd', c}, extra || {})); if (navigator.vibrate) navigator.vibrate(18); }
 function show(d){
   last = d;
-  $('ver').textContent = `Handy v14 · Laptop v${d.ver || '?'}`; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
+  $('ver').textContent = `Handy v15 · Laptop v${d.ver || '?'}` + (String(d.ver) !== '15' ? ' ⚠ falscher Laptop-Tab: am Laptop alte Tabs schließen, Strg+F5, QR neu scannen' : ''); $('ver').style.color = String(d.ver) !== '15' ? '#ff6b5b' : ''; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
   $('who').textContent = `Verbunden mit: ${d.name || 'Rollentrainer'}` + (d.trainer ? ' · Trainer verbunden' : ' · ohne Trainer, Watt vom Regler am Laptop');
   if (ctlTab && !mapManual){ const t = !!d.wk; if (t !== !$('pTrain').hidden){ $('pTrain').hidden = !t; $('pCtl').hidden = t; $('pMore').hidden = true; } }
   if (!d.wk) mapManual = false;
