@@ -193,10 +193,37 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finish.photo{background-size:cover;background-position:center}
 .finish.photo::before{content:'';position:absolute;inset:0;background:rgba(6,9,11,.62);backdrop-filter:blur(2px)}
 .finish.photo > *{position:relative}
+/* Aufgeräumt: keine große Leiste mehr, dafür eine schmale Symbolleiste */
+.deck,#deckTog,#ovArrange,#ovHideBtn,#ovHint{display:none!important}
+.tbx{position:absolute;z-index:8;top:10px;right:10px;display:flex;gap:6px;align-items:center;padding:5px;border-radius:14px;background:rgba(12,16,19,.55);backdrop-filter:blur(6px);opacity:.55;transition:opacity .2s}
+.tbx:hover,.tbx:focus-within,.tbx.open{opacity:1}
+.tbx > button,.tbx .dd > button{font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(21,29,34,.85);white-space:nowrap}
+.tbx .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b;margin-right:6px;vertical-align:1px} .tbx .dot.on{background:#5cc98a}
+.dd{position:relative}
+.ddm{position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:#12181c;border:1px solid var(--line);border-radius:12px;padding:8px;display:none;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.dd.open .ddm{display:flex}
+.ddm button{text-align:left;padding:8px 10px;border-radius:8px;background:transparent;border:0} .ddm button:hover{background:#1d2329}
+.ddm h4{margin:6px 8px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc,#e8572a)}
+.ddm .seg{margin:0 6px} .ddm .seg button{text-align:center;background:#1d2329}
+.ddm hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.ddm .vrow{display:flex;gap:4px;align-items:center} .ddm .vrow button:first-child{flex:1} .ddm .vrow .del{flex:none;color:var(--muted)}
 /* Trainingsbildschirm */
+.tcard{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+.tgrip{display:none}
+/* Diaschau: Foto groß, Werte als kleines verschiebbares Fenster */
+.tpane.show .tcard{position:absolute;flex:none;width:min(460px,90vw);gap:8px;padding:0 12px 12px;background:rgba(12,16,19,.72);backdrop-filter:blur(6px);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);z-index:2}
+.tpane.show .tgrip{display:block;cursor:move;font-size:11px;color:var(--muted);padding:8px 0 2px;text-align:center;touch-action:none;user-select:none}
+.tpane.show .tbig{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.tpane.show .tb{padding:6px 10px;background:rgba(21,29,34,.6)} .tpane.show .tb b{font-size:clamp(22px,8cqw,40px)}
+.tpane.show .tb:nth-child(4),.tpane.show .tb:nth-child(5){display:none}
+.tpane.show #tChart{flex:none;height:80px;min-height:0;background:rgba(21,29,34,.5)}
+.tpane.show .tnext{font-size:13px}
+.tpane.show .tb.soll{border-width:1px}
+.thead #tMsg{flex:1 1 240px}
+.tpane.show .thead #tMsg{flex-basis:100%;order:9;font-size:12px}
+.tpane.show .thead{background:rgba(12,16,19,.55);border-radius:12px;padding:6px 10px;backdrop-filter:blur(4px)}
 .tslide{position:absolute;inset:0;z-index:-1;overflow:hidden;display:none} .tpane.show .tslide{display:block}
-.tslide .pl{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;transition:opacity 2s,transform 22s linear} .tslide .pl.on{opacity:.45;transform:scale(1.08)}
-.tpane.show .tb,.tpane.show #tChart{background:rgba(21,29,34,.78);backdrop-filter:blur(3px)}
+.tslide .pl{position:absolute;inset:-3%;background-size:cover;background-position:center;opacity:0;transition:opacity 2s,transform 22s linear} .tslide .pl.on{opacity:1;transform:scale(1.08)}
 .tpane{isolation:isolate}
 .tpane{position:fixed;inset:0;z-index:40;background:#0c1013;color:#eef2f4;display:flex;flex-direction:column;gap:14px;padding:18px 22px}
 .thead{display:flex;align-items:center;gap:10px;flex-wrap:wrap} .thead b{font-size:20px;margin-right:6px} .thead span{flex:1;color:var(--muted);font-size:14px}
@@ -324,6 +351,36 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
   <div class="ovp" id="ovProf" data-p="prof"><div class="ovh"><span>Höhenprofil</span><button class="ovx" data-hide="prof" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovMap" data-p="map"><div class="ovh"><span>Karte</span><button class="ovx" data-hide="map" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovRank" data-p="rank"><div class="ovh"><span>Rangliste</span><button class="ovx" data-hide="rank" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
+  <div class="tbx" id="tbx">
+    <button type="button" id="xHome" title="Startseite: Strecke oder Training">⌂</button>
+    <button type="button" id="xPause" title="Pause (Leertaste)">⏸ Pause</button>
+    <button type="button" id="xQuit" title="Fahrt beenden">⏹</button>
+    <button type="button" id="xBt" title="Trainer verbinden oder trennen"><span class="dot" id="xBtDot"></span>Trainer</button>
+    <button type="button" id="xPhone" title="Handy als Fernbedienung">📱</button>
+    <div class="dd" id="ddView"><button type="button" id="xView" title="Fenster, Ansichten, Werte">▦ Ansicht ▾</button>
+      <div class="ddm">
+        <button type="button" id="mHide">Alle Fenster ausblenden <small>(F)</small></button>
+        <button type="button" id="mArr">Fenster neu anordnen</button>
+        <h4>Werte im Fenster</h4>
+        <div class="seg" id="mN"><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button><button type="button" data-n="9">9</button><button type="button" data-n="12">12</button></div>
+        <h4>Fenster</h4>
+        <div class="seg" id="mWin"><button type="button" data-w="values">Werte</button><button type="button" data-w="prof">Profil</button><button type="button" data-w="map">Karte</button><button type="button" data-w="rank">Rangliste</button></div>
+        <h4>Gespeicherte Ansichten</h4>
+        <div id="mViews"></div>
+        <button type="button" id="mSave">+ Diese Ansicht speichern …</button>
+        <hr>
+        <button type="button" id="mPip">⧉ Mini-Fenster (schwebt über anderen Programmen)</button>
+        <button type="button" id="mFs">⛶ Ganzer Bildschirm</button>
+      </div></div>
+    <div class="dd" id="ddMore"><button type="button" id="xMore" title="Weitere Funktionen">⋯</button>
+      <div class="ddm">
+        <button type="button" id="mRoute">Strecke laden …</button>
+        <button type="button" id="mRivals">Fahren gegen …</button>
+        <button type="button" id="mTest">Testfahrt (Zeitraffer)</button>
+        <button type="button" id="mRestart">Neustart</button>
+      </div></div>
+    <button type="button" id="xSet" title="Einstellungen: Anzeige, Rad, Regeln, Trainer, Treten, Schwierigkeit">⚙</button>
+  </div>
   <div class="ovhint" id="ovHint">Fenster oben am Titel verschieben, unten rechts größer ziehen · Steuerleiste mit dem Pfeil unten einklappen</div>
   <button type="button" class="ovarr" id="ovHideBtn" style="right:170px" title="Alle Fenster aus- oder einblenden (Taste F)">◻ Fenster ausblenden</button>
   <button type="button" class="ovarr" id="ovArrange" title="Alle eingeschalteten Fenster platzsparend an den Rand legen">▦ Fenster anordnen</button>
@@ -341,9 +398,24 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .ovp .tile .tv{font-size:clamp(24px,2.4vw,40px)}
 .ovp #profile{flex:1;height:auto;min-height:50px}
 .ovp .rank{background:transparent;padding:0}
+/* alles passt ins Fenster: kein Scrollen, Inhalt wird kleiner */
+.ovb{overflow:hidden!important}
+#ovRank .ovb{container-type:size}
+#ovRank .rank{height:100%;justify-content:space-evenly;gap:0;font-size:clamp(9px,min(5.5cqh,7cqw),16px)}
+#ovRank .rank li{min-height:0;flex:1 1 0;max-height:34px} #ovRank .rank li .dv{font-size:1.2em}
+#ovRank .rank li canvas,#ovRank .rank li img{height:min(100%,26px);width:auto}
+#ovProf .ovb{padding-bottom:10px}
+#ovValues .ovb{container-type:size}
+#ovValues .dtop{flex:0 0 auto}
+#ovValues .gapban{padding:clamp(2px,2cqh,8px) 10px}
+#ovValues .gapban .gv{font-size:clamp(14px,min(13cqh,12cqw),44px)}
+#ovValues .gapban .gl{font-size:clamp(9px,min(4.5cqh,4cqw),13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ovValues .tile .tl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.l-over .mapctl{top:62px}
 .ovp .gapban{padding:6px 12px}
 .ovp .rivalbtn{display:none}
 #stage.ovhide .ovp{display:none!important}
+#stage.l-over.bigmap #ovMap{display:none!important} /* große Karte läuft: kleine Karte weg, Format bleibt gespeichert */
 .ovarr{display:none;position:absolute;z-index:7;right:12px;bottom:12px;font-size:12px;padding:5px 12px;background:rgba(12,16,19,.75)}
 #stage.l-over .ovarr{display:block}
 #ovMap .ovb{padding:0 6px 12px}
@@ -757,6 +829,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <div class="seg" role="group" aria-label="Wie die Watt entstehen"><button type="button" data-wkm="erg" title="Der Trainer hält die Watt, deine Trittfrequenz ist frei">Trainer hält Watt</button><button type="button" data-wkm="gear" title="Du schaltest selbst, bis die Watt passen">Selbst schalten</button></div>
     <button type="button" id="tMinus">−5 W</button><button type="button" id="tPlus">+5 W</button><button type="button" id="tShow" title="Diaschau aus deinen Bildern im Hintergrund">Diaschau</button>
     <button type="button" id="tPause">Pause</button><button type="button" id="tPip" title="Trainingswerte klein über anderen Programmen, z. B. Fernsehen">Mini-Fenster</button><button type="button" id="tBt">Trainer verbinden</button><button type="button" id="tStop">Training beenden</button><button type="button" id="tHome">⌂ Start</button></div>
+  <div class="tcard" id="tCard"><div class="tgrip" id="tGrip">Training · zum Verschieben hier ziehen</div>
   <div class="tbig">
     <div class="tb soll"><small>Soll</small><b id="tSoll">–</b><span>Watt</span></div>
     <div class="tb ist"><small>Ist</small><b id="tIst">–</b><span>Watt</span></div>
@@ -766,19 +839,20 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
   </div>
   <canvas id="tChart"></canvas>
   <div class="tnext" id="tNext"></div>
+  </div>
 </div>
 <div class="home" id="home" hidden>
   <div class="hin">
     <h1>RIDE <span style="color:#e8572a">EUROPE</span> <small>Echte Strecken, Straßenfotos und Trainings auf deinem Smart-Trainer</small></h1>
     <section><h2>Wer fährt?</h2><div class="pcards" id="pCards"></div></section>
     <section><h2>Wie schaltest du?</h2>
-      <div class="seg" role="group" aria-label="Wie schaltest du" id="hShift" style="flex-wrap:wrap"><button type="button" data-sh="presenter">Presenter oder Tastatur</button><button type="button" data-sh="phone">📱 Mit dem Handy</button><button type="button" data-sh="chain">Kettenschaltung am Rad</button></div>
+      <div class="seg" role="group" aria-label="Wie schaltest du" id="hShift" style="flex-wrap:wrap"><button type="button" data-sh="presenter">Presenter oder Tastatur</button><button type="button" data-sh="phone">📱 Mit dem Handy (empfohlen)</button><button type="button" data-sh="chain">Kettenschaltung am Rad</button></div>
       <p class="help" id="hShiftHelp" style="margin:8px 0 0"></p>
     </section>
     <section><h2>Was möchtest du fahren?</h2>
       <div class="hacts">
-        <button type="button" class="hact main ph" id="hRoute"><b>Strecke laden</b><span>GPX-Datei oder Tour-Paket, auf Wunsch mit Video oder Straßenfotos</span></button>
-        <button type="button" class="hact ph" id="hTrain"><b>Training</b><span>Feste Wattzahl oder Intervalle, z. B. 5 min 100 W, dann 10 min 150 W</span></button>
+        <button type="button" class="hact main ph" id="hRoute"><b>Strecke fahren</b><span>GPX-Datei oder Tour-Paket, mit Karte, Straßenfotos oder Video</span></button>
+        <button type="button" class="hact ph" id="hTrain"><b>Training mit Wattzahlen</b><span>Feste Watt oder Intervalle, dazu Strecke, Diaschau oder schwebendes Fenster</span></button>
         <button type="button" class="hact ph" id="hDemo" hidden><b>Beispielstrecke</b><span>Fotofahrt Richtung Col d’Izoard, ohne etwas zu laden</span></button>
         <button type="button" class="hact" id="hGo" hidden><b>Weiterfahren</b><span id="hGoInfo"></span></button>
       </div>
@@ -812,6 +886,14 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <p class="help" style="margin:6px 0 0">Beides kannst du während des Trainings oben im Trainingsbildschirm oder am Handy umschalten. Dort gibt es auch −5 / +5 W, eine Diaschau und das Mini-Fenster.</p>
     </section>
     <section>
+      <h3>Was läuft dabei im Bild?</h3>
+      <div class="seg" role="group" aria-label="Hintergrund im Training" id="wkBgSeg"><button type="button" data-bg="route">Virtuelle Strecke fahren</button><button type="button" data-bg="show">Diaschau</button><button type="button" data-bg="float">Schwebendes Fenster</button></div>
+      <label class="chk" id="wkFitRow" style="margin-top:8px"><input type="checkbox" id="wkFit"> Tempo so anpassen, dass die Strecke genau mit dem Training endet (bei Soll-Watt)</label>
+      <p class="help" id="wkBgHelp" style="margin:4px 0 0"></p>
+      <div class="row" id="wkRouteRow" style="margin-top:8px"><span class="help" id="wkRouteInfo" style="margin:0"></span><button type="button" id="wkLoadRoute">Strecke laden …</button></div>
+      <input type="checkbox" id="wkOnRoute" hidden><span id="wkRoute" hidden></span>
+    </section>
+    <section>
       <h3>Frei fahren mit fester Wattzahl</h3>
       <div class="row"><input type="number" id="wkFreeW" min="30" max="800" step="5" value="150"> W <button type="button" class="primary" id="wkFreeGo">Starten</button></div>
       <p class="help">Eine Wattzahl ohne Abschnitte, so lange du willst.</p>
@@ -830,8 +912,6 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <canvas id="wkPrev" height="60" style="width:100%;height:60px"></canvas>
       <div class="actions"><button type="button" id="wkCancel">Abbrechen</button><button type="button" class="primary" id="wkSave">Speichern</button></div>
     </section>
-    <details id="wkRouteBox"><summary style="cursor:pointer;color:var(--muted)">Statt Trainingsbildschirm eine Strecke fahren …</summary>
-      <label class="chk" style="margin-top:6px"><input type="checkbox" id="wkOnRoute"> Dabei die geladene Strecke fahren (<span id="wkRoute"></span>)</label></details>
   </div>
 </dialog>
 <dialog id="partDlg" style="width:min(980px, calc(100% - 32px))">
@@ -884,6 +964,20 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <p class="help" style="margin:0">Vorher MyWhoosh, Zwift und BikeControl schließen, am PC und am Handy.</p>
     <div class="actions"><button type="button" id="btAskNo">Später</button><button type="button" class="primary" id="btAskGo">Verbinden</button></div>
   </div>
+</dialog>
+<dialog id="viewDlg">
+  <div class="dlg" style="gap:12px;max-width:460px">
+    <h2>Welche Ansicht?</h2>
+    <div style="display:flex;flex-direction:column;gap:8px" id="vdList"></div>
+    <p class="help" style="margin:0">Fenster kannst du jederzeit verschieben und in der Größe ändern. Speichern geht oben rechts unter „▦ Ansicht“.</p>
+  </div>
+</dialog>
+<dialog id="saveViewDlg">
+  <form method="dialog" class="dlg" id="svForm" style="max-width:420px">
+    <h2>Ansicht speichern</h2>
+    <div class="row"><label for="svName">Name</label><input type="text" id="svName" maxlength="30" style="flex:1" placeholder="z. B. Bergfahrt mit Karte"></div>
+    <div class="actions"><button type="button" id="svCancel">Abbrechen</button><button class="primary">Speichern</button></div>
+  </form>
 </dialog>
 <dialog id="quitDlg">
   <div class="dlg" style="gap:12px">
@@ -1081,8 +1175,8 @@ let yaw = 0, pitch = -0.08, fov = 75;
 const COGS = [44,38,32,28,24,21,19,17,15,13,11,10];
 let gear = store.get('gear', 6);
 const settings = Object.assign({mass:80, ring:40, realCog:14, diff:50, cadSpeed:true, who:'', startPedal:true, stopClock:true, autoPause:true, speedCal:1, calAuto:false, avatar:'gelb'}, store.get('settings', {}));
-const OV_DEFAULT = {values:{x:.71,y:.02,w:.27,h:.56,on:true}, map:{x:.71,y:.6,w:.27,h:.37,on:true}, prof:{x:.02,y:.74,w:.67,h:.23,on:true}, rank:{x:.02,y:.02,w:.2,h:.3,on:false}};
-const disp = Object.assign({svFade:0.8, svHold:1, svGap:'map', svGapM:60, svFit:'cover', phOn:true, phDur:8, phLead:30, phNear:200, phMode:'fill', pipProf:true, pWin:0, pTall:0, pEx:3, mapStyle:'sat', mapEx:1.5, sideLeft:false, fit:'contain', ovA:0.7, ov:JSON.parse(JSON.stringify(OV_DEFAULT))}, store.get('disp', {}));
+const OV_DEFAULT = {values:{x:.71,y:.02,w:.27,h:.56,on:true}, map:{x:.71,y:.6,w:.27,h:.37,on:true}, prof:{x:.02,y:.74,w:.67,h:.23,on:true}, rank:{x:.02,y:.09,w:.2,h:.3,on:false}};
+const disp = Object.assign({svFade:0.8, svHold:1, svGap:'map', svGapM:150, svFit:'cover', phOn:true, phDur:8, phLead:30, phNear:200, phMode:'fill', pipProf:true, pWin:0, pTall:0, pEx:3, mapStyle:'sat', mapEx:1.5, sideLeft:false, fit:'contain', ovA:0.7, ov:JSON.parse(JSON.stringify(OV_DEFAULT))}, store.get('disp', {}));
 for (const k in OV_DEFAULT) if (!disp.ov[k]) disp.ov[k] = Object.assign({}, OV_DEFAULT[k]);
 disp.pTall = +disp.pTall || 0;
 let started = false, stopped = false;
@@ -1213,6 +1307,7 @@ function applyViewSub(){
   $('street').hidden = !(g && viewSub === 'street'); if (g && viewSub === 'street') svStart();
   $('v3d').setAttribute('aria-pressed', viewSub === '3d'); $('vSide').setAttribute('aria-pressed', viewSub === 'side'); $('vStreet').setAttribute('aria-pressed', viewSub === 'street');
   if (g && mapSub()) ensureMaps();
+  $('stage').classList.toggle('bigmap', g && viewSub === '3d'); requestAnimationFrame(resize);
 }
 $('v3d').onclick = () => { viewSub = '3d'; applyViewSub(); requestAnimationFrame(resize); };
 $('vSide').onclick = () => { viewSub = 'side'; applyViewSub(); };
@@ -1230,7 +1325,7 @@ function applySplit(){
   $('splitter').style.left = (f*100) + '%';
 }
 const dashVisible = () => ['l-dash','l-split','l-side'].includes(layout);
-const mapVisible = () => dashVisible() || (layout === 'l-over' && disp.ov.map && disp.ov.map.on);
+const mapVisible = () => dashVisible() || (layout === 'l-over' && disp.ov.map && disp.ov.map.on && !(mode === 'gpx' && viewSub === '3d'));
 function placeBlocks(){ // Werte, Profil und Rangliste dorthin, wo die Ansicht sie braucht
   const over = layout === 'l-over';
   if (!pipWin){ const t = over ? $('ovValues').querySelector('.ovb') : $('dcol1'); t.prepend(tilesEl); t.prepend($('dtop')); }
@@ -1279,6 +1374,7 @@ const LAY_INFO = {
   'l-split': 'Links Video, Karte oder „Nebenbei schauen“, rechts die Kacheln. Die Grenze kannst du verschieben.'};
 for (const [id, l] of [['lVideo','l-video'],['lSide','l-side'],['lOver','l-over'],['lDash','l-dash'],['lSplit','l-split']]){ $(id).title = LAY_INFO[l]; $(id).addEventListener('mouseenter', () => $('layInfo').textContent = LAY_INFO[l]); $(id).addEventListener('mouseleave', () => $('layInfo').textContent = LAY_INFO[layout]); $(id).addEventListener('click', () => { pipPrevLayout = null; }); }
 function setLayout(l){
+  l = 'l-over'; // nur noch eine Ansicht: frei anordnen
   $('layInfo').textContent = LAY_INFO[l];
   layout = l; const st = $('stage'); st.className = l + (l === 'l-side' && disp.sideLeft ? ' left' : ''); applySplit();
   for (const [id, v] of [['lVideo','l-video'],['lSide','l-side'],['lOver','l-over'],['lDash','l-dash'],['lSplit','l-split']]) $(id).setAttribute('aria-pressed', l === v);
@@ -1379,6 +1475,8 @@ $('applySetup').onclick = () => {
   if (pending.videoURL){ if (vid.src !== pending.videoURL) vid.src = pending.videoURL; setMode(pending.kind); setLayout(disp.lastLayout || 'l-video'); }
   else { vid.removeAttribute('src'); setMode('gpx'); setLayout(disp.lastLayout || 'l-split'); }
   setupDlg.close(); newRoute();
+  if (pendingWk){ const w = pendingWk; pendingWk = null; setTimeout(() => startWk(w), 300); } // Training mit Strecke im Hintergrund
+  else if (store.get(viewsKey(), []).length || disp.askView !== false) setTimeout(askView, 250);
 };
 $('useDemo').onclick = () => { route = demoRoute(); setMode('demo'); setLayout(disp.lastLayout || 'l-video'); setupDlg.close(); newRoute(); };
 function newRoute(){
@@ -1575,7 +1673,7 @@ $('mapReset').onclick = () => { keymap = JSON.parse(JSON.stringify(DEFAULT_KEYS)
 const keysDlg = $('keys');
 $('openKeys').onclick = () => { showKeys(); keysDlg.showModal(); };
 keysDlg.addEventListener('close', () => { capture = null; showKeys(); });
-let comboKey = null, pipPrevLayout = null, lastErg = null, lastErgAt = 0;
+let pipBack = false, comboKey = null, pipPrevLayout = null, lastErg = null, lastErgAt = 0;
 const anyDialog = () => [...document.querySelectorAll('dialog')].some(d => d.open);
 function onKey(e){
   if (capture){
@@ -1689,6 +1787,7 @@ function physics(dt){
     const vCoast = Math.max(0, v - Fres/(m+1.5)*dt);
     v = vDrive > vCoast ? vCoast + (vDrive - vCoast)*Math.min(1, dt*4) : vCoast;
   } else v = Math.max(0, v + (P / Math.max(v, 1.2) - Fres)/(m+1.5)*dt);
+  if (wk && !tMode && disp.wkFit){ const tw = wkTarget(); if (tw){ const vT = route.total/(wkTotal(wk)*60) * clamp(P/tw, 0, 1.5); v += (vT - v)*Math.min(1, dt*2); } } // Strecke endet mit dem Training
   calStep(dt, P, th, m, vDrive);
   dist += v*dt; vmax = Math.max(vmax, v);
   stopped = settings.stopClock && v < 0.4 && P <= 5;
@@ -2261,7 +2360,9 @@ function arrangeOv(){ // Fenster platzsparend an die Ränder legen, je nachdem w
 }
 $('ovArrange').onclick = arrangeOv;
 function applyOvHide(){ $('stage').classList.toggle('ovhide', !!disp.ovHide); $('ovHideBtn').textContent = disp.ovHide ? '◼ Fenster einblenden' : '◻ Fenster ausblenden'; $('ovArrange').hidden = !!disp.ovHide; requestAnimationFrame(resize); }
-function toggleOvHide(){ disp.ovHide = !disp.ovHide; store.set('disp', disp); applyOvHide(); toast(disp.ovHide ? 'Fenster ausgeblendet' : 'Fenster eingeblendet'); }
+function toggleOvHide(){ disp.ovHide = !disp.ovHide; store.set('disp', disp); applyOvHide();
+  if (disp.ovHide && pipWin){ pipBack = true; try { pipWin.close(); } catch(e){} }
+  else if (!disp.ovHide && pipBack && !pipWin){ pipBack = false; if (navigator.userActivation && !navigator.userActivation.isActive) toast('Mini-Fenster: Chrome erlaubt das Öffnen nur per Klick am Laptop'); else $('pipBtn').click(); } toast(disp.ovHide ? 'Fenster ausgeblendet' : 'Fenster eingeblendet'); }
 $('ovHideBtn').onclick = toggleOvHide; applyOvHide();
 $('ovReset').onclick = () => { disp.ov = JSON.parse(JSON.stringify(OV_DEFAULT)); saveDisp(); applyPanels(); fillVideoOpts(); };
 
@@ -3573,7 +3674,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '9';
+const PH_VER = '13';
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
   if (window.Peer) return Promise.resolve(window.Peer);
@@ -3581,7 +3682,7 @@ function loadPeerLib(){
   const urls = ['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
   return PH.lib = new Promise((res, rej) => { let i = 0; const next = () => { if (i >= urls.length){ PH.lib = null; rej(new Error('PeerJS ließ sich nicht laden')); return; } const sc = document.createElement('script'); sc.src = urls[i++]; sc.onload = () => window.Peer ? res(window.Peer) : next(); sc.onerror = next; document.head.append(sc); }; next(); });
 }
-function phSetStatus(t, cls){ PH.state = t; const st = $('phStatus'); if (st){ st.textContent = t; st.className = 'status' + (cls ? ' ' + cls : ''); } const n = [...PH.conns].filter(c => c.open).length; $('phoneBtn').textContent = n ? '📱 Handy verbunden' : '📱 Handy'; $('phoneBtn').classList.toggle('primary', !!n); }
+function phSetStatus(t, cls){ PH.state = t; const st = $('phStatus'); if (st){ st.textContent = t; st.className = 'status' + (cls ? ' ' + cls : ''); } const n = [...PH.conns].filter(c => c.open).length; $('phoneBtn').textContent = n ? '📱 Handy verbunden' : '📱 Handy'; $('phoneBtn').classList.toggle('primary', !!n); const x = $('xPhone'); if (x){ x.textContent = n ? '📱 ✓' : '📱'; x.title = n ? 'Handy verbunden' : 'Handy als Fernbedienung'; } }
 async function phStart(){
   if (PH.peer && !PH.peer.destroyed) return;
   phSetStatus('Verbindung wird vorbereitet …');
@@ -3606,7 +3707,7 @@ function phState(){
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, tpane: !$('tPane').hidden, tShow: !!disp.tShow, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
+    view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, nTiles: tileIds.length, tpane: !$('tPane').hidden, tShow: !!disp.tShow, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: wkTarget(), mode: disp.wkMode || 'erg', left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
 function phSend(only){ const msg = phState(); for (const c of only ? [only] : PH.conns) if (c.open) try { c.send(msg); } catch(e){} }
@@ -3627,6 +3728,8 @@ function phCmd(d){
     case 'photos': togglePhotos(); break;
     case 'svBad': svBlockCur(); break;
     case 'svUnblock': svUnblock(false); break;
+    case 'arrange': arrangeOv(); break;
+    case 'nvals': { const t = document.querySelector(`#dCount [data-n="${+d.n}"]`); if (t) t.click(); } break;
     case 'panels': if (layout !== 'l-over') setLayout('l-over'); else toggleOvHide(); break;
     case 'wk': wkAdj(d.d > 0 ? 5 : -5); break;
     case 'tShow': if (!$('tPane').hidden) setTShow(!disp.tShow); break;
@@ -3686,6 +3789,21 @@ new MutationObserver(() => { const f = $('finish'); if (!f.hidden){ f.classList.
 $('hSplash').onchange = () => { disp.splash = $('hSplash').value; store.set('disp', disp); };
 if (disp.splash !== 'off') showSplash();
 
+// ============ Training: Hintergrund wählen ============
+function realRoute(){ return ['gpx','flat','360'].includes(mode) && route && route.name !== 'Training' && !!route.total; } // Beispielstrecke zählt nicht
+function showWkBg(){ let bg = disp.wkBg || 'route'; if (bg === 'screen') bg = 'show'; const has = realRoute();
+  $('wkFitRow').hidden = bg !== 'route'; $('wkFit').checked = !!disp.wkFit;
+  $('wkBgHelp').textContent = bg === 'route' ? 'Ohne Haken bestimmen deine Watt das Tempo, wie draußen.' : bg === 'show' ? 'Deine Fotos laufen groß, die Werte stehen in einem kleinen verschiebbaren Fenster.' : 'Die Werte schweben klein über allen Programmen, z. B. über dem Fernsehen. Darunter kannst du etwas anderes schauen.';
+  for (const b of $('wkBgSeg').children) b.setAttribute('aria-pressed', b.dataset.bg === bg);
+  $('wkRouteRow').hidden = bg !== 'route';
+  $('wkRouteInfo').textContent = has ? `Geladen: ${route.name}. Deine Watt bestimmen das Tempo auf der Strecke.` : 'Noch keine Strecke geladen. Wählst du ein Training, kommt erst „Strecke laden“, danach startet es.';
+  $('wkLoadRoute').textContent = has ? 'Andere Strecke laden …' : 'Strecke laden …'; }
+$('wkBgSeg').addEventListener('click', e => { const b = e.target.closest('[data-bg]'); if (!b) return; disp.wkBg = b.dataset.bg; store.set('disp', disp); showWkBg(); });
+$('wkFit').onchange = () => { disp.wkFit = $('wkFit').checked; store.set('disp', disp); };
+$('wkLoadRoute').onclick = () => { wkDlg.close(); afterSetupWk = true; $('openSetup').click(); };
+var afterSetupWk = false;
+setupDlg.addEventListener('close', () => { if (afterSetupWk){ afterSetupWk = false; setTimeout(openWk, 300); } });
+
 // ============ Trainingsbildschirm ============
 function tPaneUpdate(st){
   const P = currentPower(), free = wk.steps.length === 1 && wk.steps[0].min >= 600, dev = (P - wkTarget())/Math.max(1, wkTarget());
@@ -3723,8 +3841,15 @@ $('tMinus').onclick = () => wkAdj(-5); $('tPlus').onclick = () => wkAdj(5);
 let tShowT = 0, tShowK = 0, tShowB = 0;
 function tShowStep(){ const imgs = (typeof RIDE_IMGS !== 'undefined' ? RIDE_IMGS : []).concat(SPLASH_IMGS.filter((_, i) => i % 3 === 0)), els = $('tSlide').children;
   tShowB ^= 1; const el = els[tShowB]; el.style.transition = 'none'; el.style.transform = 'scale(1)'; el.style.backgroundImage = `url(${imgs[tShowK++ % imgs.length]})`; void el.offsetWidth; el.style.transition = ''; el.classList.add('on'); els[tShowB ^ 1].classList.remove('on'); }
-function setTShow(on){ disp.tShow = on; store.set('disp', disp); $('tPane').classList.toggle('show', on); $('tShow').setAttribute('aria-pressed', on); clearInterval(tShowT); if (on){ tShowK = Math.floor(Math.random()*20); tShowStep(); tShowT = setInterval(tShowStep, 20000); } }
+function setTShow(on){ disp.tShow = on; store.set('disp', disp); $('tPane').classList.toggle('show', on); requestAnimationFrame(() => { placeTCard(); tChartAt = 0; }); $('tShow').setAttribute('aria-pressed', on); clearInterval(tShowT); if (on){ tShowK = Math.floor(Math.random()*20); tShowStep(); tShowT = setInterval(tShowStep, 20000); } }
 $('tShow').onclick = () => setTShow(!disp.tShow);
+function placeTCard(){ const c = $('tCard'); if (!disp.tShow){ c.style.left = c.style.top = ''; return; } const p = disp.tCardPos || {x: 0.62, y: 0.55};
+  const W = innerWidth, H = innerHeight; c.style.left = clamp(p.x*W, 0, W - c.offsetWidth) + 'px'; c.style.top = clamp(p.y*H, 60, H - c.offsetHeight) + 'px'; }
+{ let drag = null; const g = $('tGrip');
+  g.addEventListener('pointerdown', e => { const r = $('tCard').getBoundingClientRect(); drag = {dx: e.clientX - r.left, dy: e.clientY - r.top}; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if (!drag) return; disp.tCardPos = {x: (e.clientX - drag.dx)/innerWidth, y: (e.clientY - drag.dy)/innerHeight}; placeTCard(); });
+  g.addEventListener('pointerup', () => { if (drag){ drag = null; store.set('disp', disp); } });
+  addEventListener('resize', placeTCard); }
 $('tPip').onclick = () => $('pipBtn').click();
 $('tBt').onclick = () => $('btBtn').click();
 $('tStop').onclick = () => { const done = $('tStop').textContent === 'Schließen'; stopWk(done ? '' : 'Training beendet'); tMode = false; showHome(); };
@@ -3877,6 +4002,11 @@ window.addEventListener('resize', () => { applySplit(); resize(); });
 applyTall();
 const setDlg = $('settings');
 $('pane-anzeige').append($('display').querySelector('form'));
+{ const box = document.createElement('div'); box.className = 'dlg'; box.style.padding = '0'; box.innerHTML = '<h3 style="margin-top:6px">Ohne Trainer: Leistung von Hand</h3>';
+  const ctl = $('watt').closest('.controls'), dif = $('diff').closest('.controls');
+  box.append($('watt').closest('.group')); const h = document.createElement('h3'); h.textContent = 'Schwierigkeit (wie viel der Steigung der Trainer weitergibt)'; box.append(h, $('diff').closest('.group'));
+  const h2 = document.createElement('h3'); h2.textContent = 'Was der Trainer gerade einstellt'; box.append(h2, dif.querySelector('.trainer'));
+  $('pane-trainer').append(box); }
 $('pane-rad').append($('keys').querySelector('form'));
 $('rulesForm').insertBefore($('ruleStart').closest('section'), $('autoSec'));
 function showTab(t){ for (const p of setDlg.querySelectorAll('.pane')) p.hidden = p.id !== 'pane-' + t; for (const b of $('setTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === t); }
@@ -4313,7 +4443,7 @@ $('hAlways').onchange = () => { disp.home = $('hAlways').checked; store.set('dis
 $('hBtAuto').onchange = () => { settings.btAuto = $('hBtAuto').checked; store.set('settings', settings); };
 $('hFsAuto').onchange = () => { disp.fsAuto = $('hFsAuto').checked; store.set('disp', disp); };
 const SHIFT_HELP = {presenter: 'Mit dem Presenter (Bild ↑ / Bild ↓) oder den Pfeiltasten. Am Trainer sitzt ein einzelnes Ritzel, z. B. der Zwift Cog.',
-  phone: 'Mit großen Knöpfen am Handy. Scanne dazu den QR-Code, der sich gleich öffnet. Der Presenter geht trotzdem weiter.',
+  phone: 'Empfohlen: Am Handy schaltest du, siehst deine Werte und kannst während der Fahrt Karte, Straßenfotos, Fenster und Training umstellen. Scanne dazu den QR-Code, der sich gleich öffnet. Der Presenter geht trotzdem weiter.',
   chain: 'Dein Rad hängt mit seiner Kassette am Trainer. Du schaltest ganz normal am Rad, die Schalttasten im Programm sind aus.'};
 function showShift(){ const r = curRider(), sh = r.shift || (r.bike === 'chain' ? 'chain' : 'presenter');
   for (const b of $('hShift').children) b.setAttribute('aria-pressed', b.dataset.sh === sh); $('hShiftHelp').textContent = SHIFT_HELP[sh]; }
@@ -4349,11 +4479,14 @@ function drawWk(cv, w, prog){
   for (const st of w.steps){ const ww = st.min/T*W, hh = st.w/mx*(H-2); c.fillStyle = st.w >= mx*0.8 ? '#e8572a' : st.w >= mx*0.6 ? '#f4a259' : '#3e8e9a'; c.fillRect(x, H - hh, Math.max(1, ww - 1), hh); x += ww; }
   if (prog != null){ c.fillStyle = 'rgba(12,16,19,.55)'; c.fillRect(0, 0, prog*W, H); c.fillStyle = '#fff'; c.fillRect(prog*W - 1, 0, 2, H); }
 }
-var tMode = false, wkHist = [], tChartAt = 0;
+var tMode = false, wkHist = [], tChartAt = 0, pendingWk = null;
 function trainRoute(){ const L = 500000, pts = []; for (let d = 0; d <= L; d += 1000) pts.push({d, e: 300, t: d/8, x: 0, y: d}); return buildRoute(pts, 'Training', {smooth:0, hasEle:false}); }
 function startWk(w){
   wk = {name: w.name, steps: w.steps.map(x => ({min: +x.min, w: +x.w}))}; wkDone = false; wkDlg.close(); hideHome(); lastSim = null; wkHist = [];
-  tMode = !$('wkOnRoute').checked;
+  let bg = disp.wkBg || 'route'; if (bg === 'screen') bg = 'show'; const hasRoute = realRoute();
+  if (bg === 'route' && !hasRoute){ pendingWk = w; wkDlg.close(); wk = null; hideHome(); toast('Lade zuerst die Strecke, danach startet das Training'); $('openSetup').click(); return; }
+  tMode = bg !== 'route'; if (tMode) disp.tShow = bg === 'show';
+  if (bg === 'float' && !pipWin) setTimeout(() => { try { $('pipBtn').click(); } catch(e){} }, 0); // Klick auf „Starten“ erlaubt das Mini-Fenster
   wk.off = 0; for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg'));
   if (tMode){ setTShow(!!disp.tShow); route = trainRoute(); vid.removeAttribute('src'); setMode('gpx'); newRoute(); $('tName').textContent = w.name; $('tStop').textContent = 'Training beenden'; $('tPane').hidden = false; }
   $('wkBar').hidden = $('wkHud').hidden = false; toast(`Training „${w.name}“: Es startet, sobald du losfährst`); requestAnimationFrame(resize);
@@ -4377,7 +4510,7 @@ function wkTick(){
     if (!free && el.offsetWidth){ el.querySelector('.wkprog i').style.width = (Math.min(1, elapsed/T)*100) + '%'; drawWk(el.querySelector('canvas'), wk, Math.min(1, elapsed/T)); } }
   if (st.left < 5.05 && st.left > 4.95 && st.next) toast(`Gleich: ${st.next.w} W`);
 }
-function openWk(){ $('wkEdit').hidden = true; $('wkOnRoute').checked = false; $('wkRouteBox').open = false; $('wkRouteBox').hidden = !(mode === 'gpx' && route.name !== 'Training'); $('wkRoute').textContent = route.name || ''; for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg')); showWkList(); wkDlg.showModal(); }
+function openWk(){ $('wkEdit').hidden = true; showWkBg(); for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg')); showWkList(); wkDlg.showModal(); }
 function showWkList(){
   const box = $('wkList'); box.innerHTML = '';
   for (const w of WK_BUILTIN.concat(workouts)){
@@ -4415,13 +4548,14 @@ if (disp.home !== false) showHome();
 
 // ============ Straßenfoto-Fahrt (Panoramax) ============
 const svBlock = new Set(store.get('svBlock', []));
+if (disp.svGapM === 60){ disp.svGapM = 150; store.set('disp', disp); } // alte Voreinstellung war zu streng: Karte kam schon bei kleinen Lücken
 const SV = {shownAt:0, key:null, segLen:250, segs:[], cols:new Map(), ids:new Set(), dirty:false, workers:0, cache:new Map(), cur:null, buf:0, failed:0, gen:0};
 const angDiff = (a, b) => { let d = ((a - b) % 360 + 540) % 360 - 180; return d; };
 function routeBearing(d){ const [x0, y0] = xyAt(Math.max(0, d - 12)), [x1, y1] = xyAt(Math.min(route.total, d + 12)); return (Math.atan2(x1 - x0, y1 - y0)*180/Math.PI + 360) % 360; }
 function svStart(){
   if (!route.geo){ svMsg('Für Straßenfotos braucht die Strecke eine GPX-Datei.'); return; }
   if (SV.key === route.key) return;
-  SV.key = route.key; SV.gen++; SV.cols = new Map(); SV.ids = new Set(); SV.cur = null; SV.failed = 0;
+  SV.key = route.key; SV.gen++; SV.tries = {}; SV.cols = new Map(); SV.ids = new Set(); SV.cur = null; SV.failed = 0;
   for (const el of $('street').querySelectorAll('.sv')){ el.classList.remove('on'); el.style.backgroundImage = ''; }
   const n = Math.ceil(route.total/SV.segLen); SV.segs = Array.from({length:n}, () => 0); // 0 offen, 1 lädt, 2 fertig, 3 Fehler
   for (let i = 0; i < 3; i++) svWorker(SV.gen);
@@ -4434,7 +4568,10 @@ async function svWorker(gen){
     if (k < 0) for (let i = 0; i < SV.segs.length; i++) if (!SV.segs[i]){ k = i; break; }
     if (k < 0) break;
     SV.segs[k] = 1;
-    try { await svLoadSeg(k, gen); if (gen === SV.gen) SV.segs[k] = 2; } catch(e){ if (gen === SV.gen){ SV.segs[k] = 3; SV.failed++; } }
+    try { await svLoadSeg(k, gen); if (gen === SV.gen) SV.segs[k] = 2; }
+    catch(e){ if (gen !== SV.gen) continue; SV.tries[k] = (SV.tries[k] || 0) + 1;
+      if (SV.tries[k] < 4){ SV.segs[k] = 1; setTimeout(() => { if (gen === SV.gen && SV.segs[k] === 1) SV.segs[k] = 0; }, 2500*SV.tries[k]); await new Promise(r => setTimeout(r, 800)); } // Panoramax ausgelastet: später nochmal
+      else { SV.segs[k] = 3; SV.failed++; } }
   }
   SV.workers--;
 }
@@ -4494,6 +4631,7 @@ function svShow(it){
   SV.cur = it;
 }
 function svTick(){
+  if (SV.workers === 0 && SV.segs.some(x => x === 0)) for (let i = 0; i < 3; i++) svWorker(SV.gen);
   const st = $('street'), here = Math.floor(dist/SV.segLen);
   const it = svPick();
   if (!it){
@@ -4567,6 +4705,48 @@ mgrDlg.addEventListener('close', () => { for (const u of mgrUrls) URL.revokeObje
 $('mgrBad').onclick = () => { const r = setupRouteForPhotos(), list = r ? placePhotos(r, mgrItems().map(p => ({...p}))) : mgrItems(); mgrApply(list.filter(p => !['on','near','time'].includes(p.place)).map(p => p.name)); };
 $('mgrAll').onclick = () => { if (confirmAll()) mgrApply(mgrItems().map(p => p.name)); };
 function confirmAll(){ const b = $('mgrAll'); if (b.dataset.sure){ delete b.dataset.sure; b.textContent = 'Alle löschen'; return true; } b.dataset.sure = 1; b.textContent = 'Wirklich alle löschen?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Alle löschen'; }, 4000); return false; }
+
+// ============ Symbolleiste, Ansichten ============
+for (const dd of document.querySelectorAll('.dd')) dd.firstElementChild.addEventListener('click', e => { e.stopPropagation(); const o = !dd.classList.contains('open'); for (const x of document.querySelectorAll('.dd')) x.classList.remove('open'); dd.classList.toggle('open', o); $('tbx').classList.toggle('open', o); if (o) fillViewMenu(); });
+document.addEventListener('click', e => { if (e.isTrusted && !e.target.closest('.dd')){ for (const x of document.querySelectorAll('.dd')) x.classList.remove('open'); $('tbx').classList.remove('open'); } });
+for (const id of ['tbx']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
+$('xHome').onclick = () => showHome();
+$('xPause').onclick = () => { if (started && !finished) togglePause(); else if (!$('startCard').hidden) countdown(); };
+$('xQuit').onclick = () => $('quitBtn').click();
+$('xBt').onclick = () => $('btBtn').click();
+$('xPhone').onclick = () => $('phoneBtn').click();
+$('xSet').onclick = () => $('openSettings').click();
+$('mRoute').onclick = () => $('openSetup').click(); $('mRivals').onclick = () => $('openRivals').click(); $('mTest').onclick = () => $('testBtn').click(); $('mRestart').onclick = () => $('restart').click();
+$('mHide').onclick = () => toggleOvHide(); $('mArr').onclick = () => arrangeOv();
+$('mPip').onclick = () => $('pipBtn').click(); $('mFs').onclick = () => $('fs').click();
+$('mN').onclick = e => { const b = e.target.closest('[data-n]'); if (b){ const t = document.querySelector(`#dCount [data-n="${b.dataset.n}"]`); if (t) t.click(); fillViewMenu(); } };
+$('mWin').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const k = b.dataset.w; disp.ov[k].on = !disp.ov[k].on; store.set('disp', disp); applyPanels(); placeBlocks(); requestAnimationFrame(resize); fillViewMenu(); };
+setInterval(() => { $('xPause').textContent = paused ? '▶ Weiter' : '⏸ Pause'; $('xBtDot').classList.toggle('on', !!BT.kind); $('xQuit').disabled = !started || finished; }, 400);
+const viewsKey = () => 'views:' + riderId;
+function viewSnap(name){ return {name, ov: JSON.parse(JSON.stringify(disp.ov)), ovHide: !!disp.ovHide, tiles: tileIds.slice()}; }
+function viewApply(v){ disp.ov = JSON.parse(JSON.stringify(v.ov)); disp.ovHide = !!v.ovHide; store.set('disp', disp);
+  if (v.tiles && v.tiles.length){ tileIds = v.tiles.filter(id => VALUES[id]); store.set('tiles', tileIds); renderTiles(); }
+  applyPanels(); applyOvHide(); placeBlocks(); requestAnimationFrame(resize); toast(`Ansicht „${v.name}“`); }
+function viewReset(){ disp.ovHide = false; for (const k in OV_DEFAULT) disp.ov[k] = Object.assign({}, OV_DEFAULT[k]); store.set('disp', disp); applyPanels(); applyOvHide(); arrangeOv(); }
+function fillViewMenu(){
+  for (const b of $('mN').children) b.setAttribute('aria-pressed', +b.dataset.n === tileIds.length);
+  for (const b of $('mWin').children) b.setAttribute('aria-pressed', !!(disp.ov[b.dataset.w] && disp.ov[b.dataset.w].on));
+  $('mHide').firstChild.textContent = disp.ovHide ? 'Alle Fenster einblenden ' : 'Alle Fenster ausblenden ';
+  const box = $('mViews'); box.innerHTML = ''; const vs = store.get(viewsKey(), []);
+  if (!vs.length){ const p = document.createElement('div'); p.className = 'help'; p.style.margin = '2px 10px'; p.textContent = 'Noch keine gespeichert.'; box.append(p); }
+  vs.forEach((v, i) => { const r = document.createElement('div'); r.className = 'vrow'; r.innerHTML = '<button type="button"></button><button type="button" class="del" title="Löschen">×</button>';
+    r.firstChild.textContent = v.name; r.firstChild.onclick = () => viewApply(v); r.lastChild.onclick = e => { e.stopPropagation(); vs.splice(i, 1); store.set(viewsKey(), vs); fillViewMenu(); }; box.append(r); });
+}
+$('mSave').onclick = () => { $('svName').value = ''; $('saveViewDlg').showModal(); };
+$('svCancel').onclick = () => $('saveViewDlg').close();
+$('svForm').onsubmit = e => { e.preventDefault(); const name = $('svName').value.trim() || 'Meine Ansicht'; const vs = store.get(viewsKey(), []).filter(v => v.name !== name); vs.push(viewSnap(name)); store.set(viewsKey(), vs); $('saveViewDlg').close(); toast(`Ansicht „${name}“ gespeichert`); };
+function askView(){ // nach dem Laden einer Strecke: letzte, gespeicherte oder neue Ansicht
+  const box = $('vdList'); box.innerHTML = ''; const add = (t, sub, f, main) => { const b = document.createElement('button'); b.type = 'button'; b.className = main ? 'primary' : ''; b.style.textAlign = 'left'; b.innerHTML = `<b></b><br><small style="opacity:.75"></small>`; b.querySelector('b').textContent = t; b.querySelector('small').textContent = sub; b.onclick = () => { $('viewDlg').close(); f(); }; box.append(b); };
+  add('Letzte Ansicht', 'So wie beim letzten Mal', () => { applyPanels(); applyOvHide(); }, true);
+  for (const v of store.get(viewsKey(), [])) add(v.name, 'Gespeicherte Ansicht', () => viewApply(v));
+  add('Ansicht neu setzen', 'Werte, Höhenprofil und Karte platzsparend am Rand', viewReset);
+  $('viewDlg').showModal();
+}
 
 // ============ Fahrt vorzeitig beenden ============
 const quitDlg = $('quitDlg'); let quitPaused = false;
