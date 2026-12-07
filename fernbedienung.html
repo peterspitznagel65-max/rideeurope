@@ -17,7 +17,26 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.35}
 /* immer Querformat: im Hochformat wird alles um 90° gedreht */
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-@media (orientation: portrait){ #app{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg)} }
+/* Drehen je nach Wahl (Quer / Hoch / Automatisch) */
+#app.r90{inset:auto;top:0;left:100vw;width:100vh;height:100vw;transform-origin:top left;transform:rotate(90deg)}
+#app.rm90{inset:auto;top:100vh;left:0;width:100vh;height:100vw;transform-origin:top left;transform:rotate(-90deg)}
+/* Hochkant: oben die Anzeige, unten links Bedienung, unten rechts Schalten (+ über −) */
+#app.hoch .body{grid-template-columns:minmax(0,1fr) 40%;grid-template-rows:minmax(0,1fr) 34%;grid-template-areas:"m m" "n s"}
+#app.hoch main{grid-area:m} #app.hoch nav{grid-area:n;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr} #app.hoch nav .sp{display:none} #app.hoch nav button{font-size:16px}
+#app.hoch nav #bStart,#app.hoch nav #bPause{grid-column:1/-1;font-weight:700} #app.hoch.noshift nav #bStart,#app.hoch.noshift nav #bPause{grid-column:auto/span 2}
+#app.hoch #shiftCol{grid-area:s} #app.hoch #shiftCol button{font-size:clamp(16px,5.6vw,26px)} #app.hoch .gear b{font-size:clamp(22px,5vh,44px)}
+#app.hoch.noshift .body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 16%;grid-template-areas:"m" "n"}
+#app.hoch.noshift nav{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}
+#app.hoch #pRide{grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+#app.hoch #pRide .k-gap{grid-column:auto} #app.hoch #pRide .k-d{grid-column:1/-1} #app.hoch #pRide .wkb{grid-column:1/-1;flex-wrap:wrap}
+#app.hoch #pRide.wk{grid-template-rows:auto} #app.hoch #pRide.wk .wkb{grid-row:1}
+#app.hoch .v b{font-size:clamp(20px,9vw,40px)} #app.hoch .v.big b,#app.hoch #pRide.n4 .v b{font-size:clamp(28px,15vw,68px)} #app.hoch .v.gap b{font-size:clamp(22px,11vw,48px)}
+#app.hoch #pCtl,#app.hoch #pMore,#app.hoch #pTrain{display:flex;flex-direction:column;gap:4px}
+#app.hoch main section[hidden]{display:none!important}
+#app.hoch main section:not(#pRide)>*{flex:1 1 0;min-height:0} #app.hoch main section:not(#pRide)>h3{flex:none;margin-top:4px} #app.hoch main section h3:empty{display:none}
+#app.hoch main section>:nth-child(1){order:1} #app.hoch main section>:nth-child(2){order:3} #app.hoch main section>:nth-child(3){order:2} #app.hoch main section>:nth-child(4){order:4}
+#app.hoch main section>:nth-child(5){order:5} #app.hoch main section>:nth-child(6){order:7} #app.hoch main section>:nth-child(7){order:6} #app.hoch main section>:nth-child(8){order:8} #app.hoch main section>:nth-child(9){order:9}
+#app.hoch .seg button{font-size:clamp(12px,3.6vw,15px)} #app.hoch .big3 button{font-size:clamp(20px,7vw,30px)} #app.hoch #sWkm{grid-auto-flow:column!important}
 header{display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid var(--line);min-width:0}
 header b{font-size:14px;letter-spacing:.04em;white-space:nowrap} header b span{color:var(--acc)}
 #who{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -79,7 +98,7 @@ nav .sp{flex:.3}
 </head>
 <body>
 <div id="app">
-<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v15</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
+<header><b>RIDE <span>EUROPE</span> <small id="ver" style="color:var(--muted);font-weight:400;font-size:10px">Handy v16</small></b><div id="who"></div><div id="st"><i></i><span id="stT">Verbinde …</span></div><button id="bFull" aria-label="Bild maximieren">⛶</button></header>
 <div class="body">
 <main>
   <div class="msg" id="noId" hidden>Scanne den QR-Code am Laptop: Im Rollentrainer auf „📱 Handy“ klicken. Danach merkt sich diese Seite die Verbindung.</div>
@@ -111,9 +130,10 @@ nav .sp{flex:.3}
     <h3>Fenster am Laptop</h3><h3>Bilder · Straßenfotos</h3>
     <div class="seg" id="sLay"><button id="bArr">Neu anordnen</button><button data-lv="4">4 Werte</button><button data-lv="6">6</button><button data-lv="9">9</button></div>
     <div class="seg"><button id="bPhotos">Bilder an/aus</button><button id="bSvBad" title="Wenn ein Straßenfoto nach hinten schaut oder nicht gefällt: andere Aufnahme dieser Straße nehmen">Aufnahme ausblenden</button><button id="bSvUn">Rückgängig</button></div>
-    <h3>Handy: Werte unter „Fahren“</h3><h3></h3>
+    <h3>Handy: Werte unter „Fahren“</h3><h3>Handy halten</h3>
     <div class="seg" id="sN"><button data-n="4">4 groß</button><button data-n="6">6</button><button data-n="8">8 klein</button></div>
-    <div class="seg"><button id="bBack">◂ Zurück</button></div>
+    <div class="seg" id="sOr"><button data-o="quer">Quer</button><button data-o="hoch">Hochkant</button><button data-o="auto">Automatisch</button></div>
+    <div class="seg big2"><button id="bBack">◂ Zurück</button></div>
   </section>
 </main>
 <nav>
@@ -159,7 +179,7 @@ function retry(){ clearTimeout(retryT); retryT = setTimeout(start, 3000); }
 function send(c, extra){ if (conn && conn.open) conn.send(Object.assign({t:'cmd', c}, extra || {})); if (navigator.vibrate) navigator.vibrate(18); }
 function show(d){
   last = d;
-  $('ver').textContent = `Handy v15 · Laptop v${d.ver || '?'}` + (String(d.ver) !== '15' ? ' ⚠ falscher Laptop-Tab: am Laptop alte Tabs schließen, Strg+F5, QR neu scannen' : ''); $('ver').style.color = String(d.ver) !== '15' ? '#ff6b5b' : ''; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
+  $('ver').textContent = `Handy v16 · Laptop v${d.ver || '?'}` + (String(d.ver) !== '16' ? ' ⚠ falscher Laptop-Tab: am Laptop alte Tabs schließen, Strg+F5, QR neu scannen' : ''); $('ver').style.color = String(d.ver) !== '16' ? '#ff6b5b' : ''; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
   $('who').textContent = `Verbunden mit: ${d.name || 'Rollentrainer'}` + (d.trainer ? ' · Trainer verbunden' : ' · ohne Trainer, Watt vom Regler am Laptop');
   if (ctlTab && !mapManual){ const t = !!d.wk; if (t !== !$('pTrain').hidden){ $('pTrain').hidden = !t; $('pCtl').hidden = t; $('pMore').hidden = true; } }
   if (!d.wk) mapManual = false;
@@ -218,7 +238,18 @@ const tab = r => { ctlTab = !r; mapManual = false; $('pRide').hidden = !r; const
 $('tRide').onclick = () => tab(true); $('tCtl').onclick = () => tab(false);
 // Bildschirm anlassen
 // Bild maximieren und Querformat festhalten (Android: im Vollbild)
-async function goFull(){ try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch(e){} try { await screen.orientation.lock('landscape'); } catch(e){} }
+let orient = localStorage.getItem('re-orient') || 'quer';
+function applyOrient(){
+  const devPort = innerHeight > innerWidth, hoch = orient === 'hoch' || (orient === 'auto' && devPort), app = $('app');
+  app.classList.toggle('hoch', hoch);
+  app.classList.toggle('r90', !hoch && devPort && orient === 'quer');
+  app.classList.toggle('rm90', hoch && !devPort && orient === 'hoch');
+  for (const b of $('sOr').children) b.setAttribute('aria-pressed', b.dataset.o === orient);
+}
+function lockOrient(){ try { if (orient === 'auto') screen.orientation.unlock(); else screen.orientation.lock(orient === 'hoch' ? 'portrait' : 'landscape').catch(() => {}); } catch(e){} }
+$('sOr').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; orient = b.dataset.o; try { localStorage.setItem('re-orient', orient); } catch(e){} applyOrient(); if (document.fullscreenElement) lockOrient(); };
+addEventListener('resize', applyOrient); applyOrient();
+async function goFull(){ try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch(e){} lockOrient(); }
 document.addEventListener('click', goFull, {once:true}); $('bFull').onclick = e => { e.stopPropagation(); goFull(); };
 let lock = null; const wake = async () => { try { if (!lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch(e){} };
 document.addEventListener('click', wake); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ wake(); if (!conn || !conn.open) start(); } });
