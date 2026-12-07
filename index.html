@@ -195,15 +195,17 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finish.photo > *{position:relative}
 /* Aufgeräumt: keine große Leiste mehr, dafür eine schmale Symbolleiste */
 .deck,#deckTog,#ovArrange,#ovHideBtn,#ovHint{display:none!important}
-.tbx{position:absolute;z-index:8;top:10px;right:10px;display:flex;gap:6px;align-items:center;padding:5px;border-radius:14px;background:rgba(12,16,19,.55);backdrop-filter:blur(6px);opacity:.55;transition:opacity .2s}
+.tbx{position:absolute;z-index:40;top:10px;right:10px;display:flex;gap:6px;align-items:center;padding:5px;border-radius:14px;background:rgba(12,16,19,.7);backdrop-filter:blur(6px)}
 .tbx:hover,.tbx:focus-within,.tbx.open{opacity:1}
-.tbx > button,.tbx .dd > button{font-size:14px;padding:6px 10px;border-radius:10px;background:rgba(21,29,34,.85);white-space:nowrap}
-.tbx .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c0392b;margin-right:6px;vertical-align:1px} .tbx .dot.on{background:#5cc98a}
+.tbx > button,.tbx .dd > button{font-size:17px;padding:9px 14px;border-radius:11px;background:rgba(21,29,34,.92);white-space:nowrap}
+#xBt.on{border-color:#5cc98a;color:#bff0d2} #xBt.off{border-color:#c0392b}
+@media (max-width:1250px){ .tbx > button,.tbx .dd > button{font-size:15px;padding:8px 10px} }
+.tbx .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#c0392b;margin-right:6px;vertical-align:1px} .tbx .dot.on{background:#5cc98a}
 .dd{position:relative}
-.ddm{position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:#12181c;border:1px solid var(--line);border-radius:12px;padding:8px;display:none;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ddm{position:absolute;right:0;top:calc(100% + 6px);min-width:320px;font-size:16px;max-height:calc(100vh - 80px);overflow:auto;background:#12181c;border:1px solid var(--line);border-radius:12px;padding:8px;display:none;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .dd.open .ddm{display:flex}
-.ddm button{text-align:left;padding:8px 10px;border-radius:8px;background:transparent;border:0} .ddm button:hover{background:#1d2329}
-.ddm h4{margin:6px 8px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc,#e8572a)}
+.ddm button{font-size:16px;text-align:left;padding:10px 12px;border-radius:8px;background:transparent;border:0} .ddm button:hover{background:#1d2329}
+.ddm h4{margin:8px 8px 3px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc,#e8572a)}
 .ddm .seg{margin:0 6px} .ddm .seg button{text-align:center;background:#1d2329}
 .ddm hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .ddm .vrow{display:flex;gap:4px;align-items:center} .ddm .vrow button:first-child{flex:1} .ddm .vrow .del{flex:none;color:var(--muted)}
@@ -352,11 +354,11 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
   <div class="ovp" id="ovMap" data-p="map"><div class="ovh"><span>Karte</span><button class="ovx" data-hide="map" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovRank" data-p="rank"><div class="ovh"><span>Rangliste</span><button class="ovx" data-hide="rank" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="tbx" id="tbx">
-    <button type="button" id="xHome" title="Startseite: Strecke oder Training">⌂</button>
+    <button type="button" id="xHome" title="Startseite: Strecke oder Training">⌂ Start</button>
     <button type="button" id="xPause" title="Pause (Leertaste)">⏸ Pause</button>
-    <button type="button" id="xQuit" title="Fahrt beenden">⏹</button>
-    <button type="button" id="xBt" title="Trainer verbinden oder trennen"><span class="dot" id="xBtDot"></span>Trainer</button>
-    <button type="button" id="xPhone" title="Handy als Fernbedienung">📱</button>
+    <button type="button" id="xQuit" title="Fahrt beenden">⏹ Beenden</button>
+    <button type="button" id="xBt" title="Trainer verbinden oder trennen"><span class="dot" id="xBtDot"></span><span id="xBtT">Trainer verbinden</span></button>
+    <button type="button" id="xPhone" title="Handy als Fernbedienung">📱 Handy</button>
     <div class="dd" id="ddView"><button type="button" id="xView" title="Fenster, Ansichten, Werte">▦ Ansicht ▾</button>
       <div class="ddm">
         <button type="button" id="mHide">Alle Fenster ausblenden <small>(F)</small></button>
@@ -372,7 +374,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
         <button type="button" id="mPip">⧉ Mini-Fenster (schwebt über anderen Programmen)</button>
         <button type="button" id="mFs">⛶ Ganzer Bildschirm</button>
       </div></div>
-    <div class="dd" id="ddMore"><button type="button" id="xMore" title="Weitere Funktionen">⋯</button>
+    <div class="dd" id="ddMore"><button type="button" id="xMore" title="Weitere Funktionen">⋯ Mehr</button>
       <div class="ddm">
         <button type="button" id="mRoute">Strecke laden …</button>
         <button type="button" id="mRivals">Fahren gegen …</button>
@@ -380,7 +382,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
         <button type="button" id="mRestart">Neustart</button>
         <hr><div class="help" id="mVer" style="margin:2px 10px">Version</div>
       </div></div>
-    <button type="button" id="xSet" title="Einstellungen: Anzeige, Rad, Regeln, Trainer, Treten, Schwierigkeit">⚙</button>
+    <button type="button" id="xSet" title="Einstellungen: Anzeige, Rad, Regeln, Trainer, Treten, Schwierigkeit">⚙ Einstellungen</button>
   </div>
   <div class="ovhint" id="ovHint">Fenster oben am Titel verschieben, unten rechts größer ziehen · Steuerleiste mit dem Pfeil unten einklappen</div>
   <button type="button" class="ovarr" id="ovHideBtn" style="right:170px" title="Alle Fenster aus- oder einblenden (Taste F)">◻ Fenster ausblenden</button>
@@ -1340,7 +1342,12 @@ function placeBlocks(){ // Werte, Profil und Rangliste dorthin, wo die Ansicht s
 }
 function applyPanels(){
   document.documentElement.style.setProperty('--ova', disp.ovA);
-  for (const el of document.querySelectorAll('.ovp')){ const c = disp.ov[el.dataset.p] || OV_DEFAULT[el.dataset.p];
+  // Leiste oben rechts und Bild-Umschalter oben links freihalten: Fenster, die darunter lägen, beginnen erst darunter
+  const st = $('stage').getBoundingClientRect(), keep = [];
+  if (st.width && st.height) for (const id of ['tbx', 'vtabs']){ const e = $(id); if (!e || e.hidden || !e.offsetHeight) continue; const r = e.getBoundingClientRect();
+    keep.push({l:(r.left - st.left)/st.width, r:(r.right - st.left)/st.width, b:(r.bottom - st.top + 6)/st.height}); }
+  for (const el of document.querySelectorAll('.ovp')){ const c0 = disp.ov[el.dataset.p] || OV_DEFAULT[el.dataset.p], c = Object.assign({}, c0);
+    for (const k of keep) if (c.x < k.r && c.x + c.w > k.l && c.y < k.b){ const bot = c.y + c.h; c.y = k.b; c.h = Math.max(0.08, bot - c.y); }
     el.style.left = c.x*100 + '%'; el.style.top = c.y*100 + '%'; el.style.width = c.w*100 + '%'; el.style.height = c.h*100 + '%'; el.classList.toggle('off', !c.on); }
 }
 for (const el of document.querySelectorAll('.ovp')){ // Fenster verschieben (Titelleiste) und Größe merken (Ecke unten rechts)
@@ -1654,7 +1661,7 @@ const setWatt = w => { wattIn.value = clamp(Math.round(w), 0, 450); $('wattVal')
 wattIn.oninput = () => setWatt(+wattIn.value);
 $('wMinus').onclick = () => setWatt(+wattIn.value - 10); $('wPlus').onclick = () => setWatt(+wattIn.value + 10);
 let toastT = 0;
-function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 700); }
+function toast(t, ms){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 700); }
 function showGear(){ $('gearNum').textContent = `${gear+1} / ${COGS.length}`; $('gearRatio').textContent = `${settings.ring} × ${COGS[gear]}`; $('sGear').textContent = gear+1; $('gDown').disabled = gear === 0; $('gUp').disabled = gear === COGS.length-1; }
 function shift(dir){ if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkErg() != null){ wkAdj(dir > 0 ? 5 : -5); return; } /* im ERG-Training: Schalttasten ändern die Soll-Watt */ const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
 $('gUp').onclick = () => shift(1); $('gDown').onclick = () => shift(-1);
@@ -1707,9 +1714,17 @@ window.addEventListener('keydown', onKey);
 // ============ Bluetooth: Smart-Trainer (FTMS) oder Leistungsmesser ============
 const BT = {dev:null, kind:null, cp:null, q:Promise.resolve(), power:null, cadence:null, speed:null, speedAt:0, last:0};
 let lastSim = null, lastSimAt = 0;
-function btStatus(text, state){ $('btMsg').textContent = text; $('btDot').className = 'bdot' + (state ? ' ' + state : ''); }
+function btStatus(text, state){ if (text !== $('btMsg').textContent && !/^nicht verbunden/.test(text)) toast(text, state === 'err' ? 7000 : 3000); $('btMsg').textContent = text; $('btDot').className = 'bdot' + (state ? ' ' + state : ''); }
 function cpWrite(bytes){ if (!BT.cp) return Promise.resolve(); const data = new Uint8Array(bytes);
   BT.q = BT.q.then(() => (BT.cp.writeValueWithResponse ? BT.cp.writeValueWithResponse(data) : BT.cp.writeValue(data))).catch(err => console.warn('FTMS', err)); return BT.q; }
+const CP_RES = {2:'Befehl unbekannt', 3:'Wert ungültig', 4:'fehlgeschlagen', 5:'keine Steuerung erlaubt'};
+function cpReply(dv){ // Antwort des Trainers: 0x80, Befehl, Ergebnis (1 = ok)
+  if (dv.byteLength < 3 || dv.getUint8(0) !== 0x80) return; const op = dv.getUint8(1), res = dv.getUint8(2);
+  if (res === 1){ if (op !== 0x00) BT.cpBad = 0; return; }
+  BT.cpBad = (BT.cpBad || 0) + 1; console.warn('FTMS Antwort', op, res);
+  if (res === 5 && op !== 0x00 && performance.now() - (BT.reqAt || 0) > 4000){ BT.reqAt = performance.now(); cpWrite([0x00]); lastSim = null; lastErg = null; } // Steuerung neu anfordern, dann neu senden
+  if (BT.cpBad >= 3 && !BT.cpWarned){ BT.cpWarned = true; toast('⚠ Der Trainer nimmt den Widerstand nicht an (' + (CP_RES[res] || res) + '). Andere Apps wie MyWhoosh, BikeControl oder Zwift schließen, dann Trainer trennen und neu verbinden.', 9000); }
+}
 function parseBikeData(dv){
   const f = dv.getUint16(0, true); let o = 2; const has = n => o + n <= dv.byteLength;
   if (!(f & 1)) { if (has(2)){ BT.speed = dv.getUint16(o, true)/100; BT.speedAt = performance.now(); } o += 2; }  // Trainertempo in km/h
@@ -1733,7 +1748,7 @@ async function connectBT(known){
       BT.kind = 'ftms';
       const data = await ftms.getCharacteristic(0x2AD2);
       data.addEventListener('characteristicvaluechanged', e => parseBikeData(e.target.value)); await data.startNotifications();
-      BT.cp = await ftms.getCharacteristic(0x2AD9); BT.cp.addEventListener('characteristicvaluechanged', () => {}); await BT.cp.startNotifications();
+      BT.cp = await ftms.getCharacteristic(0x2AD9); BT.cpBad = 0; BT.cpWarned = false; BT.cp.addEventListener('characteristicvaluechanged', e => cpReply(e.target.value)); await BT.cp.startNotifications();
       await cpWrite([0x00]); await cpWrite([0x07]); lastSim = null;
       btStatus(`${dev.name || 'Trainer'} verbunden · steuert Widerstand`, 'on');
     } else {
@@ -1746,14 +1761,15 @@ async function connectBT(known){
     toast(BT.kind === 'ftms' ? 'Trainer ist jetzt verbunden' : 'Leistungsmesser ist jetzt verbunden'); autoGo.bt = false;
     if (!$('startCard').hidden) showStart(); syncBtPane();
   } catch(err){
-    BT.dev = null;
+    try { if (BT.dev && BT.dev.gatt.connected) BT.dev.gatt.disconnect(); } catch(e){}
+    BT.dev = null; BT.kind = null; BT.cp = null;
     if (err.name === 'NotFoundError') btStatus('Kein Gerät gewählt. Ist der Trainer eingeschaltet und nicht mit MyWhoosh oder einer anderen App verbunden?');
     else if (err.name === 'SecurityError' || err.name === 'NotAllowedError') btStatus('Bluetooth ist in dieser Vorschau gesperrt. Öffne die Datei direkt in Chrome oder Edge.', 'err');
     else btStatus('Verbindung fehlgeschlagen: ' + err.message, 'err');
   }
 }
 function onBTLost(){ BT.cp = null; BT.kind = null; BT.power = null; BT.cadence = null; BT.dev = null; $('btBtn').textContent = 'Trainer verbinden'; wattIn.disabled = $('wPlus').disabled = $('wMinus').disabled = false; btStatus('Verbindung getrennt, Leistung kommt wieder vom Regler', 'err'); toast('Trainer getrennt'); if (!$('startCard').hidden) showStart(); syncBtPane(); }
-$('btBtn').onclick = () => { if (BT.dev){ try { BT.dev.gatt.disconnect(); } catch(e){} onBTLost(); btStatus('nicht verbunden, Leistung kommt vom Regler'); } else connectBT(); };
+$('btBtn').onclick = () => { const live = BT.kind && BT.dev && BT.dev.gatt && BT.dev.gatt.connected; if (live){ try { BT.dev.gatt.disconnect(); } catch(e){} onBTLost(); btStatus('nicht verbunden, Leistung kommt vom Regler'); } else { try { if (BT.dev && BT.dev.gatt.connected) BT.dev.gatt.disconnect(); } catch(e){} BT.dev = null; BT.kind = null; BT.cp = null; connectBT(); } };
 function trainerParams(){
   // Kraft, die du im virtuellen Gang bräuchtest, als gleichwertige Steigung für den Trainer (Rollwiderstand 0,004, Luft 0,22 kg/m)
   const g = gearFactor(), M = (settings.mass || 80) + 9, th = Math.atan(gradeAt(dist) * settings.diff/100);
@@ -1873,6 +1889,7 @@ function drawTacho(cv){
   if (cv.width !== Math.round(w*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
   const MAX = 60, cx = w/2, cy = h - 8, r = Math.min(w/2 - 8, h - 14), a0 = Math.PI, ang = s => a0 + Math.PI*clamp(s/MAX, 0, 1);
+  if (r < 6) return; // Kachel zu klein: nichts zeichnen statt Fehler
   c.lineWidth = 8; c.strokeStyle = tok('--field'); c.beginPath(); c.arc(cx, cy, r, a0, 2*Math.PI); c.stroke();
   const r2 = rivals.main ? rivalSpeedAt(rivals.main, dist)*3.6 : null, me = v*3.6;
   if (r2 != null){ c.strokeStyle = me >= r2 ? tok('--ahead') : tok('--behind'); c.beginPath(); c.arc(cx, cy, r, a0, ang(me)); c.stroke(); }
@@ -2344,6 +2361,7 @@ function fitOvTiles(){ // Werte-Fenster: Spaltenzahl so wählen, dass die Zahlen
   tilesEl.style.gridTemplateColumns = `repeat(${best}, minmax(0,1fr))`; tilesEl.dataset.fit = 1;
   tileEls.forEach((t, i) => t.el.style.gridColumn = VALUES[tileIds[i]].wide ? `span ${Math.min(2, best)}` : '');
 }
+addEventListener('resize', () => { try { if (layout === 'l-over') applyPanels(); } catch(e){} });
 function arrangeOv(){ // Fenster platzsparend an die Ränder legen, je nachdem welche an sind
   const o = disp.ov, on = k => o[k] && o[k].on, right = on('values') || on('map');
   const deckH = document.querySelector('.deck.show') ? document.querySelector('.deck').offsetHeight / $('stage').clientHeight : 0, bottom = 0.98 - deckH;
@@ -3675,7 +3693,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '16';
+const PH_VER = '17';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -3684,7 +3702,7 @@ function loadPeerLib(){
   const urls = ['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
   return PH.lib = new Promise((res, rej) => { let i = 0; const next = () => { if (i >= urls.length){ PH.lib = null; rej(new Error('PeerJS ließ sich nicht laden')); return; } const sc = document.createElement('script'); sc.src = urls[i++]; sc.onload = () => window.Peer ? res(window.Peer) : next(); sc.onerror = next; document.head.append(sc); }; next(); });
 }
-function phSetStatus(t, cls){ PH.state = t; const st = $('phStatus'); if (st){ st.textContent = t; st.className = 'status' + (cls ? ' ' + cls : ''); } const n = [...PH.conns].filter(c => c.open).length; $('phoneBtn').textContent = n ? '📱 Handy verbunden' : '📱 Handy'; $('phoneBtn').classList.toggle('primary', !!n); const x = $('xPhone'); if (x){ x.textContent = n ? '📱 ✓' : '📱'; x.title = n ? 'Handy verbunden' : 'Handy als Fernbedienung'; } }
+function phSetStatus(t, cls){ PH.state = t; const st = $('phStatus'); if (st){ st.textContent = t; st.className = 'status' + (cls ? ' ' + cls : ''); } const n = [...PH.conns].filter(c => c.open).length; $('phoneBtn').textContent = n ? '📱 Handy verbunden' : '📱 Handy'; $('phoneBtn').classList.toggle('primary', !!n); const x = $('xPhone'); if (x){ x.textContent = n ? '📱 Handy ✓' : '📱 Handy'; x.title = n ? 'Handy verbunden' : 'Handy als Fernbedienung'; } }
 async function phStart(){
   if (PH.peer && !PH.peer.destroyed) return;
   phSetStatus('Verbindung wird vorbereitet …');
@@ -4726,7 +4744,7 @@ $('mHide').onclick = () => toggleOvHide(); $('mArr').onclick = () => arrangeOv()
 $('mPip').onclick = () => $('pipBtn').click(); $('mFs').onclick = () => $('fs').click();
 $('mN').onclick = e => { const b = e.target.closest('[data-n]'); if (b){ const t = document.querySelector(`#dCount [data-n="${b.dataset.n}"]`); if (t) t.click(); fillViewMenu(); } };
 $('mWin').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const k = b.dataset.w; disp.ov[k].on = !disp.ov[k].on; store.set('disp', disp); applyPanels(); placeBlocks(); requestAnimationFrame(resize); fillViewMenu(); };
-setInterval(() => { $('xPause').textContent = paused ? '▶ Weiter' : '⏸ Pause'; $('xBtDot').classList.toggle('on', !!BT.kind); $('xQuit').disabled = !started || finished; }, 400);
+setInterval(() => { $('xPause').textContent = paused ? '▶ Weiter' : '⏸ Pause'; $('xBtDot').classList.toggle('on', !!BT.kind); if (BT.kind && BT.dev && BT.dev.gatt && !BT.dev.gatt.connected) onBTLost(); $('xBtT').textContent = BT.kind ? (BT.cpBad >= 3 ? 'Trainer verbunden ⚠' : 'Trainer verbunden') : 'Trainer verbinden'; $('xBt').classList.toggle('on', !!BT.kind); $('xBt').classList.toggle('off', !BT.kind); if (layout === 'l-over' && $('xBt').dataset.k !== String(!!BT.kind)){ $('xBt').dataset.k = String(!!BT.kind); applyPanels(); } $('xQuit').disabled = !started || finished; }, 400);
 const viewsKey = () => 'views:' + riderId;
 function viewSnap(name){ return {name, ov: JSON.parse(JSON.stringify(disp.ov)), ovHide: !!disp.ovHide, tiles: tileIds.slice()}; }
 function viewApply(v){ disp.ov = JSON.parse(JSON.stringify(v.ov)); disp.ovHide = !!v.ovHide; store.set('disp', disp);
