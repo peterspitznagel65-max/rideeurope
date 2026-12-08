@@ -75,6 +75,8 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .calHint p{margin:6px 0 10px;font-size:14px;line-height:1.45}
 .toast{position:absolute;z-index:6;left:50%;top:45%;transform:translate(-50%,-50%);font-family:var(--font-num);font-size:40px;font-weight:700;background:var(--panel);padding:8px 22px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .25s}
 .toast.on{opacity:1}
+.toast[popover]{background:#141b20;position:fixed;inset:auto;left:50%;top:45%;margin:0;border:0;color:var(--ink,#eef);overflow:visible;max-width:80vw;text-align:center}
+.toast.long{font-family:inherit;font-size:22px;font-weight:600;line-height:1.35;padding:14px 22px;border:2px solid var(--warn,#f0a030);max-width:min(760px,80vw)}
 #side{position:absolute;inset:0;display:flex;flex-direction:column;background:#0a0d10}
 #side .pick{margin:auto;max-width:460px;padding:24px;display:flex;flex-direction:column;gap:12px;text-align:center}
 #side h3{margin:0;font-family:var(--font-num);font-size:26px}
@@ -345,7 +347,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
       <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="primary" id="again">Nochmal fahren</button><button id="finNew">Neue Strecke laden</button><button id="finHome">⌂ Startseite</button></div>
     </div>
   </div>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" popover="manual"></div>
   <div class="photoPop" id="photoPop" hidden><img alt=""><div class="cap"></div><div class="bar"></div></div>
   <div class="calHint" id="calHint" hidden><b id="calHintT"></b><p id="calHintP"></p><div class="row"><button type="button" class="primary" id="calHintFix">Angleichen</button><button type="button" id="calHintAuto">Immer automatisch</button><button type="button" id="calHintNo">Nein danke</button></div></div>
   <div class="splitter" id="splitter" title="Ziehen, um die Aufteilung zu ändern" role="separator" aria-orientation="vertical"></div>
@@ -778,6 +780,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <h3>Straßenfoto-Fahrt (Panoramax)</h3>
       <p class="help" style="margin-top:0">Wählst du oben links in der Ansicht „Straßenfotos“, zeigt das Programm statt Video die Panoramax-Straßenfotos an deiner Position. Sie werden während der Fahrt aus dem Internet geladen.</p>
       <div class="row"><label>Wo es keine Fotos gibt</label><div class="seg" role="group" aria-label="Verhalten bei Lücken"><button type="button" id="svGapMap">Karte zeigen</button><button type="button" id="svGapHold">Letztes Foto stehen lassen</button></div></div>
+      <div class="row"><label>Aufnahmefahrten</label><div class="seg" role="group" aria-label="Aufnahmefahrten"><button type="button" id="svOne1">Möglichst bei einer bleiben</button><button type="button" id="svOne0">Immer das nächste Foto</button></div></div>
       <div class="row"><label for="svGapM">Lücke ab</label><input type="range" id="svGapM" min="20" max="300" step="10" style="width:220px"> <span id="svGapMV"></span></div>
       <div class="row"><label>Foto</label><div class="seg" role="group" aria-label="Bildausschnitt"><button type="button" id="svCover">Füllend</button><button type="button" id="svContain">Ganz zeigen</button></div></div>
       <div class="row"><label>Bildqualität</label><div class="seg" role="group" aria-label="Bildqualität"><button type="button" id="svQN">Normal</button><button type="button" id="svQH">Hoch (mehr Daten)</button></div></div>
@@ -1661,7 +1664,7 @@ const setWatt = w => { wattIn.value = clamp(Math.round(w), 0, 450); $('wattVal')
 wattIn.oninput = () => setWatt(+wattIn.value);
 $('wMinus').onclick = () => setWatt(+wattIn.value - 10); $('wPlus').onclick = () => setWatt(+wattIn.value + 10);
 let toastT = 0;
-function toast(t, ms){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 700); }
+function toast(t, ms){ const el = $('toast'); el.textContent = t; el.classList.toggle('long', String(t).length > 34); if (el.showPopover){ try { el.hidePopover(); } catch(e){} try { el.showPopover(); } catch(e){} } el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 700); }
 function showGear(){ $('gearNum').textContent = `${gear+1} / ${COGS.length}`; $('gearRatio').textContent = `${settings.ring} × ${COGS[gear]}`; $('sGear').textContent = gear+1; $('gDown').disabled = gear === 0; $('gUp').disabled = gear === COGS.length-1; }
 function shift(dir){ if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkErg() != null){ wkAdj(dir > 0 ? 5 : -5); return; } /* im ERG-Training: Schalttasten ändern die Soll-Watt */ const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
 $('gUp').onclick = () => shift(1); $('gDown').onclick = () => shift(-1);
@@ -1714,7 +1717,7 @@ window.addEventListener('keydown', onKey);
 // ============ Bluetooth: Smart-Trainer (FTMS) oder Leistungsmesser ============
 const BT = {dev:null, kind:null, cp:null, q:Promise.resolve(), power:null, cadence:null, speed:null, speedAt:0, last:0};
 let lastSim = null, lastSimAt = 0;
-function btStatus(text, state){ if (text !== $('btMsg').textContent && !/^nicht verbunden/.test(text)) toast(text, state === 'err' ? 7000 : 3000); $('btMsg').textContent = text; $('btDot').className = 'bdot' + (state ? ' ' + state : ''); }
+function btStatus(text, state){ BT.lastErr = (state === 'err' || /^Kein Gerät|fehlgeschlagen|kein Bluetooth|gesperrt/i.test(text)) ? text : (state === 'on' ? '' : BT.lastErr); if (BT.lastErr && typeof showStart === 'function' && !$('startCard').hidden){ try { $('startHint').innerHTML = '<b style="color:var(--bad,#ff6b5b)">⚠ ' + esc(BT.lastErr) + '</b>'; } catch(e){} } if (text !== $('btMsg').textContent && !/^nicht verbunden/.test(text)) toast(text, state === 'err' ? 7000 : 3000); $('btMsg').textContent = text; $('btDot').className = 'bdot' + (state ? ' ' + state : ''); }
 function cpWrite(bytes){ if (!BT.cp) return Promise.resolve(); const data = new Uint8Array(bytes);
   BT.q = BT.q.then(() => (BT.cp.writeValueWithResponse ? BT.cp.writeValueWithResponse(data) : BT.cp.writeValue(data))).catch(err => console.warn('FTMS', err)); return BT.q; }
 const CP_RES = {2:'Befehl unbekannt', 3:'Wert ungültig', 4:'fehlgeschlagen', 5:'keine Steuerung erlaubt'};
@@ -1737,6 +1740,7 @@ function parseBikeData(dv){
 function parsePowerMeter(dv){ if (dv.byteLength >= 4){ BT.power = dv.getInt16(2, true); BT.last = performance.now(); } }
 async function connectBT(known){
   if (!navigator.bluetooth){ btStatus('Dieser Browser kann kein Bluetooth. Nutze Chrome oder Edge am Laptop (nicht iPhone/iPad).', 'err'); return; }
+  try { if (navigator.bluetooth.getAvailability && !(await navigator.bluetooth.getAvailability())){ btStatus('Am Rechner ist kein Bluetooth an. Windows-Taste + A → Bluetooth einschalten (oder Bluetooth-USB-Stick einstecken), dann nochmal „Trainer verbinden“.', 'err'); return; } } catch(e){}
   try {
     btStatus('Suche Geräte …');
     const dev = known || await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]},{services:[0x1818]}], optionalServices:[0x1826,0x1818]});
@@ -2412,7 +2416,7 @@ function showStart(){
   $('startName').textContent = route.name;
   $('startMeta').textContent = `${fmt(route.total/1000,1)} km · ${fmt(route.gain)} Hm · ` + (rivals.length ? 'gegen ' + rivals.map(r => r.name).join(', ') : 'freie Fahrt');
   $('startHint').innerHTML = BT.kind ? `${esc(BT.dev && BT.dev.name || 'Trainer')} ist verbunden. Einfach lostreten oder <kbd>Enter</kbd> für den Countdown.`
-    : '<b style="color:var(--warn)">Trainer ist nicht verbunden.</b> Dann kommt die Leistung vom Regler. Zum Verbinden: MyWhoosh und BikeControl schließen, dann „Trainer verbinden“.';
+    : (BT.lastErr ? '<b style="color:var(--bad,#ff6b5b)">⚠ ' + esc(BT.lastErr) + '</b><br>' : '') + '<b style="color:var(--warn)">Trainer ist nicht verbunden.</b> Dann kommt die Leistung vom Regler. Zum Verbinden: MyWhoosh und BikeControl schließen, dann „Trainer verbinden“.';
   $('startBt').hidden = !!BT.kind;
   const stg = !testMode && store.get('stage:'+rns()+route.key, null); $('stageBox').hidden = !stg || dist > 0;
   if (stg) $('stageInfo').innerHTML = `Etappe vom ${stg.d.slice(8,10)}.${stg.d.slice(5,7)}.: bis <b>km ${fmt(stg.dist/1000,1)}</b> nach ${mmss(stg.t)} min.`;
@@ -3693,7 +3697,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '17';
+const PH_VER = '18';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4634,8 +4638,12 @@ function svPick(){
   for (const [col, arr] of SV.cols){
     let lo = 0, hi = arr.length - 1, k = -1; while (lo <= hi){ const mid = (lo + hi) >> 1; if (arr[mid].s <= lim){ k = mid; lo = mid + 1; } else hi = mid - 1; }
     if (k < 0 || dist - arr[k].s > gap) continue;
-    const it = arr[k]; if (SV.cur && col === SV.cur.col && dist - it.s <= 30) cur = it;   // möglichst bei derselben Aufnahmefahrt bleiben
-    if (!best || it.s > best.s || (it.s === best.s && !it.is360 && best.is360)) best = it;
+    const it = arr[k], stick = disp.svOne === false ? 30 : 70;
+    if (SV.cur && col === SV.cur.col && dist - it.s <= stick) cur = it;   // möglichst bei derselben Aufnahmefahrt bleiben
+    if (disp.svOne !== false){ // beim Wechsel die Aufnahmefahrt nehmen, die vorne am dichtesten ist (weniger Hin und Her)
+      let n = 0; for (let i = k + 1; i < arr.length && arr[i].s < dist + 200; i++) n++; it._n = n;
+      if (!best || n > best._n + 2 || (Math.abs(n - best._n) <= 2 && it.s > best.s)) best = it;
+    } else if (!best || it.s > best.s || (it.s === best.s && !it.is360 && best.is360)) best = it;
   }
   return cur || best;
 }
@@ -4687,7 +4695,9 @@ $('svFade').oninput = () => { disp.svFade = +$('svFade').value; store.set('disp'
 $('svHold').oninput = () => { disp.svHold = +$('svHold').value; store.set('disp', disp); fillSvOpts(); };
 $('svQN').onclick = () => { disp.svHQ = false; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
 $('svQH').onclick = () => { disp.svHQ = true; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
-function fillSvOpts(){ $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
+function fillSvOpts(){ $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
+$('svOne1').onclick = () => { disp.svOne = true; store.set('disp', disp); fillSvOpts(); };
+$('svOne0').onclick = () => { disp.svOne = false; store.set('disp', disp); fillSvOpts(); };
 $('svGapMap').onclick = () => { disp.svGap = 'map'; store.set('disp', disp); fillSvOpts(); };
 $('svGapHold').onclick = () => { disp.svGap = 'hold'; store.set('disp', disp); fillSvOpts(); };
 $('svGapM').oninput = () => { disp.svGapM = +$('svGapM').value; store.set('disp', disp); fillSvOpts(); };
@@ -4808,7 +4818,7 @@ $('fPack').onchange = () => { const f = $('fPack').files[0]; $('fPack').value = 
 
 window.addEventListener('pagehide', () => { try { pipWin && pipWin.close(); } catch(e){} });
 window.addEventListener('error', e => { const b = $('errBox'); if (!b) return; b.hidden = false; b.textContent = 'Programmfehler: ' + e.message + (e.lineno ? ' (Zeile ' + e.lineno + ')' : '') + '. Bitte Screenshot an Claude schicken.'; });
-window.__rt = { BT, settings, photoSet, cal, calState, get pending(){return pending;}, get gear(){return gear;}, drawRiderSide, drawRiderBack, AVATARS, get dist(){return dist;}, set dist(x){dist=x;}, get v(){return v;}, get mode(){return mode;}, get route(){return route;}, get rivals(){return rivals;}, get elapsed(){return elapsed;}, set elapsed(x){elapsed=x;}, timeAtDist, shift, mainGap, ridesOf };
+window.__rt = { BT, SV, svPick, get disp(){return disp;}, settings, photoSet, cal, calState, get pending(){return pending;}, get gear(){return gear;}, drawRiderSide, drawRiderBack, AVATARS, get dist(){return dist;}, set dist(x){dist=x;}, get v(){return v;}, get mode(){return mode;}, get route(){return route;}, get rivals(){return rivals;}, get elapsed(){return elapsed;}, set elapsed(x){elapsed=x;}, timeAtDist, shift, mainGap, ridesOf };
 renderTiles(); setMode('demo'); setLayout('l-video'); newRoute(); showGear(); showDiff(); setWatt(180); resize();
 drawScene(0); canvasTex.needsUpdate = true;
 startTimer(); requestAnimationFrame(frame);
