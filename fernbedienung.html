@@ -77,7 +77,7 @@ header .logo{font-weight:800;font-size:14px;white-space:nowrap} header .logo spa
 <body>
 <div id="app">
 <header>
-  <div class="logo">RIDE <span>EUROPE</span> <small id="ver">Handy v26</small></div>
+  <div class="logo">RIDE <span>EUROPE</span> <small id="ver">Handy v29</small></div>
   <div id="st"><i></i><span id="stT">Verbinde …</span></div>
   <button id="bStart" hidden>Start</button><button id="bPause" hidden>Pause</button>
   <button id="bSet" aria-label="Einstellungen am Handy">⚙</button><button id="bFull" aria-label="Bild maximieren">⛶</button>
@@ -118,7 +118,7 @@ header .logo{font-weight:800;font-size:14px;white-space:nowrap} header .logo spa
       <p style="color:var(--muted);font-size:13px;margin:6px 0 0">Welcher Wert wo steht: einfach auf einen Wert tippen.</p></div>
     <div><h3>Handy halten</h3><div class="seg" id="sOr"><button data-o="quer">Quer</button><button data-o="hoch">Hochkant</button><button data-o="auto">Automatisch</button></div></div>
     <div><h3>Meine Fotos zur Strecke</h3><div class="seg"><button id="bPhotos">Bilder an/aus</button></div></div>
-    <div><h3>Straßenbilder</h3><div class="seg" id="sSrc"><button data-src="pano">Panoramax</button><button data-src="mix">Gemischt</button><button data-src="own">Nur meine</button></div><div class="seg"><button id="bSvBad">Foto passt nicht</button><button id="bSvUn">Rückgängig</button></div></div>
+    <div><h3>Straßenbilder</h3><div class="seg" id="sSrc"><button data-src="pano">Panoramax</button><button data-src="mix">Gemischt</button><button data-src="own">Nur meine</button></div><div class="seg"><button id="bSvBad">Foto passt nicht</button><button id="bSvUn">Rückgängig</button><button id="bSvAll">Alle wieder</button></div></div>
   </div>
   <p style="color:var(--muted);font-size:12px;margin:0" id="who"></p>
 </div>
@@ -130,7 +130,7 @@ header .logo{font-weight:800;font-size:14px;white-space:nowrap} header .logo spa
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const VER = '26';
+const VER = '29';
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
 let target = (location.hash.match(/rideeurope-[a-z0-9]+/) || [])[0] || null;
 try { if (target) localStorage.setItem('re-target', target); else target = localStorage.getItem('re-target'); } catch(e){}
@@ -191,7 +191,7 @@ $('sN').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return;
 for (const sh of document.querySelectorAll('.sheet')) sh.addEventListener('click', e => { if (e.target.closest('[data-close]')) sh.hidden = true; });
 
 // ---- Steuerart rechts ----
-function ctlMode(d){ if (d.wk && d.wk.mode !== 'gear') return 'watt'; if (!d.wk && d.fixW) return 'fix'; if (!d.vshift) return 'chain'; return 'gear'; }
+function ctlMode(d){ if (d.cool) return 'cool'; if (d.wk && d.wk.mode !== 'gear') return 'watt'; if (!d.wk && d.fixW) return 'fix'; if (!d.vshift) return 'chain'; return 'gear'; }
 function show(d){
   last = d;
   const ok = String(d.ver) === VER;
@@ -218,20 +218,20 @@ function show(d){
   const m = ctlMode(d); $('ctl').className = m === 'chain' ? 'none' : '';
   if (m === 'gear'){ $('cUpT').textContent = 'schwerer'; $('cUpS').textContent = '▲'; $('cDnT').textContent = 'leichter'; $('cDnS').textContent = '▼'; $('cMidV').textContent = `${d.gear}/${d.gears}`; $('cMidS').textContent = `Gang · ${d.ring}×${d.cog}`; }
   else if (m === 'chain'){ $('cMidV').textContent = 'am Rad'; $('cMidS').textContent = 'Kettenschaltung'; }
-  else { $('cUpT').textContent = '+5 W'; $('cUpS').textContent = 'schwerer'; $('cDnT').textContent = '−5 W'; $('cDnS').textContent = 'leichter'; $('cMidV').textContent = (m === 'watt' ? w.soll : d.fixW) + ' W'; $('cMidS').textContent = m === 'watt' ? 'Trainer hält' : 'feste Wattzahl'; }
+  else { $('cUpT').textContent = '+5 W'; $('cUpS').textContent = 'schwerer'; $('cDnT').textContent = '−5 W'; $('cDnS').textContent = 'leichter'; $('cMidV').textContent = (m === 'watt' ? w.soll : m === 'cool' ? d.cool.w : d.fixW) + ' W'; $('cMidS').textContent = m === 'watt' ? 'Trainer hält' : m === 'cool' ? 'Ausrollen' : 'feste Wattzahl'; }
   // Karte einstellen
   const ov = d.target === 'ov'; $('mapWhich').textContent = ov ? '(kleine Karte)' : '(große Karte)'; $('mFit').hidden = !ov;
   for (const b of $('mDim').children) b.setAttribute('aria-pressed', (b.dataset.d === '1') === !!d.map2d);
   for (const b of $('mDir').children) b.setAttribute('aria-pressed', b.dataset.f ? d.north === null : d.north !== null && (b.dataset.n === '1') === !!d.north);
   for (const b of $('mSty').children) b.setAttribute('aria-pressed', b.dataset.s === d.mapStyle);
   for (const b of $('sSrc').children) b.setAttribute('aria-pressed', b.dataset.src === (d.svSrc || 'pano'));
-  $('bPhotos').textContent = d.phOn ? 'Bilder aus' : 'Bilder an'; $('bSvBad').disabled = !d.street; $('bSvUn').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
+  $('bPhotos').textContent = d.phOn ? 'Bilder aus' : 'Bilder an'; $('bSvBad').disabled = !d.street; $('bSvUn').disabled = !d.blocked; $('bSvAll').disabled = !d.blocked; $('bSvUn').textContent = d.blocked ? `Rückgängig (${d.blocked})` : 'Rückgängig';
 }
 // Bedienung
 $('views').onclick = e => { if (e.target.closest('#mapGear')){ e.stopPropagation(); if (last && last.view !== '3d') send('view', {v: '3d'}); $('shMap').hidden = false; return; }
   const b = e.target.closest('.vt'); if (!b) return; if (b.id === 'vWin') return send('panels'); send('view', {v: b.dataset.v}); };
-$('cUp').onclick = () => { const m = last ? ctlMode(last) : 'gear'; m === 'watt' ? send('wk', {d: 1}) : m === 'fix' ? send('fixW', {d: 1}) : send('shift', {d: 1}); };
-$('cDn').onclick = () => { const m = last ? ctlMode(last) : 'gear'; m === 'watt' ? send('wk', {d: -1}) : m === 'fix' ? send('fixW', {d: -1}) : send('shift', {d: -1}); };
+$('cUp').onclick = () => { const m = last ? ctlMode(last) : 'gear'; m === 'watt' || m === 'cool' ? send('wk', {d: 1}) : m === 'fix' ? send('fixW', {d: 1}) : send('shift', {d: 1}); };
+$('cDn').onclick = () => { const m = last ? ctlMode(last) : 'gear'; m === 'watt' || m === 'cool' ? send('wk', {d: -1}) : m === 'fix' ? send('fixW', {d: -1}) : send('shift', {d: -1}); };
 $('wkMode').onclick = () => send('wkMode', {m: last && last.wk && last.wk.mode === 'gear' ? 'erg' : 'gear'});
 $('bPause').onclick = () => send('pause'); $('bStart').onclick = () => send('start');
 $('mDim').onclick = e => { const b = e.target.closest('[data-d]'); if (b) send('map2d', {v: b.dataset.d === '1'}); };
@@ -240,7 +240,7 @@ $('mSty').onclick = e => { const b = e.target.closest('[data-s]'); if (b) send('
 $('zOut').onclick = () => send('zoom', {d: -1}); $('zIn').onclick = () => send('zoom', {d: 1});
 $('bSet').onclick = e => { e.stopPropagation(); $('shSet').hidden = false; };
 $('sSrc').onclick = e => { const b = e.target.closest('[data-src]'); if (b) send('svSrc', {v: b.dataset.src}); };
-$('bPhotos').onclick = () => send('photos'); $('bSvBad').onclick = () => send('svBad'); $('bSvUn').onclick = () => send('svUnblock');
+$('bPhotos').onclick = () => send('photos'); $('bSvBad').onclick = () => send('svBad'); $('bSvUn').onclick = () => send('svUnblock'); $('bSvAll').onclick = () => send('svUnblock', {all: true});
 // Halten: quer / hochkant / automatisch
 let orient = ls('re-orient2') || 'quer';
 function applyOrient(){
