@@ -123,7 +123,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
     <div id="pride" class="pride" hidden><div class="pl"></div><div class="pl"></div><div class="pcap">Fotos: Peter Spitznagel · Höhenprofil nachgebildet</div></div>
     <div id="street" class="street" hidden><div class="sv"></div><div class="sv"></div><canvas id="svRiders" class="svRiders"></canvas><div class="svcap" id="svCap"></div><div class="svmsg" id="svMsg" hidden></div><button type="button" class="svbad" id="svBad" title="Taste X · zurückholen mit U">Aufnahme passt nicht? Ausblenden</button></div>
     <div class="mapctl" id="mapctl" hidden><div class="seg" role="group" aria-label="Kartenzoom"><button id="mZo" title="Karte weiter weg">−</button><button id="mZi" title="Karte näher heran">+</button></div><select id="mapSel" aria-label="Kartenart"><option value="sat">Luftbild</option><option value="etopo">Gelände</option><option value="topo">OpenTopoMap</option><option value="osm">Straßenkarte</option></select><div class="seg" role="group" aria-label="Ansicht der Karte"><button id="m3dB" aria-pressed="true">3D</button><button id="m2dB" aria-pressed="false">2D</button></div><div class="seg" role="group" aria-label="Ausrichtung"><button id="mDir" aria-pressed="true">Fahrtrichtung</button><button id="mNorth" aria-pressed="false">Norden oben</button></div></div>
-    <div class="vtabs" id="vtabs" hidden><div class="seg" role="group" aria-label="Linke Seite"><button id="v3d" aria-pressed="true">Karte</button><button id="vStreet" aria-pressed="false" title="Straßenfotos von Panoramax statt Video: Das Bild wechselt, während du fährst">Straßenfotos</button><button id="vSide" aria-pressed="false">Nebenbei schauen</button></div></div>
+    <div class="vtabs" id="vtabs" hidden><div class="seg" role="group" aria-label="Linke Seite"><button id="vVideo" aria-pressed="false" hidden>Video</button><button id="v3d" aria-pressed="true">Karte</button><button id="vStreet" aria-pressed="false" title="Straßenfotos von Panoramax statt Video: Das Bild wechselt, während du fährst">Straßenfotos</button><button id="vSide" aria-pressed="false">Nebenbei schauen</button></div></div>
     <div id="side" hidden>
       <div class="pick" id="sidePick">
         <h3>Nebenbei schauen</h3>
@@ -823,6 +823,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <div class="row"><label for="svRidersOn">Gegner im Straßenfoto</label><input type="checkbox" id="svRidersOn"> <span class="help">andere Fahrer erscheinen als Foto-Fahrer vor dir auf der Straße</span></div>
       <div class="row"><label for="svHorizon">Fahrer im Foto höher/tiefer</label><input type="range" id="svHorizon" min="-25" max="25" step="1" style="width:160px"> <span class="help" id="svHorizonV"></span></div>
       <div class="row"><label for="mapLbl">Namen und Abstand</label><input type="checkbox" id="mapLbl"> <span class="help">zeigt bei den anderen Fahrern z. B. „Hobbyfahrer ▲35 m“</span></div>
+      <div class="row"><label>Straßenbilder</label><div class="seg" role="group" aria-label="Straßenbilder" id="svSrcSeg"><button type="button" data-src="pano">Nur Straßenfotos (Panoramax)</button><button type="button" data-src="mix">Gemischt mit meinen Fotos</button><button type="button" data-src="own">Nur meine Fotos</button></div></div>
       <div class="row"><label>Aufnahmefahrten</label><div class="seg" role="group" aria-label="Aufnahmefahrten"><button type="button" id="svOne1">Möglichst bei einer bleiben</button><button type="button" id="svOne0">Immer das nächste Foto</button></div></div>
       <div class="row"><label for="svGapM">Lücke ab</label><input type="range" id="svGapM" min="20" max="300" step="10" style="width:220px"> <span id="svGapMV"></span></div>
       <div class="row"><label>Foto</label><div class="seg" role="group" aria-label="Bildausschnitt"><button type="button" id="svCover">Füllend</button><button type="button" id="svContain">Ganz zeigen</button></div></div>
@@ -1367,7 +1368,8 @@ function setMode(m){
   mode = m;
   renderer.domElement.hidden = !looks();
   vid.hidden = m !== 'flat'; vid.style.objectFit = disp.fit;
-  $('vtabs').hidden = m !== 'gpx';
+  const vmo = m === 'flat' || m === '360'; $('vtabs').hidden = !(m === 'gpx' || vmo); $('vVideo').hidden = !vmo;
+  if (vmo) viewSub = 'video'; else if (viewSub === 'video') viewSub = disp.street ? 'street' : '3d';
   applyViewSub();
   view.classList.toggle('look', looks());
   $('pride').hidden = !(m === 'demo' && disp.demoStyle !== 'world'); if (m === 'demo') prideReset();
@@ -1380,8 +1382,13 @@ function setMode(m){
 }
 let viewSub = '3d';
 const mapSub = () => viewSub === '3d' || viewSub === 'street';
+const vidMode = () => mode === 'flat' || mode === '360';
+const hasGeo = () => !!(route && route.geo && route.geo.lat0 != null);
+const bigGeo = () => mode === 'gpx' || (vidMode() && viewSub !== 'video' && hasGeo()); // Karte/Straßenfotos/Nebenbei im großen Bild
 function applyViewSub(){
-  const g = mode === 'gpx';
+  if (vidMode() && viewSub !== 'video' && !hasGeo()){ viewSub = 'video'; toast('Zu diesem Video gibt es keine GPS-Strecke: Karte und Straßenfotos gehen hier nicht.', 3000); }
+  const g = bigGeo(), showVid = vidMode() && viewSub === 'video';
+  vid.hidden = !(mode === 'flat' && showVid); renderer.domElement.hidden = !(looks() && (!vidMode() || showVid)); $('vVideo').setAttribute('aria-pressed', showVid);
   $('side').hidden = !(g && viewSub === 'side');
   $('map3d').hidden = !(g && mapSub()); $('mapctl').hidden = !(g && viewSub === '3d');
   $('street').hidden = !(g && viewSub === 'street'); if (g && viewSub === 'street') svStart();
@@ -1390,6 +1397,7 @@ function applyViewSub(){
   $('stage').classList.toggle('bigmap', g && viewSub === '3d'); requestAnimationFrame(resize);
 }
 $('v3d').onclick = () => { viewSub = '3d'; applyViewSub(); requestAnimationFrame(resize); };
+$('vVideo').onclick = () => { viewSub = 'video'; applyViewSub(); };
 $('vSide').onclick = () => { viewSub = 'side'; applyViewSub(); };
 function markSub(){ for (const [id, v] of [['sub3d','3d'],['subStreet','street'],['subSide','side']]) $(id).setAttribute('aria-pressed', viewSub === v); }
 for (const [id, v] of [['sub3d','3d'],['subStreet','street'],['subSide','side']]) $(id).onclick = () => { viewSub = v; disp.street = v === 'street'; store.set('disp', disp); applyViewSub(); markSub(); };
@@ -1405,7 +1413,7 @@ function applySplit(){
   $('splitter').style.left = (f*100) + '%';
 }
 const dashVisible = () => ['l-dash','l-split','l-side'].includes(layout);
-const mapVisible = () => dashVisible() || (layout === 'l-over' && disp.ov.map && disp.ov.map.on && !(mode === 'gpx' && viewSub === '3d'));
+const mapVisible = () => dashVisible() || (layout === 'l-over' && disp.ov.map && disp.ov.map.on && !(bigGeo() && viewSub === '3d'));
 function placeBlocks(){ // Werte, Profil und Rangliste dorthin, wo die Ansicht sie braucht
   const over = layout === 'l-over';
   if (!pipWin){ const t = over ? $('ovValues').querySelector('.ovb') : $('dcol1'); t.prepend(tilesEl); t.prepend($('dtop')); }
@@ -2403,7 +2411,7 @@ function ensureMaps(){
   if (maps.ov && maps.ov.map && !maps.ov.failed){ $('mapOv').hidden = false; mc.hidden = true; }
   if (maps.ov && maps.ov.failed){ $('mapOv').hidden = true; mc.hidden = false; }
   if (mapVisible() && !maps.ov){ maps.ov = {pending:true}; makeMap($('mapOv'), false).then(mp => { maps.ov = mp; if (!mp.failed) mc.hidden = true; }); }
-  if (mode === 'gpx' && mapSub() && layout !== 'l-dash' && !maps.f3){ maps.f3 = {pending:true}; makeMap($('map3d'), true).then(mp => { maps.f3 = mp; }); }
+  if (bigGeo() && mapSub() && layout !== 'l-dash' && !maps.f3){ maps.f3 = {pending:true}; makeMap($('map3d'), true).then(mp => { maps.f3 = mp; }); }
   for (const mp of [maps.ov, maps.f3]) if (mp && mp.map && mp.routeKey !== route.key){
     mp.routeKey = route.key; try { mp.map.getSource('route').setData(routeGeo()); } catch(e){}
     if (mp.follow) mp.map.jumpTo({center: ll(route.X[0], route.Y[0])}); else fitRoute(mp);
@@ -3971,7 +3979,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '24';
+const PH_VER = '26';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4001,14 +4009,14 @@ async function phStart(){
       phSetStatus('Neuer QR-Code (ein altes Fenster war noch offen). Bitte den QR-Code neu scannen.', 'warn'); toast('Handy: bitte QR-Code neu scannen'); setTimeout(phStart, 300); }
     else if (err && (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error')) { phSetStatus('Keine Verbindung zum Vermittlungsdienst. Neuer Versuch …', 'warn'); setTimeout(() => { try { peer.destroy(); } catch(e){} PH.peer = null; phStart(); }, 5000); } });
 }
-function mapTarget(){ return (mode === 'gpx' && viewSub === '3d' && layout !== 'l-dash') ? 'big' : 'ov'; } // große Karte nur, wenn sie im großen Bild läuft
+function mapTarget(){ return (bigGeo() && viewSub === '3d' && layout !== 'l-dash') ? 'big' : 'ov'; } // große Karte nur, wenn sie im großen Bild läuft
 function phState(){
   const st = typeof wkState === 'function' ? wkState() : null, cad = cadence();
   return {t:'st', name: route.name, gear: gear + 1, gears: COGS.length, vshift: settings.vshift !== false, ring: settings.ring, cog: COGS[gear],
     P: Math.round(currentPower()), v: +(v*3.6).toFixed(1), cad: cad.v ? Math.round(cad.v) : null, grade: +(gradeAt(dist)*100).toFixed(1),
     dist: +(dist/1000).toFixed(2), total: +(route.total/1000).toFixed(2), elapsed: Math.round(elapsed), gap: $('gapV').textContent, gapL: $('gapL').textContent,
     started, paused: paused || autoPaused, finished, trainer: !!BT.kind, startCard: !$('startCard').hidden,
-    avgW: Math.round(energy/Math.max(1, elapsed)), hmLeft: Math.round(Math.max(0, route.gain - climbAt(dist))), fixW: settings.fixW || 0, lap, kj: Math.round(energy/1000), vmax: +(vmax*3.6).toFixed(1), hasVideo: mode === 'flat' || mode === '360',
+    avgW: Math.round(energy/Math.max(1, elapsed)), hmLeft: Math.round(Math.max(0, route.gain - climbAt(dist))), fixW: settings.fixW || 0, lap, kj: Math.round(energy/1000), vmax: +(vmax*3.6).toFixed(1), hasVideo: vidMode(), svSrc: disp.svSrc || 'pano', hasGeo: mode === 'gpx' || hasGeo(), geoView: bigGeo(),
     view: viewSub, mode, mapStyle: disp.mapStyle || 'sat', ver: PH_VER, nTiles: tileIds.length, tpane: !$('tPane').hidden, tShow: !!disp.tShow, ovHide: !!disp.ovHide, blocked: svBlock.size, target: mapTarget(), mapVis: mapTarget() === 'big' || mapVisible(), north: mapTarget() === 'ov' ? (!disp.ovDir ? null : !!disp.ovNorth) : !!disp.mapNorth, map2d: mapTarget() === 'ov' ? !disp.ov3d : !!disp.map2d, zoom: mapTarget() === 'ov' ? (disp.ovZoom || 0) : (disp.mapZoom || 0), autoPaused, layout, phOn: !!disp.phOn, street: viewSub === 'street' && !!SV.cur,
     wk: st && !st.done ? {soll: wkTarget(), mode: disp.wkMode || 'erg', left: Math.round(st.left), i: st.i + 1, n: wk.steps.length, next: st.next ? st.next.w : null, name: wk.name, free: wk.steps.length === 1 && wk.steps[0].min >= 600} : null};
 }
@@ -4020,8 +4028,10 @@ function phCmd(d){
     case 'shift': shift(d.d > 0 ? 1 : -1); break;
     case 'pause': if (started && !finished) togglePause(); break;
     case 'start': if (!$('startCard').hidden) countdown(); else if (paused) togglePause(); break;
+    case 'svSrc': if (['pano','mix','own'].includes(d.v)){ disp.svSrc = d.v; store.set('disp', disp); fillSvOpts(); SV.key = null; SV.cur = null; if (viewSub === 'street' && bigGeo()) svStart(); toast({pano:'Nur Straßenfotos', mix:'Straßenfotos gemischt mit meinen Fotos', own:'Nur meine Fotos'}[d.v]); } break;
     case 'fixW': if (settings.fixW > 0){ const r = curRider(); r.fixW = clamp((r.fixW || 150) + (d.d > 0 ? 5 : -5), 50, 500); store.set('riders', riders); applyRider(r); toast(`Feste Wattzahl: ${settings.fixW} W`); } break;
-    case 'view': if (['3d','street','side'].includes(d.v)){ viewSub = d.v; disp.street = d.v === 'street'; store.set('disp', disp); applyViewSub(); requestAnimationFrame(resize); } break;
+    case 'view': if (d.v === 'video'){ if (vidMode()){ viewSub = 'video'; applyViewSub(); } else toast('Zu dieser Strecke gibt es kein Video', 2000); }
+      else if (['3d','street','side'].includes(d.v)){ if (vidMode() && !hasGeo()){ toast('Zu diesem Video gibt es keine GPS-Strecke: keine Karte, keine Straßenfotos', 2500); break; } viewSub = d.v; disp.street = d.v === 'street'; store.set('disp', disp); applyViewSub(); requestAnimationFrame(resize); } break;
     case 'map': if (MAPSTYLES[d.s]) setMapStyle(d.s); break; // Straßenfotos bleiben, die Kartenart gilt dann für die kleine Karte
     case 'north': if (mapTarget() === 'ov') ovMode(true, !!d.v); else setNorth(!!d.v); break;
     case 'fit': ovMode(false); break;
@@ -4292,7 +4302,7 @@ function tick(){
   safe('Fahrphysik', () => { if (!paused && !autoPaused && !finished) while (dt > 0 && !finished){ const s = Math.min(0.05, dt); physics(s); dt -= s; } });
   safe('Video', syncVideo); safe('Trainer', () => sendSim(now));
   if (++hudTick % 3 === 1) safe('Anzeige', updateHud);
-  safe('Training', wkTick); safe('Bilder', () => photoTick(now)); if (mode === 'gpx' && viewSub === 'street' && layout !== 'l-dash') safe('Straßenfotos', () => svTick(now)); if (hudTick % 30 === 0) safe('Tempo-Check', calTick);
+  safe('Training', wkTick); safe('Bilder', () => photoTick(now)); if (bigGeo() && viewSub === 'street' && layout !== 'l-dash') safe('Straßenfotos', () => svTick(now)); if (hudTick % 30 === 0) safe('Tempo-Check', calTick);
 }
 function startTimer(){ clearInterval(timer); if (pipWin) { try { pipWin.clearInterval(timer); } catch(e){} } timer = (pipWin || window).setInterval(tick, 50); }
 function frame(){
@@ -4371,7 +4381,7 @@ $('calAuto').onchange = () => { settings.calAuto = $('calAuto').checked; store.s
 // ============ Bilder unterwegs ============
 var photoSet = {items:[], ver:0};
 var phCur = null, phT = 0, phQ = [];
-const svPhotoOk = p => !(viewSub === 'street' && mode === 'gpx' && /\(Panoramax\)$/.test(p.caption || ''));
+const svPhotoOk = p => !(viewSub === 'street' && bigGeo() && ((disp.svSrc || 'pano') !== 'pano' || /\(Panoramax\)$/.test(p.caption || ''))); // eigene Fotos sind dann schon groß im Bild
 const shownPhotos = () => photoSet.items.filter(p => p.place === 'on' || p.place === 'near' || p.place === 'time');
 function readExif(buf){
   const dv = new DataView(buf); if (dv.byteLength < 12 || dv.getUint16(0) !== 0xFFD8) return null;
@@ -4872,7 +4882,7 @@ function svStart(){
   SV.key = route.key; SV.gen++; SV.tries = {}; SV.cols = new Map(); SV.ids = new Set(); SV.cur = null; SV.failed = 0;
   for (const el of $('street').querySelectorAll('.sv')){ el.classList.remove('on'); el.style.backgroundImage = ''; }
   const n = Math.ceil(route.total/SV.segLen); SV.segs = Array.from({length:n}, () => 0); // 0 offen, 1 lädt, 2 fertig, 3 Fehler
-  for (let i = 0; i < 3; i++) svWorker(SV.gen);
+  if ((disp.svSrc || 'pano') !== 'own') for (let i = 0; i < 3; i++) svWorker(SV.gen);
 }
 async function svWorker(gen){
   SV.workers++;
@@ -4919,7 +4929,19 @@ function svAdd(f, i0, i1){
   SV.dirty = true;
 }
 function svMsg(t){ const m = $('svMsg'); m.hidden = !t; if (t) m.textContent = t; }
+// Quelle der Straßenbilder: nur Panoramax, nur eigene Fotos oder gemischt
+function ownSvList(){ return photoSet.items.filter(p => (p.place === 'on' || p.place === 'near' || p.place === 'time') && p.url && !/\(Panoramax\)$/.test(p.caption || '') && !p.svBad).sort((a, b) => a.s - b.s); }
+function ownItem(p){ return p._sv || (p._sv = {s: p.s, url: p.url, is360: false, az: routeBearing(Math.min(p.s, route.total)), col: 'own', own: p, px: p.x, py: p.y, fov: 0}); }
 function svPick(){
+  const src = disp.svSrc || 'pano';
+  if (src !== 'pano'){
+    const own = ownSvList(); let best = null; for (const p of own){ if (p.s <= dist + 12) best = p; else break; }
+    if (src === 'own'){ const p = best || own[0]; return p ? ownItem(p) : null; }
+    if (best && dist - best.s <= 60) return ownItem(best); // eigenes Foto in der Nähe: das zeigen
+  }
+  return svPickPano();
+}
+function svPickPano(){
   if (SV.dirty){ for (const arr of SV.cols.values()) arr.sort((p, q) => p.s - q.s); SV.dirty = false; }
   const lim = dist + 12, gap = disp.svGapM || 60; let cur = null, best = null;
   for (const [col, arr] of SV.cols){
@@ -4955,7 +4977,7 @@ function svRidersDraw(){
   const W = st.clientWidth, H = st.clientHeight, dpr = devicePixelRatio || 1;
   if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
-  const it = SV.cur; if (disp.svRiders === false || !it || !rivals.length || !realRoute() || st.classList.contains('gap')) return;
+  const it = SV.cur; if (disp.svRiders === false || !it || it.own || !rivals.length || !realRoute() || st.classList.contains('gap')) return;
   const camH = 2.0, riderH = 1.7, eCam = elevAt(it.s) + camH;
   let proj; // liefert {x, y (Boden), k (Pixel pro Meter in dieser Tiefe)} oder null
   if (it.is360){
@@ -5012,9 +5034,10 @@ function svShow(it){
   SV.cur = it;
 }
 function svTick(){
-  if (SV.workers === 0 && SV.segs.some(x => x === 0)) for (let i = 0; i < 3; i++) svWorker(SV.gen);
+  if ((disp.svSrc || 'pano') !== 'own' && SV.workers === 0 && SV.segs.some(x => x === 0)) for (let i = 0; i < 3; i++) svWorker(SV.gen);
   const st = $('street'), here = Math.floor(dist/SV.segLen);
   const it = svPick();
+  if (!it && (disp.svSrc || 'pano') === 'own'){ st.classList.add('gap'); svMsg('Zu dieser Strecke gibt es keine eigenen Fotos mit Ort. Du siehst die Karte. (Einstellung: ⚙ → Anzeige → Straßenbilder)'); return; }
   if (!it){
     const loading = SV.segs[here] === 0 || SV.segs[here] === 1;
     if (loading && !SV.cur){ st.classList.add('gap'); svMsg(`Straßenfotos werden geladen … ${SV.segs.filter(x => x >= 2).length}/${SV.segs.length} Abschnitte`); return; }
@@ -5025,13 +5048,15 @@ function svTick(){
   }
   svMsg('');
   if (it !== SV.cur && SV.cur && performance.now() - SV.shownAt < (disp.svHold ?? 1)*1000 && !$('street').classList.contains('gap')){ /* Foto noch eine Weile stehen lassen */ }
-  else if (it !== SV.cur){ const c = svImg(it.url); if (c.ok){ st.classList.remove('gap'); svShow(it); } else if (c.bad){ SV.cols.get(it.col).splice(SV.cols.get(it.col).indexOf(it), 1); } else if (!SV.cur) svMsg('Foto wird geladen …'); }
+  else if (it !== SV.cur){ const c = svImg(it.url); if (c.ok){ st.classList.remove('gap'); svShow(it); } else if (c.bad){ if (it.own) it.own.svBad = true; else SV.cols.get(it.col).splice(SV.cols.get(it.col).indexOf(it), 1); } else if (!SV.cur) svMsg('Foto wird geladen …'); }
   else st.classList.remove('gap');
   // vorausladen: die nächsten Fotos derselben Aufnahmefahrt
+  if (it.own){ const o = ownSvList(), k = o.indexOf(it.own); for (let i = k + 1; i < Math.min(o.length, k + 4); i++) svImg(o[i].url); return; }
   const arr = SV.cols.get(it.col), k = arr.indexOf(it); for (let i = k + 1; i < Math.min(arr.length, k + 7); i++) svImg(arr[i].url);
 }
 function svBlockCur(){
   if (!SV.cur || viewSub !== 'street') return;
+  if (SV.cur.own){ SV.cur.own.svBad = true; SV.cur = null; toast('Eigenes Foto übersprungen'); return; }
   const col = SV.cur.col; svBlock.add(col); store.set('svBlock', [...svBlock]); SV.cols.delete(col); SV.cur = null;
   for (const el of $('street').querySelectorAll('.sv')) el.classList.remove('on', 'top');
   toast('Aufnahme ausgeblendet · zurückholen mit Taste U oder am Handy „Rückgängig“'); fillSvOpts();
@@ -5039,17 +5064,18 @@ function svBlockCur(){
 $('svBad').onclick = svBlockCur;
 function svUnblock(all){ // ausgeblendete Aufnahmen zurückholen: die zuletzt ausgeblendete oder alle
   if (!svBlock.size) return; if (all) svBlock.clear(); else svBlock.delete([...svBlock].pop());
-  store.set('svBlock', [...svBlock]); SV.key = null; if (viewSub === 'street' && mode === 'gpx') svStart(); fillSvOpts(); toast(all ? 'Alle Aufnahmen wieder da' : 'Aufnahme ist wieder da'); }
+  store.set('svBlock', [...svBlock]); SV.key = null; if (viewSub === 'street' && bigGeo()) svStart(); fillSvOpts(); toast(all ? 'Alle Aufnahmen wieder da' : 'Aufnahme ist wieder da'); }
 $('svUnblock').onclick = () => svUnblock(true);
 $('svFade').oninput = () => { disp.svFade = +$('svFade').value; store.set('disp', disp); fillSvOpts(); };
 $('svHold').oninput = () => { disp.svHold = +$('svHold').value; store.set('disp', disp); fillSvOpts(); };
 $('svQN').onclick = () => { disp.svHQ = false; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
 $('svQH').onclick = () => { disp.svHQ = true; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
-function fillSvOpts(){ try { restFill(); } catch(e){} for (const b of $('mapRiderSeg').children) b.setAttribute('aria-pressed', b.dataset.mr === (disp.mapRider || 'top')); $('mapLbl').checked = disp.mapLbl !== false; $('svRidersOn').checked = disp.svRiders !== false; $('svHorizon').value = disp.svHorizon || 0; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon || 0) + ' %'; $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
+function fillSvOpts(){ for (const b of $('svSrcSeg').children) b.setAttribute('aria-pressed', b.dataset.src === (disp.svSrc || 'pano')); try { restFill(); } catch(e){} for (const b of $('mapRiderSeg').children) b.setAttribute('aria-pressed', b.dataset.mr === (disp.mapRider || 'top')); $('mapLbl').checked = disp.mapLbl !== false; $('svRidersOn').checked = disp.svRiders !== false; $('svHorizon').value = disp.svHorizon || 0; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon || 0) + ' %'; $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
 $('mapRiderSeg').addEventListener('click', e => { const b = e.target.closest('[data-mr]'); if (!b) return; disp.mapRider = b.dataset.mr; store.set('disp', disp); fillSvOpts(); });
 $('svHorizon').oninput = () => { disp.svHorizon = +$('svHorizon').value; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon) + ' %'; store.set('disp', disp); };
 $('svRidersOn').onchange = () => { disp.svRiders = $('svRidersOn').checked; store.set('disp', disp); };
 $('mapLbl').onchange = () => { disp.mapLbl = $('mapLbl').checked; store.set('disp', disp); };
+$('svSrcSeg').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; disp.svSrc = b.dataset.src; store.set('disp', disp); fillSvOpts(); SV.key = null; SV.cur = null; if (viewSub === 'street' && bigGeo()) svStart(); toast(b.textContent); });
 $('svOne1').onclick = () => { disp.svOne = true; store.set('disp', disp); fillSvOpts(); };
 $('svOne0').onclick = () => { disp.svOne = false; store.set('disp', disp); fillSvOpts(); };
 $('svGapMap').onclick = () => { disp.svGap = 'map'; store.set('disp', disp); fillSvOpts(); };
