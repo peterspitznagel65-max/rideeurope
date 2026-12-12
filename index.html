@@ -249,6 +249,19 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .home h1{font-size:clamp(30px,4vw,48px);margin:0;letter-spacing:-.01em}
 .home h1 small{display:block;font-size:16px;font-weight:400;color:var(--muted);margin-top:6px;letter-spacing:0}
 .home h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#e8572a;margin:0 0 10px}
+.seg.big{display:grid;grid-template-columns:1fr 1fr;gap:8px} .seg.big button{padding:12px;font-size:17px;font-weight:700;display:flex;flex-direction:column;gap:2px} .seg.big small{font-weight:400;font-size:12px;opacity:.8}
+#wkDlg.open-k .kPlan,#wkDlg.open-k .kPlanE,#wkDlg.open-k #wkBgHelp{display:none!important} #wkDlg.plan-k .kOpen{display:none!important}
+.connWarn{background:rgba(244,162,89,.15);border:1px solid rgba(244,162,89,.6);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.htiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+@media (max-width:1250px){ .htiles{grid-template-columns:repeat(3,minmax(0,1fr))} } @media (max-width:640px){ .htiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.htile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 14px;min-height:190px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}
+.htile:hover{border-color:var(--acc);transform:translateY(-2px)} .htile i{font-style:normal;font-size:34px;line-height:1} .htile b{font-size:17px}
+.htile span{font-size:13px;font-weight:700;color:#ffd9c9} .htile span.ok{color:#8fe3b0} .htile span.warn{color:#ffb38a} .htile small{font-size:12px;color:var(--muted);line-height:1.35;margin-top:auto}
+.htile.main{border-color:rgba(232,87,42,.7);box-shadow:inset 0 -4px 0 #e8572a}
+.htile.ph{position:relative;overflow:hidden;background-size:cover;background-position:center;min-height:230px}
+.htile.ph::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(8,11,13,.95) 18%,rgba(8,11,13,.55) 55%,rgba(8,11,13,.12));transition:opacity .2s}
+.htile.ph > *{position:relative} .htile.ph b{margin-top:auto;font-size:18px;text-shadow:0 1px 4px rgba(0,0,0,.7)} .htile.ph small{margin-top:2px!important} .htile.ph span{text-shadow:0 1px 3px rgba(0,0,0,.8)} .htile i{display:none} .htile.ph small{color:#cfd8dd} .htile.ph:hover::before{opacity:.85}
+.home .hin{width:min(1320px,100%)!important}
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
 .pcard{position:relative;text-align:left;background:#151d22;border:2px solid #26323a;border-radius:14px;padding:14px 16px;cursor:pointer;color:inherit;font:inherit;min-height:84px}
 .pcard b{display:block;font-size:19px;margin-bottom:4px}
@@ -338,6 +351,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finStats div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;text-align:left} .finStats small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.05em} .finStats b{font-size:22px}
 .raceBar{} #stage.hasRace .mapctl{top:104px!important}
 .raceBar{position:absolute;z-index:7;left:50%;top:8px;transform:translateX(-50%);width:min(46vw,640px);height:86px;pointer-events:none}
+.prevBar{position:fixed;z-index:70;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:rgba(10,14,17,.94);border:2px solid var(--acc,#e8572a);border-radius:16px;padding:10px 14px 10px 18px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)} .prevBar span{color:var(--muted)} .prevBar button{font-size:16px;padding:10px 16px}
 .restBox{position:absolute;z-index:6;left:14px;bottom:14px;display:flex;gap:8px;pointer-events:none} .restBox div{background:rgba(10,14,17,.72);border-radius:12px;padding:6px 12px;min-width:90px} .restBox small{display:block;font-size:11px;opacity:.75} .restBox b{font-size:30px;font-weight:800} .restBox i{font-style:normal;font-size:13px;opacity:.75;margin-left:3px}
 .coolBox{position:absolute;z-index:36;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(12,16,19,.9);border:1px solid #3a6f8f;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:17px;white-space:nowrap}
 .finish{position:absolute;z-index:35;inset:0;display:grid;place-items:center;background:rgba(6,9,11,.65);padding:16px}
@@ -376,6 +390,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
     </div>
   </div>
   <canvas class="raceBar" id="raceBar" hidden></canvas>
+  <div class="prevBar" id="prevBar" hidden><b>Vorschau</b><span>So sieht es während der Fahrt aus.</span><button type="button" class="primary" id="prevClose">Vorschau schließen · zurück zu den Einstellungen</button></div>
   <div class="restBox" id="restBox" hidden></div>
   <div class="coolBox" id="coolBox" hidden><b>🧊 Ausrollen</b> <span id="coolT">0:00</span> · Trainer hält <b id="coolW">100</b> W · jetzt <span id="coolP">0</span> W
     <button type="button" id="coolMinus">−5</button><button type="button" id="coolPlus">+5</button><button type="button" id="coolEnd" class="primary">Fertig</button></div>
@@ -907,27 +922,47 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 <div class="home" id="home" hidden>
   <div class="hin">
     <h1>RIDE <span style="color:#e8572a">EUROPE</span> <small id="hVer" style="display:inline;font-size:13px;margin-left:8px"></small><small>Echte Strecken, Straßenfotos und Trainings auf deinem Smart-Trainer</small></h1>
-    <section><h2>Wer fährt?</h2><div class="pcards" id="pCards"></div></section>
-    <section><h2>Wie schaltest du?</h2>
-      <div class="seg" role="group" aria-label="Wie schaltest du" id="hShift" style="flex-wrap:wrap"><button type="button" data-sh="presenter">Presenter oder Tastatur</button><button type="button" data-sh="phone">📱 Mit dem Handy (empfohlen)</button><button type="button" data-sh="chain">Kettenschaltung am Rad</button><button type="button" data-sh="fixed">Ohne Schalten: feste Wattzahl</button></div>
-      <p class="help" id="hShiftHelp" style="margin:8px 0 0"></p>
-      <div class="row" id="hFixRow" hidden style="gap:8px;margin-top:6px"><label for="hFixW">Der Trainer hält</label><input type="number" id="hFixW" min="50" max="500" step="5" style="width:80px"> <span>Watt</span></div>
-    </section>
-    <section><h2>Was möchtest du fahren?</h2>
-      <div class="hacts">
-        <button type="button" class="hact main ph" id="hRoute"><b>Strecke fahren</b><span>GPX-Datei oder Tour-Paket, mit Karte, Straßenfotos oder Video</span></button>
-        <button type="button" class="hact ph" id="hTrain"><b>Training mit Wattzahlen</b><span>Feste Watt oder Intervalle, dazu Strecke, Diaschau oder schwebendes Fenster</span></button>
-        <button type="button" class="hact ph" id="hDemo" hidden><b>Beispielstrecke</b><span>Fotofahrt Richtung Col d’Izoard, ohne etwas zu laden</span></button>
-        <div class="row" style="gap:10px;grid-column:1/-1"><button type="button" id="hLib" style="flex:1;padding:12px">📚 Meine Strecken <small style="opacity:.7">nach Ländern, mit Fotos und Videos</small></button><button type="button" id="hLog" style="flex:1;padding:12px">📒 Fahrtenbuch <small style="opacity:.7">alle Fahrten und Trainings</small></button></div>
-        <button type="button" class="hact" id="hGo" hidden><b>Weiterfahren</b><span id="hGoInfo"></span></button>
-      </div>
-    </section>
-    <div class="row" style="color:var(--muted);gap:18px"><label class="chk" style="margin:0"><input type="checkbox" id="hAlways"> Beim Öffnen immer diese Startseite zeigen</label>
+    <div class="htiles" id="hTiles">
+      <button type="button" class="htile" id="tTrainer"><i>🔌</i><b>Trainer &amp; Steuerung</b><span id="tTrainerS"></span><small>Trainer verbinden · Presenter, Handy oder Kettenschaltung</small></button>
+      <button type="button" class="htile" id="tRider"><i>🚴</i><b>Fahrer &amp; Rad</b><span id="tRiderS"></span><small>Profil, Gewicht, Rad am Trainer, Profilbild</small></button>
+      <button type="button" class="htile" id="tDisplay"><i>🖥</i><b>Anzeige einrichten</b><span id="tDisplayS"></span><small>Werte, Fenster, Karte, Straßenfotos, Fahrer</small></button>
+      <button type="button" class="htile main" id="tRoutes"><i>📚</i><b>Meine Strecken</b><span id="tRoutesS"></span><small>Suchen, auf der Karte wählen, importieren, losfahren</small></button>
+      <button type="button" class="htile main" id="tTrain"><i>🏋</i><b>Training</b><span id="tTrainS"></span><small>Offen fahren oder nach Zeitplan mit Wattzahlen</small></button>
+      <button type="button" class="htile" id="tLog"><i>📒</i><b>Fahrtenbuch</b><span id="tLogS"></span><small>Alle Fahrten und Trainings, löschen möglich</small></button>
+    </div>
+    <div class="hacts" style="display:flex;gap:12px;flex-wrap:wrap">
+      <button type="button" class="hact" id="hGo" hidden><b>Weiterfahren</b><span id="hGoInfo"></span></button>
+      <button type="button" class="hact" id="hRoute" hidden></button><button type="button" class="hact" id="hTrain" hidden></button><button type="button" id="hLib" hidden></button><button type="button" id="hLog" hidden></button><button type="button" class="hact ph" id="hDemo" hidden></button>
+    </div>
+    <div class="row" style="color:var(--muted);gap:18px"><button type="button" id="hAllSet">⚙ Alle Einstellungen</button><label class="chk" style="margin:0"><input type="checkbox" id="hAlways"> Beim Öffnen immer diese Startseite zeigen</label>
       <label class="chk" style="margin:0"><input type="checkbox" id="hBtAuto"> Trainer verbinden anbieten</label>
       <label class="chk" style="margin:0"><input type="checkbox" id="hFsAuto"> Ganzer Bildschirm beim Start</label>
       <label>Begrüßung mit Bildern <select id="hSplash"><option value="auto">5 Sekunden</option><option value="click">bis ich klicke</option><option value="off">aus</option></select></label></div>
   </div>
 </div>
+<dialog id="pnTrainer" style="width:min(760px, calc(100% - 32px))">
+  <div class="dlg" style="gap:14px">
+    <div class="row" style="justify-content:space-between"><h2>🔌 Trainer &amp; Steuerung</h2><button type="button" data-pnclose>Fertig</button></div>
+    <section><h3>1. Trainer verbinden</h3>
+      <div class="row" style="gap:12px"><span id="pnBtState" style="font-weight:700"></span><button type="button" class="primary" id="pnBtGo">Trainer verbinden</button></div>
+      <p class="help" style="margin:4px 0 0">Vorher MyWhoosh, Zwift und BikeControl schließen, am PC und am Handy. Bluetooth am Rechner muss an sein (Windows-Taste + A).</p></section>
+    <section><h3>2. Wie schaltest du?</h3>
+      <div class="seg" role="group" aria-label="Wie schaltest du" id="hShift" style="flex-wrap:wrap"><button type="button" data-sh="presenter">Presenter oder Tastatur</button><button type="button" data-sh="phone">📱 Mit dem Handy (empfohlen)</button><button type="button" data-sh="chain">Kettenschaltung am Rad</button></div>
+      <p class="help" id="hShiftHelp" style="margin:8px 0 0"></p>
+      <div class="row" id="hFixRow" hidden style="gap:8px;margin-top:6px"><label for="hFixW">Der Trainer hält</label><input type="number" id="hFixW" min="50" max="500" step="5" style="width:80px"> <span>Watt</span></div>
+    </section>
+    <section><h3>3. Handy als Fernbedienung (empfohlen)</h3>
+      <div class="row" style="gap:12px"><span id="pnPhState"></span><button type="button" id="pnPhGo">📱 Handy verbinden (QR-Code)</button></div>
+      <p class="help" style="margin:4px 0 0">Was das Handy zeigt (Werte, quer oder hochkant, Bilder), stellst du direkt am Handy ein: dort oben auf ⚙.</p></section>
+  </div>
+</dialog>
+<dialog id="pnRider" style="width:min(820px, calc(100% - 32px))">
+  <div class="dlg" style="gap:14px">
+    <div class="row" style="justify-content:space-between"><h2>🚴 Fahrer &amp; Rad</h2><button type="button" data-pnclose>Fertig</button></div>
+    <p class="help" style="margin:0">Wähle, wer fährt. Mit ✎ änderst du Gewicht, Rad und Profilbild.</p>
+    <div class="pcards" id="pCards"></div>
+  </div>
+</dialog>
 <dialog id="riderDlg">
   <form method="dialog" class="dlg" id="riderForm">
     <h2 id="riderTitle">Profil</h2>
@@ -945,8 +980,16 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 </dialog>
 <dialog id="wkDlg" style="width:min(760px, calc(100% - 32px))">
   <div class="dlg" style="gap:14px">
-    <div class="row" style="justify-content:space-between"><h2>Training</h2><button type="button" id="wkClose">Schließen</button></div>
-    <section>
+    <div class="row" style="justify-content:space-between"><h2>🏋 Training</h2><button type="button" id="wkClose">Schließen</button></div>
+    <div class="connWarn" id="wkWarn" hidden></div>
+    <div class="seg big" role="group" aria-label="Art des Trainings" id="wkKind"><button type="button" data-k="open">Offen fahren<small>ohne Zeitplan, so lange du willst</small></button><button type="button" data-k="plan">Nach Zeitplan<small>Abschnitte mit Minuten und Watt</small></button></div>
+    <section class="kOpen">
+      <h3>Was willst du verändern?</h3>
+      <div class="seg" role="group" aria-label="Steuerung" id="wkCtl"><button type="button" data-c="gear">Den Gang (schalten)</button><button type="button" data-c="watt">Die Wattzahl (Trainer hält sie)</button></div>
+      <div class="row" id="wkCtlW" style="margin-top:8px"><label for="wkFreeW">Start mit</label><input type="number" id="wkFreeW" min="30" max="800" step="5" value="150"> W <span class="help">ändern mit Presenter, Tasten oder Handy: ±5 W</span></div>
+      <p class="help" style="margin:6px 0 0">Das Tempo ergibt sich in beiden Fällen aus deinen Watt und der Steigung.</p>
+    </section>
+    <section class="kPlan">
       <h3>Wie sollen die Watt entstehen?</h3>
       <div class="seg" role="group" aria-label="Trainingsmodus"><button type="button" data-wkm="erg">Trainer hält Watt (Trittfrequenz frei)</button><button type="button" data-wkm="gear">Selbst schalten</button></div>
       <p class="help" style="margin:6px 0 0">Beides kannst du während des Trainings oben im Trainingsbildschirm oder am Handy umschalten. Dort gibt es auch −5 / +5 W, eine Diaschau und das Mini-Fenster.</p>
@@ -954,22 +997,18 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <section>
       <h3>Was läuft dabei im Bild?</h3>
       <div class="seg" role="group" aria-label="Hintergrund im Training" id="wkBgSeg"><button type="button" data-bg="route">Virtuelle Strecke fahren</button><button type="button" data-bg="show">Diaschau</button><button type="button" data-bg="float">Schwebendes Fenster</button></div>
-      <label class="chk" id="wkFitRow" style="margin-top:8px"><input type="checkbox" id="wkFit"> Tempo so anpassen, dass die Strecke genau mit dem Training endet (bei Soll-Watt)</label>
+      <div class="kPlan" id="wkFitRow" style="margin-top:8px"><div class="seg" role="group" aria-label="Wie weit" id="wkFitSeg"><button type="button" data-f="0">So weit, wie meine Watt reichen</button><button type="button" data-f="1">Ganze Strecke in der Trainingszeit</button></div><input type="checkbox" id="wkFit" hidden></div>
       <p class="help" id="wkBgHelp" style="margin:4px 0 0"></p>
       <div class="row" id="wkRouteRow" style="margin-top:8px"><span class="help" id="wkRouteInfo" style="margin:0"></span><button type="button" id="wkLoadRoute">Strecke laden …</button></div>
       <input type="checkbox" id="wkOnRoute" hidden><span id="wkRoute" hidden></span>
     </section>
-    <section>
-      <h3>Frei fahren mit fester Wattzahl</h3>
-      <div class="row"><input type="number" id="wkFreeW" min="30" max="800" step="5" value="150"> W <button type="button" class="primary" id="wkFreeGo">Starten</button></div>
-      <p class="help">Eine Wattzahl ohne Abschnitte, so lange du willst.</p>
-    </section>
-    <section>
+    <section class="kOpen"><div class="row" style="justify-content:flex-end"><button type="button" class="primary" id="wkOpenGo" style="font-size:17px;padding:10px 22px">Losfahren</button><button type="button" id="wkFreeGo" hidden></button></div></section>
+    <section class="kPlan">
       <h3>Trainings</h3>
       <div class="wklist" id="wkList"></div>
       <div class="row"><button type="button" id="wkNew">+ Neues Training anlegen</button></div>
     </section>
-    <section id="wkEdit" hidden>
+    <section id="wkEdit" class="kPlanE" hidden>
       <h3>Training bearbeiten</h3>
       <div class="row"><label for="wkName">Name</label><input type="text" id="wkName" maxlength="40" style="width:260px"></div>
       <div class="wkrow" style="font-size:12px;color:var(--muted)"><span>Abschnitt</span><span>Minuten</span><span>Watt</span><span></span></div>
@@ -1048,16 +1087,18 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 <dialog id="libDlg" style="width:min(1300px, calc(100% - 24px))">
   <div class="dlg" style="gap:8px;max-height:calc(100vh - 40px)">
     <h2 style="display:flex;align-items:center;gap:10px;margin:0">📚 Meine Strecken
-      <label class="libImp">＋ Strecken importieren<input type="file" id="libImp" accept=".gpx,.zip,application/gpx+xml,application/zip" multiple hidden></label>
+      <button type="button" id="libNew" class="primary" style="font-size:14px">📂 Neue Strecke laden (GPX, Video, Tour-Paket) …</button>
+      <label class="libImp">＋ Nur in die Liste importieren<input type="file" id="libImp" accept=".gpx,.zip,application/gpx+xml,application/zip" multiple hidden></label>
       <button type="button" id="libClose" style="margin-left:auto;font-size:15px">Schließen</button></h2>
     <div class="libF">
       <input type="search" id="libQ" placeholder="Suchen: Name, Land, Region">
-      <div class="seg" id="libType"><button type="button" data-t="">Alle</button><button type="button" data-t="Rennrad">Rennrad</button><button type="button" data-t="Gravel">Gravel</button><button type="button" data-t="MTB">MTB</button></div>
+      <div class="seg" id="libType"><button type="button" data-t="">Alle</button><button type="button" data-t="Rennrad">Rennrad</button><button type="button" data-t="Gravel">Gravel</button><button type="button" data-t="MTB">MTB</button><button type="button" data-t="Allgemein" title="ohne Zuordnung / Fahrrad allgemein">Allgemein</button></div>
       <label>km <input type="number" id="libKm0" min="0" placeholder="von"> – <input type="number" id="libKm1" min="0" placeholder="bis"></label>
       <label>Hm <input type="number" id="libHm0" min="0" step="100" placeholder="von"> – <input type="number" id="libHm1" min="0" step="100" placeholder="bis"></label>
       <label><input type="checkbox" id="libSv"> mit Straßenfotos</label>
       <label>Sortieren <select id="libSort"><option value="land">Land</option><option value="km">Länge</option><option value="hm">Höhenmeter</option><option value="used">zuletzt gefahren</option><option value="name">Name</option></select></label>
     </div>
+    <div class="connWarn" id="libWarn" hidden></div>
     <p class="help" id="libImpMsg" style="margin:0"></p>
     <div class="libBody"><div id="libList"></div><div id="libMap"><div class="libMapMsg" id="libMapMsg">Karte wird geladen …</div></div></div>
   </div>
@@ -1130,7 +1171,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 </dialog>
 <dialog id="settings">
   <div class="dlg" style="gap:12px">
-    <div class="row" style="justify-content:space-between"><h2>⚙ Einstellungen</h2><button type="button" id="closeSettings">Schließen</button></div>
+    <div class="row" style="justify-content:space-between"><h2>⚙ Einstellungen</h2><span style="display:flex;gap:10px"><button type="button" id="setPreview" class="primary">👁 Vorschau</button><button type="button" id="closeSettings">Schließen</button></span></div>
     <div class="seg tabs" role="tablist" id="setTabs"><button type="button" data-tab="anzeige">Anzeige</button><button type="button" data-tab="rad">Rad &amp; Tasten</button><button type="button" data-tab="regeln">Regeln &amp; Pause</button><button type="button" data-tab="trainer">Trainer</button></div>
     <div class="pane" id="pane-anzeige"></div>
     <div class="pane" id="pane-rad"></div>
@@ -1597,7 +1638,7 @@ function updateSyncInfo(){
   const diff = g.duration - pending.duration; el.className = Math.abs(diff) > 30 ? 'status warn' : 'status';
   el.textContent = `Video ${mmss(pending.duration)} min, GPS-Aufzeichnung ${mmss(g.duration)} min.` + (Math.abs(diff) > 30 ? ' Die Längen weichen deutlich ab. Gehören Video und GPX zur selben Fahrt?' : '');
 }
-$('applySetup').onclick = () => {
+$('applySetup').onclick = () => { setupApplied = true;
   const g = pending.gpx; let r;
   if (g){
     const part = !pending.videoURL && pending.part;
@@ -1844,14 +1885,20 @@ $('libImp').onchange = async e => {
 function libPhotoCounts(){ return new Promise(async res => { const out = {}; try { const db = await idb(); const tx = db.transaction('photos', 'readonly'), st = tx.objectStore('photos'), q = st.openCursor();
   q.onsuccess = () => { const c = q.result; if (!c) return res(out); if (typeof c.key === 'string' && !c.key.startsWith('gpx:') && Array.isArray(c.value)) out[c.key] = c.value.length; c.continue(); }; q.onerror = () => res(out); } catch(e){ res(out); } }); }
 let libSel = null, libF = {t: ''};
+async function libEnsureLines(){
+  let changed = false; const m = libMeta();
+  for (const e of m){ if (e.line) continue; try { const text = await idbDo(st => st.get('gpx:' + e.key)); if (!text) continue; const g = parseGpx(text), r = buildRoute(g.pts, e.name, {hasEle: g.hasEle, geo: g.geo});
+    e.line = routeLine(r); e.lat = e.line[0][1]; e.lon = e.line[0][0]; e.top = e.top || Math.round(r.emax || 0); if (!e.type) e.type = gpxType(text, e.file || e.name); changed = true; } catch(err){} }
+  if (changed){ store.set('lib', m); libRender(); libMapData(libFiltered(), true); }
+}
 async function openLib(){
   const counts = await libPhotoCounts(); $('libDlg').dataset.counts = JSON.stringify(counts);
-  if (!$('libDlg').open) $('libDlg').showModal(); libRender(); libMapInit();
+  connWarnFill($('libWarn')); if (!$('libDlg').open) $('libDlg').showModal(); libRender(); libMapInit(); libEnsureLines();
   for (const e of libMeta()){ if (e.svPct == null && e.line) libCovQueue(e.key); if (!e.country && e.lat != null) libGeocode(e.key); }
 }
 function libFiltered(){
   const q = $('libQ').value.trim().toLowerCase(), k0 = +$('libKm0').value || 0, k1 = +$('libKm1').value || 1e9, h0 = +$('libHm0').value || 0, h1 = +$('libHm1').value || 1e9, sv = $('libSv').checked;
-  return libMeta().filter(e => (!q || [e.name, e.country, e.region, e.file, e.type].join(' ').toLowerCase().includes(q)) && (!libF.t || e.type === libF.t) && e.km >= k0 && e.km <= k1 && e.hm >= h0 && e.hm <= h1 && (!sv || (e.svPct || 0) > 0));
+  return libMeta().filter(e => (!q || [e.name, e.country, e.region, e.file, e.type].join(' ').toLowerCase().includes(q)) && (!libF.t || (libF.t === 'Allgemein' ? (!e.type || e.type === 'Allgemein') : e.type === libF.t)) && e.km >= k0 && e.km <= k1 && e.hm >= h0 && e.hm <= h1 && (!sv || (e.svPct || 0) > 0));
 }
 function libRender(){
   const counts = JSON.parse($('libDlg').dataset.counts || '{}'), box = $('libList'), meta = libFiltered(), sort = $('libSort').value;
@@ -1866,12 +1913,13 @@ function libRender(){
     for (const e of groups[c].sort(cmp || ((a, b) => (a.region || '').localeCompare(b.region || '', 'de') || a.name.localeCompare(b.name, 'de')))){
       const rides = store.get('rides:' + rns() + e.key, []), best = rides.length ? Math.min(...rides.map(x => x.t)) : null, n = counts[e.key] || 0, stg = store.get('stage:' + rns() + e.key, null);
       const d = document.createElement('div'); d.className = 'libE' + (libSel === e.key ? ' sel' : ''); d.dataset.key = e.key;
-      d.innerHTML = `<div><b></b><div class="meta"></div><div class="tags"></div></div><div class="acts"><select title="Art der Strecke"><option value="">Art?</option><option>Rennrad</option><option>Gravel</option><option>MTB</option></select><button type="button" class="primary" data-go>Fahren</button><button type="button" data-log>Fahrten</button><button type="button" data-del>Entfernen</button></div>`;
+      d.innerHTML = `<div><b></b><div class="meta"></div><div class="tags"></div></div><div class="acts"><select title="Art der Strecke"><option value="">Allgemein</option><option>Rennrad</option><option>Gravel</option><option>MTB</option></select><button type="button" class="primary" data-go>Fahren</button><button type="button" data-wk>🏋 Training damit</button><button type="button" data-log>Fahrten</button><button type="button" data-del>Entfernen</button></div>`;
       d.querySelector('b').textContent = e.name; d.querySelector('.meta').textContent = [e.region, `${fmt(e.km, 1)} km`, `${fmt(e.hm)} Hm`, e.top ? `höchster Punkt ${fmt(e.top)} m` : '', e.used ? `zuletzt ${new Date(e.used).toLocaleDateString('de-DE')}` : 'noch nicht gefahren'].filter(Boolean).join(' · ');
       const sv = e.svPct == null ? '🛣 Straßenfotos: wird geprüft …' : e.svPct === 0 ? '🛣 keine Straßenfotos' : `🛣 Straßenfotos auf ca. ${e.svPct} % der Strecke`;
-      d.querySelector('.tags').innerHTML = [e.type ? `<span class="bad">🚲 ${e.type}</span>` : '', `<span class="bad">${sv}</span>`, n ? `<span class="bad">📷 ${n} eigene Fotos</span>` : '', e.video ? `<span class="bad" title="Beim Laden die Videodatei wieder auswählen">🎬 ${esc(e.video)}</span>` : '', best ? `<span class="bad">🏁 Bestzeit ${mmss(best)} · ${rides.length}× gefahren</span>` : '', stg ? `<span class="bad" style="background:rgba(232,87,42,.25)">⏸ Etappe ${esc(stg.name || '')} · bis km ${fmt(stg.dist/1000, 1)}</span>` : ''].join('');
+      d.querySelector('.tags').innerHTML = [`<span class="bad">🚲 ${e.type || 'Allgemein'}</span>`, `<span class="bad">${sv}</span>`, n ? `<span class="bad">📷 ${n} eigene Fotos</span>` : '', e.video ? `<span class="bad" title="Beim Laden die Videodatei wieder auswählen">🎬 ${esc(e.video)}</span>` : '', best ? `<span class="bad">🏁 Bestzeit ${mmss(best)} · ${rides.length}× gefahren</span>` : '', stg ? `<span class="bad" style="background:rgba(232,87,42,.25)">⏸ Etappe ${esc(stg.name || '')} · bis km ${fmt(stg.dist/1000, 1)}</span>` : ''].join('');
       const sel = d.querySelector('select'); sel.value = e.type || ''; sel.onchange = () => { const m = libMeta(), x = m.find(y => y.key === e.key); if (x){ x.type = sel.value; store.set('lib', m); libRender(); } };
-      d.querySelector('[data-go]').onclick = () => libLoad(e);
+      d.querySelector('[data-go]').onclick = () => { afterSetupWk = false; libLoad(e); };
+      d.querySelector('[data-wk]').onclick = () => { afterSetupWk = true; libFrom = 'wk'; libLoad(e); };
       d.querySelector('[data-log]').onclick = () => openLog(e.key);
       const del = d.querySelector('[data-del]'); del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Wirklich?'; return; } store.set('lib', libMeta().filter(x => x.key !== e.key)); try { await idbDo(st => st.delete('gpx:' + e.key), true); } catch(err){} libRender(); };
       d.onclick = ev => { if (ev.target.closest('button,select')) return; libSel = e.key; libRender(); libMapFocus(e); };
@@ -1882,13 +1930,17 @@ function libRender(){
 // Karte in der Bibliothek
 const LM = {map: null, ready: false};
 async function libMapInit(){
-  if (LM.map){ setTimeout(() => LM.map.resize(), 50); return; }
+  if (LM.map){ setTimeout(() => { LM.map.resize(); libMapData(libFiltered(), true); }, 60); return; }
   try { const ml = await loadML(); const el = $('libMap');
-    LM.map = new ml.Map({container: el, style: mapStyle(MAPSTYLES[disp.mapStyle] ? disp.mapStyle : 'sat'), center: [8.5, 47.5], zoom: 4, attributionControl: {compact: true}});
-    LM.map.on('load', () => { LM.ready = true; $('libMapMsg').hidden = true;
+    const b = MAPSTYLES[disp.mapStyle] || MAPSTYLES.sat;
+    LM.map = new ml.Map({container: el, style: {version: 8, sources: {base: {type: 'raster', tiles: b.tiles, tileSize: 256, maxzoom: b.max, attribution: b.attr}}, layers: [{id: 'base', type: 'raster', source: 'base'}]}, center: [8.5, 47.5], zoom: 4, attributionControl: {compact: true}});
+    if (ml.NavigationControl) LM.map.addControl(new ml.NavigationControl({showCompass: false}), 'top-right');
+    LM.map.on('load', () => { LM.ready = true; $('libMapMsg').hidden = true; LM.map.resize();
       LM.map.addSource('lib', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
-      LM.map.addLayer({id: 'libLines', type: 'line', source: 'lib', filter: ['==', '$type', 'LineString'], paint: {'line-color': ['case', ['get', 'sel'], '#e8572a', '#ffd34d'], 'line-width': ['case', ['get', 'sel'], 5, 3], 'line-opacity': .9}});
-      LM.map.addLayer({id: 'libPts', type: 'circle', source: 'lib', filter: ['==', '$type', 'Point'], paint: {'circle-radius': ['case', ['get', 'sel'], 9, 7], 'circle-color': ['case', ['get', 'sel'], '#e8572a', '#ffd34d'], 'circle-stroke-color': '#000', 'circle-stroke-width': 1.5}});
+      const L = {'line-join': 'round', 'line-cap': 'round'};
+      LM.map.addLayer({id: 'libCase', type: 'line', source: 'lib', filter: ['==', ['geometry-type'], 'LineString'], layout: L, paint: {'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 2, 12, 7], 'line-opacity': .8}});
+      LM.map.addLayer({id: 'libLines', type: 'line', source: 'lib', filter: ['==', ['geometry-type'], 'LineString'], layout: L, paint: {'line-color': ['case', ['get', 'sel'], '#ffd34d', '#e8372a'], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 1.5, 12, ['case', ['get', 'sel'], 6, 4]]}});
+      LM.map.addLayer({id: 'libPts', type: 'circle', source: 'lib', filter: ['==', ['geometry-type'], 'Point'], paint: {'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 6, 10, 8], 'circle-color': ['case', ['get', 'sel'], '#ffd34d', '#e8372a'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2}});
       const pick = ev => { const f = ev.features && ev.features[0]; if (!f) return; libSel = f.properties.key; libRender(); const row = $('libList').querySelector(`[data-key="${CSS.escape(libSel)}"]`); if (row) row.scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
       LM.map.on('click', 'libPts', pick); LM.map.on('click', 'libLines', pick);
       for (const l of ['libPts', 'libLines']){ LM.map.on('mouseenter', l, () => LM.map.getCanvas().style.cursor = 'pointer'); LM.map.on('mouseleave', l, () => LM.map.getCanvas().style.cursor = ''); }
@@ -1899,7 +1951,7 @@ function libMapData(meta, fit){
   if (!LM.ready) return; const feats = [];
   for (const e of meta){ if (!e.line) continue; const sel = e.key === libSel;
     feats.push({type: 'Feature', properties: {key: e.key, sel}, geometry: {type: 'LineString', coordinates: e.line}});
-    feats.push({type: 'Feature', properties: {key: e.key, sel}, geometry: {type: 'Point', coordinates: e.line[0]}}); }
+    feats.push({type: 'Feature', properties: {key: e.key, sel, name: e.name}, geometry: {type: 'Point', coordinates: e.line[0]}}); }
   LM.map.getSource('lib').setData({type: 'FeatureCollection', features: feats});
   if (fit && feats.length){ let b = [180, 90, -180, -90]; for (const f of feats) if (f.geometry.type === 'Point'){ const [x, y] = f.geometry.coordinates; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }
     LM.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 60, maxZoom: 11, duration: 0}); }
@@ -1913,28 +1965,39 @@ async function libLoad(e){
   $('libDlg').close(); hideHome(); $('openSetup').click(); useGpxText(text, e.file || e.name);
   if (e.video) $('gStatus').textContent += ` · Video dazu: „${e.video}“ oben bei Video wieder auswählen (oder ohne Video fahren)`;
 }
+var libFrom = '';
 $('libClose').onclick = () => $('libDlg').close();
+$('libNew').onclick = () => { $('libDlg').close(); hideHome(); $('openSetup').click(); };
+$('libDlg').addEventListener('close', () => setTimeout(() => { if ($('setup').open) return; // nichts gewählt: dorthin zurück, wo man herkam
+  if (libFrom === 'wk' && afterSetupWk){ afterSetupWk = false; openWk(); } else goHomeIfIdle(); libFrom = ''; }, 30));
 $('hLib').onclick = openLib; $('mLib').onclick = openLib;
 // ===== Fahrtenbuch =====
-function openLog(onlyKey){
+function openLog(onlyKey){ $('logDlg').dataset.only = onlyKey || '';
   const log = store.get('log:' + rns(), []).slice().reverse().filter(x => !onlyKey || x.key === onlyKey);
   const tot = log.reduce((a, x) => (a.km += x.km || 0, a.t += x.t || 0, a.kj += x.kj || 0, a), {km: 0, t: 0, kj: 0});
   $('logSum').textContent = log.length ? `${log.length} Einträge · ${fmt(tot.km, 0)} km · ${mmss(tot.t)} Fahrzeit · ${fmt(tot.kj)} kJ` : '';
-  $('logList').innerHTML = log.length ? `<table class="logT"><thead><tr><th>Datum</th><th>Art</th><th>Strecke / Training</th><th class="n">Zeit</th><th class="n">km</th><th class="n">Hm</th><th class="n">Ø W</th><th class="n">kJ</th><th class="n">max km/h</th><th></th></tr></thead><tbody>${log.map(x => `<tr><td>${new Date(x.at).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'})}</td><td>${x.kind}</td><td>${esc([x.route, x.wk].filter(Boolean).join(' · ') || '–')}</td><td class="n">${mmss(x.t)}</td><td class="n">${fmt(x.km, 1)}</td><td class="n">${fmt(x.hm)}</td><td class="n">${x.w}</td><td class="n">${x.kj}</td><td class="n">${fmt(x.vmax, 1)}</td><td>${x.done ? '🏁' : ''}</td></tr>`).join('')}</tbody></table>`
+  $('logList').innerHTML = log.length ? `<table class="logT"><thead><tr><th>Datum</th><th>Art</th><th>Strecke / Training</th><th class="n">Zeit</th><th class="n">km</th><th class="n">Hm</th><th class="n">Ø W</th><th class="n">kJ</th><th class="n">max km/h</th><th></th><th></th></tr></thead><tbody>${log.map(x => `<tr data-at="${x.at}"><td>${new Date(x.at).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'})}</td><td>${x.kind}</td><td>${esc([x.route, x.wk].filter(Boolean).join(' · ') || '–')}</td><td class="n">${mmss(x.t)}</td><td class="n">${fmt(x.km, 1)}</td><td class="n">${fmt(x.hm)}</td><td class="n">${x.w}</td><td class="n">${x.kj}</td><td class="n">${fmt(x.vmax, 1)}</td><td>${x.done ? '🏁' : ''}</td><td><button type="button" class="logDel" title="Eintrag löschen" style="padding:2px 8px">🗑</button></td></tr>`).join('')}</tbody></table>`
     : '<p class="help">Noch keine Einträge. Ab jetzt wird jede Fahrt und jedes Training (ab 30 Sekunden) hier eingetragen.</p>';
   if (!$('logDlg').open) $('logDlg').showModal();
 }
-$('logClose').onclick = () => $('logDlg').close(); $('hLog').onclick = () => openLog(); $('mLog').onclick = () => openLog();
+$('logClose').onclick = () => $('logDlg').close();
+$('logList').addEventListener('click', e => { const b = e.target.closest('.logDel'); if (!b) return; const tr = b.closest('tr');
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Löschen?'; return; }
+  store.set('log:' + rns(), store.get('log:' + rns(), []).filter(x => x.at !== tr.dataset.at)); openLog($('logDlg').dataset.only || undefined); }); $('hLog').onclick = () => openLog(); $('mLog').onclick = () => openLog();
 document.addEventListener('click', e => { const a = e.target.closest('.openLog'); if (a){ e.preventDefault(); openLog(); } });
 var lastLogAt = null;
 function logRide(kind, extra){ // Fahrtenbuch über alle Strecken und Trainings
-  if (testMode || elapsed < 30) return; const log = store.get('log:' + rns(), []);
+  if (testMode || elapsed < 30) return; let log = store.get('log:' + rns(), []);
+  const day = new Date().toISOString().slice(0, 10), key = realRoute() ? route.key : '', wkn = (extra && extra.wk) || '';
+  log = log.filter(x => !(x.at.slice(0, 10) === day && x.kind === kind && (x.key || '') === key && (x.wk || '') === wkn)); // am selben Tag nur einmal
   log.push(Object.assign({at: new Date().toISOString(), kind, route: realRoute() ? route.name : '', key: realRoute() ? route.key : '', km: +((lapKm + dist)/1000).toFixed(2), t: Math.round(elapsed), w: Math.round(energy/Math.max(1, elapsed)), kj: Math.round(energy/1000), hm: Math.round(climbed), vmax: +(vmax*3.6).toFixed(1), done: !!finished}, extra || {}));
   while (log.length > 400) log.shift(); store.set('log:' + rns(), log); lastLogAt = log[log.length-1].at;
 }
 function saveRide(){
   const rides = ridesOf(route.key), prevBest = rides.length ? Math.min(...rides.map(r => r.t)) : Infinity;
-  rides.push({d: today(), t:+elapsed.toFixed(1), s:rec.slice(), w: Math.round(energy/Math.max(1, elapsed)), hm: Math.round(climbed), km: +(dist/1000).toFixed(2)}); while (rides.length > 30) rides.shift();
+  const same = rides.findIndex(x => x.d === today()); // pro Tag nur eine Fahrt je Strecke: die schnellere bleibt
+  const nr = {d: today(), t:+elapsed.toFixed(1), s:rec.slice(), w: Math.round(energy/Math.max(1, elapsed)), hm: Math.round(climbed), km: +(dist/1000).toFixed(2)};
+  if (same >= 0){ if (nr.t < rides[same].t) rides[same] = nr; } else rides.push(nr); while (rides.length > 30) rides.shift();
   logRide('Strecke');
   try { localStorage.removeItem('rt-stage:'+rns()+route.key); } catch(e){}
   store.set('rides:'+rns()+route.key, rides);
@@ -1949,7 +2012,7 @@ $('wMinus').onclick = () => setWatt(+wattIn.value - 10); $('wPlus').onclick = ()
 let toastT = 0;
 function toast(t, ms){ const el = $('toast'); el.textContent = t; el.classList.toggle('long', String(t).length > 34); if (el.showPopover){ try { el.hidePopover(); } catch(e){} try { el.showPopover(); } catch(e){} } el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 700); }
 function showGear(){ $('gearNum').textContent = `${gear+1} / ${COGS.length}`; $('gearRatio').textContent = `${settings.ring} × ${COGS[gear]}`; $('sGear').textContent = gear+1; $('gDown').disabled = gear === 0; $('gUp').disabled = gear === COGS.length-1; }
-function shift(dir){ if (settings.fixW > 0 && !wk){ toast(`Feste Wattzahl: ${settings.fixW} W (änderbar auf der Startseite)`, 1500); return; } if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkErg() != null){ wkAdj(dir > 0 ? 5 : -5); return; } /* im ERG-Training: Schalttasten ändern die Soll-Watt */ const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
+function shift(dir){ if (settings.fixW > 0 && !wk && !cool){ settings.fixW = clamp(settings.fixW + (dir > 0 ? 5 : -5), 30, 800); lastErg = null; try { setWatt(settings.fixW); } catch(e){} toast(`${settings.fixW} W`); return; } if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkErg() != null){ wkAdj(dir > 0 ? 5 : -5); return; } /* im ERG-Training: Schalttasten ändern die Soll-Watt */ const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
 $('gUp').onclick = () => shift(1); $('gDown').onclick = () => shift(-1);
 const gearFactor = () => settings.vshift === false ? 1 : (settings.realCog || 14) / COGS[gear];
 const diffIn = $('diff'); diffIn.value = settings.diff;
@@ -4162,7 +4225,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '29';
+const PH_VER = '35';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4212,7 +4275,7 @@ function phCmd(d){
     case 'pause': if (started && !finished) togglePause(); break;
     case 'start': if (!$('startCard').hidden) countdown(); else if (paused) togglePause(); break;
     case 'svSrc': if (['pano','mix','own'].includes(d.v)){ disp.svSrc = d.v; store.set('disp', disp); fillSvOpts(); SV.key = null; SV.cur = null; if (viewSub === 'street' && bigGeo()) svStart(); toast({pano:'Nur Straßenfotos', mix:'Straßenfotos gemischt mit meinen Fotos', own:'Nur meine Fotos'}[d.v]); } break;
-    case 'fixW': if (settings.fixW > 0){ const r = curRider(); r.fixW = clamp((r.fixW || 150) + (d.d > 0 ? 5 : -5), 50, 500); store.set('riders', riders); applyRider(r); toast(`Feste Wattzahl: ${settings.fixW} W`); } break;
+    case 'fixW': if (settings.fixW > 0) shift(d.d > 0 ? 1 : -1); break;
     case 'view': if (d.v === 'video'){ if (vidMode()){ viewSub = 'video'; applyViewSub(); } else toast('Zu dieser Strecke gibt es kein Video', 2000); }
       else if (['3d','street','side'].includes(d.v)){ if (vidMode() && !hasGeo()){ toast('Zu diesem Video gibt es keine GPS-Strecke: keine Karte, keine Straßenfotos', 2500); break; } viewSub = d.v; disp.street = d.v === 'street'; store.set('disp', disp); applyViewSub(); requestAnimationFrame(resize); } break;
     case 'map': if (MAPSTYLES[d.s]) setMapStyle(d.s); break; // Straßenfotos bleiben, die Kartenart gilt dann für die kleine Karte
@@ -4280,7 +4343,8 @@ function showSplash(){
   else $('sprog').hidden = true;
 }
 $('hSplash').value = disp.splash || 'auto';
-{ const keyImg = {hRoute: 6, hTrain: 10, hDemo: 47}; for (const id in keyImg) $(id).style.backgroundImage = `url(${SPLASH_IMGS[keyImg[id]]})`; }
+{ const keyImg = {hRoute: 6, hTrain: 10, hDemo: 47}; for (const id in keyImg) $(id).style.backgroundImage = `url(${SPLASH_IMGS[keyImg[id]]})`;
+  const tileImg = {tTrainer: 10, tRider: 32, tDisplay: 20, tRoutes: 45, tTrain: 30, tLog: 48}; for (const id in tileImg){ const el = $(id); el.classList.add('ph'); el.style.backgroundImage = `url(${SPLASH_IMGS[tileImg[id]]})`; } }
 new MutationObserver(() => { const f = $('finish'); if (!f.hidden){ f.classList.add('photo'); f.style.backgroundImage = `url(${SPLASH_IMGS[Math.floor(Math.random()*SPLASH_IMGS.length)]})`; } }).observe($('finish'), {attributes:true, attributeFilter:['hidden']});
 $('hSplash').onchange = () => { disp.splash = $('hSplash').value; store.set('disp', disp); };
 if (disp.splash !== 'off') showSplash();
@@ -4288,20 +4352,50 @@ if (disp.splash !== 'off') showSplash();
 // ============ Training: Hintergrund wählen ============
 function realRoute(){ return ['gpx','flat','360'].includes(mode) && route && route.name !== 'Training' && !!route.total; } // Beispielstrecke zählt nicht
 function showWkBg(){ let bg = disp.wkBg || 'route'; if (bg === 'screen') bg = 'show'; const has = realRoute();
-  $('wkFitRow').hidden = bg !== 'route'; $('wkFit').checked = !!disp.wkFit;
+  $('wkFitRow').hidden = bg !== 'route'; $('wkFit').checked = !!disp.wkFit; for (const b of $('wkFitSeg').children) b.setAttribute('aria-pressed', (b.dataset.f === '1') === !!disp.wkFit);
   $('wkBgHelp').textContent = bg === 'route' ? 'Ohne Haken bestimmen deine Watt das Tempo, wie draußen.' : bg === 'show' ? 'Deine Fotos laufen groß, die Werte stehen in einem kleinen verschiebbaren Fenster.' : 'Die Werte schweben klein über allen Programmen, z. B. über dem Fernsehen. Darunter kannst du etwas anderes schauen.';
   for (const b of $('wkBgSeg').children) b.setAttribute('aria-pressed', b.dataset.bg === bg);
   $('wkRouteRow').hidden = bg !== 'route';
-  $('wkRouteInfo').innerHTML = has ? `Gewählte Strecke: <b>${esc(route.name)}</b> (${fmt(route.total/1000,1)} km, ${fmt(route.gain)} Hm)<br><small>${disp.wkFit ? 'Mit Haken: Das Tempo wird so angepasst, dass du genau mit dem Training oben bzw. im Ziel ankommst.' : 'Ohne Haken: Deine Watt bestimmen das Tempo. Bei jedem Training steht, wie weit du damit ungefähr kommst. Endet das Training vorher, kannst du ohne Vorgabe weiterfahren. Endet die Strecke vorher, läuft das Training weiter und die Strecke beginnt von vorn (Runde 2).'}</small>` : '<b style="color:var(--warn)">⚠ Noch keine Strecke gewählt.</b> Wähle zuerst die Strecke, dann hier das Training.';
+  $('wkRouteInfo').innerHTML = has ? `Gewählte Strecke: <b>${esc(route.name)}</b> (${fmt(route.total/1000,1)} km, ${fmt(route.gain)} Hm)<br><small>${(disp.wkKind || 'open') === 'open' ? 'Ganze Strecke oder nur ein Teilstück: Das stellst du beim Strecke-Wählen ein (Knopf „Teilstrecke“).' : disp.wkFit ? 'Mit Haken: Das Tempo wird so angepasst, dass du genau mit dem Training oben bzw. im Ziel ankommst.' : 'Ohne Haken: Deine Watt bestimmen das Tempo. Bei jedem Training steht, wie weit du damit ungefähr kommst. Endet das Training vorher, kannst du ohne Vorgabe weiterfahren. Endet die Strecke vorher, läuft das Training weiter und die Strecke beginnt von vorn (Runde 2).'}</small>` : '<b style="color:var(--warn)">⚠ Noch keine Strecke gewählt.</b> Wähle zuerst die Strecke, dann hier das Training.';
   $('wkLoadRoute').textContent = has ? 'Andere Strecke wählen …' : 'Strecke wählen …'; $('wkLoadRoute').classList.toggle('primary', !has);
   const block = bg === 'route' && !has;
   for (const b of document.querySelectorAll('#wkList .primary')){ b.disabled = block; b.title = block ? 'Erst oben eine Strecke wählen' : ''; } }
 $('wkBgSeg').addEventListener('click', e => { const b = e.target.closest('[data-bg]'); if (!b) return; disp.wkBg = b.dataset.bg; store.set('disp', disp); showWkList(); });
 $('wkFit').onchange = () => { disp.wkFit = $('wkFit').checked; store.set('disp', disp); showWkList(); };
-$('wkLoadRoute').onclick = () => { wkDlg.close(); afterSetupWk = true; $('openSetup').click(); };
+$('wkFitSeg').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; disp.wkFit = b.dataset.f === '1'; store.set('disp', disp); showWkList(); };
+// Offen fahren / Nach Zeitplan
+function wkKindShow(){ const k = disp.wkKind || 'open'; $('wkDlg').classList.toggle('open-k', k === 'open'); $('wkDlg').classList.toggle('plan-k', k === 'plan');
+  for (const b of $('wkKind').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+  const c = disp.wkCtl || 'gear'; for (const b of $('wkCtl').children) b.setAttribute('aria-pressed', b.dataset.c === c); $('wkCtlW').hidden = c !== 'watt';
+  if (k === 'open' && settings.vshift === false && c === 'gear') $('wkCtlW').hidden = true;
+  connWarnFill($('wkWarn')); }
+$('wkKind').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; disp.wkKind = b.dataset.k; store.set('disp', disp); wkKindShow(); showWkBg(); };
+$('wkCtl').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; disp.wkCtl = b.dataset.c; store.set('disp', disp); wkKindShow(); };
+$('wkOpenGo').onclick = () => {
+  const W = clamp(Math.round(+$('wkFreeW').value || 150), 30, 800), watt = (disp.wkCtl || 'gear') === 'watt'; let bg = disp.wkBg || 'route'; if (bg === 'screen') bg = 'show';
+  if (bg === 'route'){
+    if (!realRoute()){ wkDlg.close(); afterSetupWk = true; libFrom = 'wk'; toast('Wähle zuerst die Strecke.', 2500); hideHome(); openLib(); return; }
+    settings.fixW = watt ? W : 0; if (watt) try { setWatt(W); } catch(e){} lastErg = null; lastSim = null;
+    wkDlg.close(); hideHome(); showStart(); toast(watt ? `Offen fahren: Trainer hält ${W} W, ändern mit ±5 W` : 'Offen fahren: Du schaltest selbst', 2500); return;
+  }
+  disp.wkMode = watt ? 'erg' : 'gear'; store.set('disp', disp); settings.fixW = 0;
+  startWk({name: watt ? `Frei mit ${W} W` : 'Offen fahren', steps: [{min: 600, w: W}]});
+};
+// Hinweis, wenn Trainer oder Handy noch nicht verbunden sind
+function connWarnFill(el){ if (!el) return; const r = curRider(), needPhone = r && r.shift === 'phone' && !(PH.conns && PH.conns.size), noBt = !BT.kind && navigator.bluetooth;
+  el.hidden = !(noBt || needPhone); if (el.hidden) return;
+  el.innerHTML = (noBt ? '⚠ <b>Trainer ist nicht verbunden.</b> <button type="button" class="primary" data-cw="bt">Jetzt verbinden</button> ' : '') + (needPhone ? '📱 <b>Handy ist nicht verbunden.</b> <button type="button" data-cw="ph">Handy verbinden</button>' : '');
+  el.onclick = e => { const b = e.target.closest('[data-cw]'); if (!b) return; if (b.dataset.cw === 'bt') connectBT(); else $('xPhone').click(); }; }
+$('wkLoadRoute').onclick = () => { wkDlg.close(); afterSetupWk = true; libFrom = 'wk'; openLib(); };
 var afterSetupWk = false;
-setupDlg.addEventListener('close', () => { if (afterSetupWk){ afterSetupWk = false; $('applySetup').textContent = 'Losfahren'; openWk(); } });
-$('wkDlg').addEventListener('close', () => setTimeout(() => { if (!wk && !tMode && !started && !afterSetupWk && !setupDlg.open && $('home').hidden) showStart(); }, 50));
+var setupApplied = false;
+setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied = false;
+  if (afterSetupWk){ afterSetupWk = false; $('applySetup').textContent = 'Losfahren'; openWk(); return; }
+  if (!ok) setTimeout(goHomeIfIdle, 30); });
+// Abbrechen/Schließen ohne laufende Fahrt: zurück zur Startseite mit den sechs Kästen
+function goHomeIfIdle(){ if (started || wk || tMode || afterSetupWk || !$('prevBar').hidden || document.querySelector('dialog[open]') || !$('home').hidden) return; showHome(); }
+$('wkDlg').addEventListener('close', () => setTimeout(() => { const from = wkFrom; wkFrom = ''; if (wk || tMode || afterSetupWk || setupDlg.open || $('libDlg').open || !$('home').hidden) return;
+  if (!started) goHomeIfIdle(); }, 50));
 
 // ============ Trainingsbildschirm ============
 function tPaneUpdate(st){
@@ -4508,12 +4602,16 @@ $('pane-anzeige').append($('display').querySelector('form'));
   $('pane-trainer').append(box); }
 $('pane-rad').append($('keys').querySelector('form'));
 $('rulesForm').insertBefore($('ruleStart').closest('section'), $('autoSec'));
-function showTab(t){ for (const p of setDlg.querySelectorAll('.pane')) p.hidden = p.id !== 'pane-' + t; for (const b of $('setTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === t); }
+function showTab(t){ setDlg.dataset.tab = t; for (const p of setDlg.querySelectorAll('.pane')) p.hidden = p.id !== 'pane-' + t; for (const b of $('setTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === t); }
 function syncBtPane(){ $('btBtn2').textContent = BT.dev ? 'Trennen' : 'Trainer verbinden'; $('btMsg2').textContent = $('btMsg').textContent; }
 function openSettings(tab){ fillDisplay(); fillVideoOpts(); showKeys(); $('ruleStart').checked = settings.startPedal; $('ruleStop').checked = settings.stopClock; $('ruleAuto').checked = settings.autoPause; $('pipProf').checked = disp.pipProf; syncBtPane(); showTab(tab || 'anzeige'); setDlg.showModal(); }
 $('setTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
 $('openSettings').onclick = () => openSettings(); $('openDisplay').onclick = () => openSettings('anzeige'); $('openKeys').onclick = () => openSettings('rad');
 $('closeSettings').onclick = () => setDlg.close();
+let prevHome = false;
+$('setPreview').onclick = () => { prevHome = !$('home').hidden; setDlg.close(); $('home').hidden = true; $('prevBar').hidden = false;
+  try { setLayout(layout); applyPanels(); } catch(e){} requestAnimationFrame(resize); };
+$('prevClose').onclick = () => { $('prevBar').hidden = true; if (prevHome) $('home').hidden = false; openSettings(setDlg.dataset.tab || 'anzeige'); };
 setDlg.addEventListener('close', () => { capture = null; showKeys(); });
 $('ruleAuto').onchange = () => { settings.autoPause = $('ruleAuto').checked; store.set('settings', settings); };
 $('pipProf').onchange = () => { disp.pipProf = $('pipProf').checked; store.set('disp', disp); };
@@ -4931,7 +5029,7 @@ function showHome(){
   }
   const add = document.createElement('button'); add.type = 'button'; add.className = 'pcard add'; add.textContent = '+ Neues Profil'; add.onclick = () => editRider(null); box.append(add);
   $('hGo').hidden = !(mode === 'gpx' || mode === 'flat' || mode === '360'); $('hGoInfo').textContent = route.name || '';
-  $('hAlways').checked = disp.home !== false; $('hBtAuto').checked = settings.btAuto !== false; $('hFsAuto').checked = disp.fsAuto !== false; showShift(); $('home').hidden = false;
+  $('hAlways').checked = disp.home !== false; $('hBtAuto').checked = settings.btAuto !== false; $('hFsAuto').checked = disp.fsAuto !== false; showShift(); homeTiles(); $('home').hidden = false;
 }
 const hideHome = () => { const was = !$('home').hidden; $('home').hidden = true; if (was) setTimeout(askBt, 300); };
 function askBt(){ // nach der Startseite einmal anbieten, den Trainer zu verbinden
@@ -4939,6 +5037,30 @@ function askBt(){ // nach der Startseite einmal anbieten, den Trainer zu verbind
   autoGo.bt = false; $('btAsk').showModal();
 }
 $('openHome').onclick = showHome;
+for (const d of ['pnTrainer', 'pnRider']) $(d).addEventListener('click', e => { if (e.target.closest('[data-pnclose]')) $(d).close(); });
+for (const d of ['pnTrainer', 'pnRider']) $(d).addEventListener('close', () => { if (!$('home').hidden) showHome(); });
+function pnTrainerFill(){ $('pnBtState').textContent = BT.kind ? `✓ Verbunden: ${BT.dev && BT.dev.name || 'Trainer'}` : '✗ Nicht verbunden'; $('pnBtState').style.color = BT.kind ? 'var(--ok,#5cc98a)' : 'var(--warn,#f4a259)'; $('pnBtGo').textContent = BT.kind ? 'Trennen' : 'Trainer verbinden';
+  const n = PH.conns ? PH.conns.size : 0; $('pnPhState').textContent = n ? '✓ Handy verbunden' : 'Kein Handy verbunden'; }
+$('tTrainer').onclick = () => { pnTrainerFill(); showShift(); $('pnTrainer').showModal(); };
+$('pnBtGo').onclick = () => { $('btBtn').click(); setTimeout(pnTrainerFill, 1500); };
+$('pnPhGo').onclick = () => { $('pnTrainer').close(); $('xPhone').click(); };
+$('tRider').onclick = () => $('pnRider').showModal();
+$('tDisplay').onclick = () => openSettings('anzeige');
+$('tRoutes').onclick = () => { hideHome(); libFrom = 'home'; openLib(); };
+var wkFrom = '';
+$('tTrain').onclick = () => { wkFrom = realRoute() ? '' : 'home'; hideHome(); openWk(); };
+$('tLog').onclick = () => openLog();
+$('hAllSet').onclick = () => openSettings('anzeige');
+setInterval(() => { if ($('pnTrainer').open) pnTrainerFill(); if (!$('home').hidden) homeTiles(); }, 1000);
+function homeTiles(){
+  const r = curRider(), sh = r ? r.shift || 'presenter' : 'presenter', n = PH.conns ? PH.conns.size : 0;
+  const t = $('tTrainerS'); t.textContent = (BT.kind ? '✓ Trainer verbunden' : '✗ Trainer nicht verbunden') + ' · ' + ({presenter: 'Presenter', phone: n ? 'Handy ✓' : 'Handy', chain: 'Kettenschaltung', fixed: 'feste Watt'}[sh] || sh); t.className = BT.kind ? 'ok' : 'warn';
+  $('tRiderS').textContent = r ? `${r.name} · ${fmt(r.mass)} kg` : '';
+  $('tDisplayS').textContent = `${disp.nTiles || 6} Werte · ${({avatar: 'Punkte mit Bild', top: 'Radfahrer', pin: 'Plaketten', arrow: 'Pfeile', comic: 'Figuren'})[disp.mapRider || 'avatar']}`;
+  const lm = libMeta(); $('tRoutesS').textContent = lm.length ? `${lm.length} Strecke${lm.length === 1 ? '' : 'n'}` + (realRoute() ? ` · geladen: ${route.name}` : '') : 'noch leer – importieren';
+  $('tTrainS').textContent = (disp.wkKind || 'open') === 'plan' ? 'zuletzt: nach Zeitplan' : 'zuletzt: offen fahren';
+  const lg = store.get('log:' + rns(), []); $('tLogS').textContent = lg.length ? `${lg.length} Einträge` : 'noch keine Einträge';
+}
 $('hAlways').onchange = () => { disp.home = $('hAlways').checked; store.set('disp', disp); };
 $('hBtAuto').onchange = () => { settings.btAuto = $('hBtAuto').checked; store.set('settings', settings); };
 $('hFsAuto').onchange = () => { disp.fsAuto = $('hFsAuto').checked; store.set('disp', disp); };
@@ -4952,7 +5074,7 @@ function showShift(){ const r = curRider(), sh = r.shift || (r.bike === 'chain' 
 $('hFixW').onchange = () => { const r = curRider(); r.fixW = clamp(Math.round(+$('hFixW').value/5)*5 || 150, 50, 500); store.set('riders', riders); applyRider(r); showShift(); };
 $('hShift').addEventListener('click', e => { const b = e.target.closest('[data-sh]'); if (!b) return; const r = curRider(); r.shift = b.dataset.sh; r.bike = r.shift === 'chain' ? 'chain' : 'cog'; store.set('riders', riders); applyRider(r); showHome();
   if (r.shift === 'phone'){ store.set('remoteOn', true); $('phoneBtn').click(); } });
-$('hRoute').onclick = () => { hideHome(); $('openSetup').click(); };
+$('hRoute').onclick = () => { hideHome(); libFrom = 'home'; openLib(); };
 $('hDemo').onclick = () => { hideHome(); $('useDemo').click(); };
 $('hGo').onclick = hideHome;
 $('hTrain').onclick = () => { hideHome(); openWk(); };
@@ -4987,7 +5109,7 @@ function trainRoute(){ const L = 500000, pts = []; for (let d = 0; d <= L; d += 
 function startWk(w){
   wk = {name: w.name, steps: w.steps.map(x => ({min: +x.min, w: +x.w}))}; wkDone = false; wkDlg.close(); hideHome(); lastSim = null; wkHist = [];
   let bg = disp.wkBg || 'route'; if (bg === 'screen') bg = 'show'; const hasRoute = realRoute();
-  if (bg === 'route' && !hasRoute){ wkDlg.close(); wk = null; hideHome(); afterSetupWk = true; toast('Lade zuerst die Strecke. Danach wählst du hier dein Training und startest es.', 3500); $('openSetup').click(); return; }
+  if (bg === 'route' && !hasRoute){ wkDlg.close(); wk = null; hideHome(); afterSetupWk = true; libFrom = 'wk'; toast('Wähle zuerst die Strecke. Danach wählst du hier dein Training und startest es.', 3500); openLib(); return; }
   tMode = bg !== 'route'; if (tMode) disp.tShow = bg === 'show';
   if (bg === 'float' && !pipWin) setTimeout(() => { try { $('pipBtn').click(); } catch(e){} }, 0); // Klick auf „Starten“ erlaubt das Mini-Fenster
   wk.off = 0; for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg'));
@@ -5027,7 +5149,7 @@ function wkTick(){
     if (!free && el.offsetWidth){ el.querySelector('.wkprog i').style.width = (Math.min(1, elapsed/T)*100) + '%'; drawWk(el.querySelector('canvas'), wk, Math.min(1, elapsed/T)); } }
   if (st.left < 5.05 && st.left > 4.95 && st.next) toast(`Gleich: ${st.next.w} W`);
 }
-function openWk(){ $('wkEdit').hidden = true; showWkBg(); for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg')); showWkList(); wkDlg.showModal(); }
+function openWk(){ $('wkEdit').hidden = true; wkKindShow(); showWkBg(); for (const b of document.querySelectorAll('[data-wkm]')) b.setAttribute('aria-pressed', b.dataset.wkm === (disp.wkMode || 'erg')); showWkList(); wkDlg.showModal(); }
 function showWkList(){
   const box = $('wkList'); box.innerHTML = '';
   for (const w of WK_BUILTIN.concat(workouts)){
@@ -5354,7 +5476,7 @@ $('closeGo').onclick = async () => {
 $('xBt').onclick = () => $('btBtn').click();
 $('xPhone').onclick = () => $('phoneBtn').click();
 $('xSet').onclick = () => $('openSettings').click();
-$('mRoute').onclick = () => $('openSetup').click(); $('mRivals').onclick = () => $('openRivals').click(); $('mTest').onclick = () => $('testBtn').click(); $('mRestart').onclick = () => $('restart').click();
+$('mRoute').onclick = () => { libFrom = ''; openLib(); }; $('mRivals').onclick = () => $('openRivals').click(); $('mTest').onclick = () => $('testBtn').click(); $('mRestart').onclick = () => $('restart').click();
 $('mHide').onclick = () => toggleOvHide(); $('mArr').onclick = () => arrangeOv();
 $('mPip').onclick = () => $('pipBtn').click(); $('mFs').onclick = () => $('fs').click();
 $('mN').onclick = e => { const b = e.target.closest('[data-n]'); if (b){ const t = document.querySelector(`#dCount [data-n="${b.dataset.n}"]`); if (t) t.click(); fillViewMenu(); } };
@@ -5436,7 +5558,7 @@ $('fPack').onchange = () => { const f = $('fPack').files[0]; $('fPack').value = 
 
 window.addEventListener('pagehide', () => { try { pipWin && pipWin.close(); } catch(e){} });
 window.addEventListener('error', e => { const b = $('errBox'); if (!b) return; b.hidden = false; b.textContent = 'Programmfehler: ' + e.message + (e.lineno ? ' (Zeile ' + e.lineno + ')' : '') + '. Bitte Screenshot an Claude schicken.'; });
-window.__rt = { fitK, get mode(){return mode;}, BT, SV, svPick, xyAt, routeBearing, svImg, svShow, get rcfg(){return rcfg;}, buildRivals, riderMarkerEl, get disp(){return disp;}, settings, photoSet, cal, calState, get pending(){return pending;}, get gear(){return gear;}, drawRiderSide, drawRiderBack, AVATARS, get dist(){return dist;}, set dist(x){dist=x;}, get v(){return v;}, get mode(){return mode;}, get route(){return route;}, get rivals(){return rivals;}, get elapsed(){return elapsed;}, set elapsed(x){elapsed=x;}, timeAtDist, shift, mainGap, ridesOf };
+window.__rt = { get settings(){return settings;}, fitK, get mode(){return mode;}, BT, SV, svPick, xyAt, routeBearing, svImg, svShow, get rcfg(){return rcfg;}, buildRivals, riderMarkerEl, get disp(){return disp;}, settings, photoSet, cal, calState, get pending(){return pending;}, get gear(){return gear;}, drawRiderSide, drawRiderBack, AVATARS, get dist(){return dist;}, set dist(x){dist=x;}, get v(){return v;}, get mode(){return mode;}, get route(){return route;}, get rivals(){return rivals;}, get elapsed(){return elapsed;}, set elapsed(x){elapsed=x;}, timeAtDist, shift, mainGap, ridesOf };
 renderTiles(); setMode('demo'); setLayout('l-video'); newRoute(); showGear(); showDiff(); setWatt(180); resize();
 drawScene(0); canvasTex.needsUpdate = true;
 startTimer(); requestAnimationFrame(frame);
