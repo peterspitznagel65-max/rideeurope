@@ -249,6 +249,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .home h1{font-size:clamp(30px,4vw,48px);margin:0;letter-spacing:-.01em}
 .home h1 small{display:block;font-size:16px;font-weight:400;color:var(--muted);margin-top:6px;letter-spacing:0}
 .home h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#e8572a;margin:0 0 10px}
+.seg.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .seg.big3 button{padding:10px;font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:3px;text-align:center} .seg.big3 small{font-weight:400;font-size:11px;opacity:.8}
 .seg.big{display:grid;grid-template-columns:1fr 1fr;gap:8px} .seg.big button{padding:12px;font-size:17px;font-weight:700;display:flex;flex-direction:column;gap:2px} .seg.big small{font-weight:400;font-size:12px;opacity:.8}
 #wkDlg.open-k .kPlan,#wkDlg.open-k .kPlanE,#wkDlg.open-k #wkBgHelp{display:none!important} #wkDlg.plan-k .kOpen{display:none!important}
 .connWarn{background:rgba(244,162,89,.15);border:1px solid rgba(244,162,89,.6);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
@@ -985,7 +986,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 </dialog>
 <dialog id="wkDlg" style="width:min(760px, calc(100% - 32px))">
   <div class="dlg" style="gap:14px">
-    <div class="row" style="justify-content:space-between"><h2>🏋 Training</h2><button type="button" id="wkClose">Schließen</button></div>
+    <div class="row" style="justify-content:space-between"><h2>🏋 Training</h2><button type="button" id="wkClose">◂ Zurück</button></div>
     <div class="connWarn" id="wkWarn" hidden></div>
     <div class="seg big" role="group" aria-label="Art des Trainings" id="wkKind"><button type="button" data-k="open">Offen fahren<small>ohne Zeitplan, so lange du willst</small></button><button type="button" data-k="plan">Nach Zeitplan<small>Abschnitte mit Minuten und Watt</small></button></div>
     <section class="kOpen">
@@ -1094,7 +1095,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <h2 style="display:flex;align-items:center;gap:10px;margin:0">📚 Meine Strecken
       <button type="button" id="libNew" class="primary" style="font-size:14px">📂 Neue Strecke laden (GPX, Video, Tour-Paket) …</button>
       <label class="libImp">＋ Nur in die Liste importieren<input type="file" id="libImp" accept=".gpx,.zip,application/gpx+xml,application/zip" multiple hidden></label>
-      <button type="button" id="libClose" style="margin-left:auto;font-size:15px">Schließen</button></h2>
+      <button type="button" id="libClose" style="margin-left:auto;font-size:15px">◂ Zurück</button></h2>
     <div class="libF">
       <input type="search" id="libQ" placeholder="Suchen: Name, Land, Region">
       <div class="seg" id="libType"><button type="button" data-t="">Alle</button><button type="button" data-t="Rennrad">Rennrad</button><button type="button" data-t="Gravel">Gravel</button><button type="button" data-t="MTB">MTB</button><button type="button" data-t="Allgemein" title="ohne Zuordnung / Fahrrad allgemein">Allgemein</button></div>
@@ -1123,6 +1124,23 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <label style="display:grid;gap:6px">Name der Etappe <input type="text" id="stName" style="font-size:16px;padding:8px 10px"></label>
     <p class="help" style="margin:0">Später findest du sie unter <b>📚 Meine Strecken</b> bei dieser Strecke. Pro Strecke gibt es eine offene Etappe; eine neue ersetzt die alte.</p>
     <div class="actions" style="gap:10px"><button type="button" id="stCancel">Abbrechen</button><button type="button" id="stSave" class="primary">Speichern</button></div>
+  </div>
+</dialog>
+<dialog id="rideDlg" style="width:min(720px, calc(100% - 32px))">
+  <div class="dlg" style="gap:14px">
+    <div><h2 id="rdName" style="margin:0"></h2><p class="help" id="rdMeta" style="margin:2px 0 0"></p></div>
+    <div class="connWarn" id="rdWarn" hidden></div>
+    <section><h3>Wie willst du fahren?</h3>
+      <div class="seg big3" role="group" aria-label="Wie fahren" id="rdMode">
+        <button type="button" data-m="gear">Gang schalten<small>du schaltest, das Tempo kommt aus deinen Watt</small></button>
+        <button type="button" data-m="watt">Wattzahl halten<small>der Trainer hält sie, ±5 W per Taste/Handy</small></button>
+        <button type="button" data-m="plan">Training nach Zeitplan<small>Abschnitte mit Minuten und Watt</small></button></div>
+      <div class="row" id="rdWattRow" style="margin-top:8px"><label for="rdW">Start mit</label><input type="number" id="rdW" min="30" max="800" step="5" value="150"> W</div>
+    </section>
+    <section><h3>Extras (freiwillig)</h3>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" id="rdExtra">Teilstrecke, Video oder eigene Fotos dazu …</button><span class="help" id="rdExtraInfo"></span></div>
+    </section>
+    <div class="actions" style="justify-content:space-between"><button type="button" id="rdBack">◂ Zurück zu Meine Strecken</button><button type="button" class="primary" id="rdGo" style="font-size:17px;padding:10px 22px">Los geht's ▸</button></div>
   </div>
 </dialog>
 <dialog id="wkAskDlg">
@@ -1661,7 +1679,7 @@ $('applySetup').onclick = () => { setupApplied = true;
   else { vid.removeAttribute('src'); setMode('gpx'); setLayout(disp.lastLayout || 'l-split'); }
   setupDlg.close(); newRoute();
   if (pendingWk){ const w = pendingWk; pendingWk = null; setTimeout(() => startWk(w), 300); } // Training mit Strecke im Hintergrund
-  else if (afterSetupWk){ /* zurück zur Trainingsauswahl, dort wird gestartet */ }
+  else if (afterSetupWk || setupFrom === 'ride'){ /* es geht gleich im passenden Fenster weiter */ }
   else if (store.get(viewsKey(), []).length || disp.askView !== false) setTimeout(askView, 250);
 };
 $('useDemo').onclick = () => { route = demoRoute(); setMode('demo'); setLayout(disp.lastLayout || 'l-video'); setupDlg.close(); newRoute(); };
@@ -1918,13 +1936,12 @@ function libRender(){
     for (const e of groups[c].sort(cmp || ((a, b) => (a.region || '').localeCompare(b.region || '', 'de') || a.name.localeCompare(b.name, 'de')))){
       const rides = store.get('rides:' + rns() + e.key, []), best = rides.length ? Math.min(...rides.map(x => x.t)) : null, n = counts[e.key] || 0, stg = store.get('stage:' + rns() + e.key, null);
       const d = document.createElement('div'); d.className = 'libE' + (libSel === e.key ? ' sel' : ''); d.dataset.key = e.key;
-      d.innerHTML = `<div><b></b><div class="meta"></div><div class="tags"></div></div><div class="acts"><select title="Art der Strecke"><option value="">Allgemein</option><option>Rennrad</option><option>Gravel</option><option>MTB</option></select><button type="button" class="primary" data-go>Fahren</button><button type="button" data-wk>🏋 Training damit</button><button type="button" data-log>Fahrten</button><button type="button" data-del>Entfernen</button></div>`;
+      d.innerHTML = `<div><b></b><div class="meta"></div><div class="tags"></div></div><div class="acts"><select title="Art der Strecke"><option value="">Allgemein</option><option>Rennrad</option><option>Gravel</option><option>MTB</option></select><button type="button" class="primary" data-go>Fahren</button><button type="button" data-log>Fahrten</button><button type="button" data-del>Entfernen</button></div>`;
       d.querySelector('b').textContent = e.name; d.querySelector('.meta').textContent = [e.region, `${fmt(e.km, 1)} km`, `${fmt(e.hm)} Hm`, e.top ? `höchster Punkt ${fmt(e.top)} m` : '', e.used ? `zuletzt ${new Date(e.used).toLocaleDateString('de-DE')}` : 'noch nicht gefahren'].filter(Boolean).join(' · ');
       const sv = e.svPct == null ? '🛣 Straßenfotos: wird geprüft …' : e.svPct === 0 ? '🛣 keine Straßenfotos' : `🛣 Straßenfotos auf ca. ${e.svPct} % der Strecke`;
       d.querySelector('.tags').innerHTML = [`<span class="bad">🚲 ${e.type || 'Allgemein'}</span>`, `<span class="bad">${sv}</span>`, n ? `<span class="bad">📷 ${n} eigene Fotos</span>` : '', e.video ? `<span class="bad" title="Beim Laden die Videodatei wieder auswählen">🎬 ${esc(e.video)}</span>` : '', best ? `<span class="bad">🏁 Bestzeit ${mmss(best)} · ${rides.length}× gefahren</span>` : '', stg ? `<span class="bad" style="background:rgba(232,87,42,.25)">⏸ Etappe ${esc(stg.name || '')} · bis km ${fmt(stg.dist/1000, 1)}</span>` : ''].join('');
       const sel = d.querySelector('select'); sel.value = e.type || ''; sel.onchange = () => { const m = libMeta(), x = m.find(y => y.key === e.key); if (x){ x.type = sel.value; store.set('lib', m); libRender(); } };
-      d.querySelector('[data-go]').onclick = () => { afterSetupWk = false; libLoad(e); };
-      d.querySelector('[data-wk]').onclick = () => { afterSetupWk = true; libFrom = 'wk'; libLoad(e); };
+      const go = d.querySelector('[data-go]'); if (libFrom === 'wk'){ go.textContent = 'Für das Training wählen'; go.onclick = () => rideLoad(e, 'wk'); } else go.onclick = () => openRide(e);
       d.querySelector('[data-log]').onclick = () => openLog(e.key);
       const del = d.querySelector('[data-del]'); del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Wirklich?'; return; } store.set('lib', libMeta().filter(x => x.key !== e.key)); try { await idbDo(st => st.delete('gpx:' + e.key), true); } catch(err){} libRender(); };
       d.onclick = ev => { if (ev.target.closest('button,select')) return; libSel = e.key; libRender(); libMapFocus(e); };
@@ -1964,6 +1981,39 @@ function libMapData(meta, fit){
 function libMapFocus(e){ if (!LM.ready || !e.line) return; let b = [180, 90, -180, -90]; for (const [x, y] of e.line) b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; LM.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], {padding: 50, maxZoom: 14}); }
 for (const id of ['libQ', 'libKm0', 'libKm1', 'libHm0', 'libHm1', 'libSv', 'libSort']) $(id).addEventListener('input', () => libRender());
 $('libType').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; libF.t = b.dataset.t; libRender(); };
+// ===== Fahrt vorbereiten: Strecke aus der Liste, dann wie fahren =====
+let RD = {e: null, extras: false};
+function openRide(e){ RD = {e, extras: false}; $('libDlg').dataset.keep = '1'; $('libDlg').close(); hideHome();
+  $('rdName').textContent = e.name; $('rdMeta').textContent = [e.country, e.region, `${fmt(e.km, 1)} km`, `${fmt(e.hm)} Hm`, e.type || 'Allgemein'].filter(Boolean).join(' · ');
+  $('rdW').value = settings.fixW || 150; rdShow(); $('rdExtraInfo').textContent = e.video ? `Video dazu: „${e.video}“` : ''; $('rideDlg').showModal(); }
+function rdShow(){ const m = disp.rdMode || 'gear'; for (const b of $('rdMode').children) b.setAttribute('aria-pressed', b.dataset.m === m);
+  $('rdWattRow').hidden = m !== 'watt'; $('rdGo').textContent = m === 'plan' ? 'Training wählen ▸' : 'Los geht\'s ▸'; connWarnFill($('rdWarn'));
+  if (settings.vshift === false){ const g = $('rdMode').querySelector('[data-m=gear]'); g.firstChild.textContent = 'Am Rad schalten'; } }
+$('rdMode').onclick = ev => { const b = ev.target.closest('[data-m]'); if (!b) return; disp.rdMode = b.dataset.m; store.set('disp', disp); rdShow(); };
+$('rdBack').onclick = () => { $('rideDlg').dataset.nav = 'lib'; $('rideDlg').close(); };
+$('rideDlg').addEventListener('close', () => { const nav = $('rideDlg').dataset.nav; $('rideDlg').dataset.nav = ''; if (nav === 'lib' || !nav) setTimeout(() => { if (!RD.going && !$('setup').open) openLib(); RD.going = false; }, 30); });
+$('rdExtra').onclick = async () => { RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; await rideLoad(RD.e, 'extra'); };
+$('rdGo').onclick = async () => {
+  const m = disp.rdMode || 'gear', W = clamp(Math.round(+$('rdW').value || 150), 30, 800);
+  RD.going = true; $('rideDlg').dataset.nav = 'go'; $('rideDlg').close();
+  if (!(RD.extras && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]))) { const ok = await rideLoad(RD.e, m === 'plan' ? 'plan' : 'ride'); if (!ok) return; }
+  settings.fixW = m === 'watt' ? W : 0; if (m === 'watt') try { setWatt(W); } catch(err){} lastErg = null; lastSim = null;
+  if (m === 'plan'){ disp.wkKind = 'plan'; disp.wkBg = 'route'; store.set('disp', disp); wkFrom = 'ride'; openWk(); return; }
+  if (!$('startCard').hidden || true) showStart(); toast(m === 'watt' ? `Der Trainer hält ${W} W, ändern mit ±5 W` : 'Du schaltest selbst. Gute Fahrt!', 2500);
+};
+var setupFrom = '';
+async function rideLoad(e, how){ // Strecke direkt laden, ohne das Lade-Fenster
+  let text = null; try { text = await idbDo(st => st.get('gpx:' + e.key)); } catch(err){}
+  if (!text){ toast('Die GPX-Datei dieser Strecke fehlt. Bitte neu laden.', 2500); return false; }
+  $('libDlg').dataset.keep = '1'; if ($('libDlg').open) $('libDlg').close(); hideHome();
+  if (how === 'extra'){ $('openSetup').click(); useGpxText(text, e.file || e.name); $('applySetup').textContent = 'Übernehmen ▸'; return true; }
+  useGpxText(text, e.file || e.name); pending.part = null;
+  const sa = disp.askView; if (how !== 'ride') disp.askView = false; afterSetupWk = how === 'plan' || how === 'wk';
+  $('applySetup').click(); disp.askView = sa;
+  if (how === 'wk'){ afterSetupWk = false; openWk(); }
+  else if (how === 'plan') afterSetupWk = false;
+  return true;
+}
 async function libLoad(e){
   let text = null; try { text = await idbDo(st => st.get('gpx:' + e.key)); } catch(err){}
   if (!text){ toast('Die GPX-Datei dieser Strecke fehlt. Bitte neu laden.', 2500); return; }
@@ -1973,7 +2023,7 @@ async function libLoad(e){
 var libFrom = '';
 $('libClose').onclick = () => $('libDlg').close();
 $('libNew').onclick = () => { $('libDlg').close(); hideHome(); $('openSetup').click(); };
-$('libDlg').addEventListener('close', () => setTimeout(() => { if ($('setup').open) return; // nichts gewählt: dorthin zurück, wo man herkam
+$('libDlg').addEventListener('close', () => setTimeout(() => { if ($('libDlg').dataset.keep){ $('libDlg').dataset.keep = ''; return; } if ($('setup').open || $('rideDlg').open) return; // nichts gewählt: dorthin zurück, wo man herkam
   if (libFrom === 'wk' && afterSetupWk){ afterSetupWk = false; openWk(); } else goHomeIfIdle(); libFrom = ''; }, 30));
 $('hLib').onclick = openLib; $('mLib').onclick = openLib;
 // ===== Fahrtenbuch =====
@@ -4242,7 +4292,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '39';
+const PH_VER = '40';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4370,10 +4420,10 @@ if (disp.splash !== 'off') showSplash();
 function realRoute(){ return ['gpx','flat','360'].includes(mode) && route && route.name !== 'Training' && !!route.total; } // Beispielstrecke zählt nicht
 function showWkBg(){ let bg = disp.wkBg || 'route'; if (bg === 'screen') bg = 'show'; const has = realRoute();
   $('wkFitRow').hidden = bg !== 'route'; $('wkFit').checked = !!disp.wkFit; for (const b of $('wkFitSeg').children) b.setAttribute('aria-pressed', (b.dataset.f === '1') === !!disp.wkFit);
-  $('wkBgHelp').textContent = bg === 'route' ? 'Ohne Haken bestimmen deine Watt das Tempo, wie draußen.' : bg === 'show' ? 'Deine Fotos laufen groß, die Werte stehen in einem kleinen verschiebbaren Fenster.' : 'Die Werte schweben klein über allen Programmen, z. B. über dem Fernsehen. Darunter kannst du etwas anderes schauen.';
+  $('wkBgHelp').textContent = bg === 'route' ? 'Deine Watt bestimmen das Tempo, wie draußen.' : bg === 'show' ? 'Deine Fotos laufen groß, die Werte stehen in einem kleinen verschiebbaren Fenster.' : 'Die Werte schweben klein über allen Programmen, z. B. über dem Fernsehen. Darunter kannst du etwas anderes schauen.';
   for (const b of $('wkBgSeg').children) b.setAttribute('aria-pressed', b.dataset.bg === bg);
   $('wkRouteRow').hidden = bg !== 'route';
-  $('wkRouteInfo').innerHTML = has ? `Gewählte Strecke: <b>${esc(route.name)}</b> (${fmt(route.total/1000,1)} km, ${fmt(route.gain)} Hm)<br><small>${(disp.wkKind || 'open') === 'open' ? 'Ganze Strecke oder nur ein Teilstück: Das stellst du beim Strecke-Wählen ein (Knopf „Teilstrecke“).' : disp.wkFit ? 'Mit Haken: Das Tempo wird so angepasst, dass du genau mit dem Training oben bzw. im Ziel ankommst.' : 'Ohne Haken: Deine Watt bestimmen das Tempo. Bei jedem Training steht, wie weit du damit ungefähr kommst. Endet das Training vorher, kannst du ohne Vorgabe weiterfahren. Endet die Strecke vorher, läuft das Training weiter und die Strecke beginnt von vorn (Runde 2).'}</small>` : '<b style="color:var(--warn)">⚠ Noch keine Strecke gewählt.</b> Wähle zuerst die Strecke, dann hier das Training.';
+  $('wkRouteInfo').innerHTML = has ? `Gewählte Strecke: <b>${esc(route.name)}</b> (${fmt(route.total/1000,1)} km, ${fmt(route.gain)} Hm)<br><small>${(disp.wkKind || 'open') === 'open' ? 'Ganze Strecke oder nur ein Teilstück: Das stellst du beim Strecke-Wählen ein (Knopf „Teilstrecke“).' : disp.wkFit ? 'Ganze Strecke in der Trainingszeit: Das Tempo wird so angepasst, dass du genau mit dem Training oben bzw. im Ziel ankommst.' : 'So weit, wie deine Watt reichen: Deine Watt bestimmen das Tempo. Bei jedem Training steht, wie weit du damit ungefähr kommst. Endet das Training vorher, kannst du ohne Vorgabe weiterfahren. Endet die Strecke vorher, läuft das Training weiter und die Strecke beginnt von vorn (Runde 2).'}</small>` : '<b style="color:var(--warn)">⚠ Noch keine Strecke gewählt.</b> Wähle zuerst die Strecke, dann hier das Training.';
   $('wkLoadRoute').textContent = has ? 'Andere Strecke wählen …' : 'Strecke wählen …'; $('wkLoadRoute').classList.toggle('primary', !has);
   const block = bg === 'route' && !has;
   for (const b of document.querySelectorAll('#wkList .primary')){ b.disabled = block; b.title = block ? 'Erst oben eine Strecke wählen' : ''; } }
@@ -4406,13 +4456,14 @@ function connWarnFill(el){ if (!el) return; const r = curRider(), needPhone = r 
 $('wkLoadRoute').onclick = () => { wkDlg.close(); afterSetupWk = true; libFrom = 'wk'; openLib(); };
 var afterSetupWk = false;
 var setupApplied = false;
-setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied = false;
-  if (afterSetupWk){ afterSetupWk = false; $('applySetup').textContent = 'Losfahren'; openWk(); return; }
+setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied = false; const from = setupFrom; setupFrom = ''; $('applySetup').textContent = 'Losfahren';
+  if (from === 'ride'){ RD.extras = ok; RD.going = false; if (!ok) RD.extras = false; setTimeout(() => { $('rideDlg').showModal(); rdShow(); $('rdExtraInfo').textContent = ok ? '✓ Übernommen: ' + route.name : ''; }, 30); return; }
+  if (afterSetupWk){ afterSetupWk = false; openWk(); return; }
   if (!ok) setTimeout(goHomeIfIdle, 30); });
 // Abbrechen/Schließen ohne laufende Fahrt: zurück zur Startseite mit den sechs Kästen
 function goHomeIfIdle(){ if (started || wk || tMode || afterSetupWk || !$('prevBar').hidden || document.querySelector('dialog[open]') || !$('home').hidden) return; showHome(); }
 $('wkDlg').addEventListener('close', () => setTimeout(() => { const from = wkFrom; wkFrom = ''; if (wk || tMode || afterSetupWk || setupDlg.open || $('libDlg').open || !$('home').hidden) return;
-  if (!started) goHomeIfIdle(); }, 50));
+  if (from === 'ride' && RD.e && !started){ openRide(RD.e); return; } if (!started) goHomeIfIdle(); }, 50));
 
 // ============ Trainingsbildschirm ============
 function tPaneUpdate(st){
