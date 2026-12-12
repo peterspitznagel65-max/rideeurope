@@ -252,6 +252,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .seg.big{display:grid;grid-template-columns:1fr 1fr;gap:8px} .seg.big button{padding:12px;font-size:17px;font-weight:700;display:flex;flex-direction:column;gap:2px} .seg.big small{font-weight:400;font-size:12px;opacity:.8}
 #wkDlg.open-k .kPlan,#wkDlg.open-k .kPlanE,#wkDlg.open-k #wkBgHelp{display:none!important} #wkDlg.plan-k .kOpen{display:none!important}
 .connWarn{background:rgba(244,162,89,.15);border:1px solid rgba(244,162,89,.6);border-radius:12px;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.hride{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(232,87,42,.16);border:1px solid rgba(232,87,42,.6);border-radius:16px;padding:12px 14px} .hride div{flex:1 1 260px;display:flex;flex-direction:column} .hride b{font-size:18px} .hride span{color:#cfd8dd;font-size:14px} .hride button{font-size:16px;padding:10px 16px}
 .htiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 @media (max-width:1250px){ .htiles{grid-template-columns:repeat(3,minmax(0,1fr))} } @media (max-width:640px){ .htiles{grid-template-columns:repeat(2,minmax(0,1fr))} }
 .htile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 14px;min-height:190px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}
@@ -351,6 +352,8 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finStats div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;text-align:left} .finStats small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.05em} .finStats b{font-size:22px}
 .raceBar{} #stage.hasRace .mapctl{top:104px!important}
 .raceBar{position:absolute;z-index:7;left:50%;top:8px;transform:translateX(-50%);width:min(46vw,640px);height:86px;pointer-events:none}
+.previewing #startCard,.previewing #toast{display:none!important}
+.previewing.noGeo #ovMap .ovb{background:#0d1418 url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=6.69,44.79,6.80,44.86&bboxSR=4326&imageSR=3857&size=900,700&format=jpg&f=image') center/cover} .previewing.noGeo #ovMap .ovb > *{opacity:.55}
 .prevBar{position:fixed;z-index:70;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:rgba(10,14,17,.94);border:2px solid var(--acc,#e8572a);border-radius:16px;padding:10px 14px 10px 18px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)} .prevBar span{color:var(--muted)} .prevBar button{font-size:16px;padding:10px 16px}
 .restBox{position:absolute;z-index:6;left:14px;bottom:14px;display:flex;gap:8px;pointer-events:none} .restBox div{background:rgba(10,14,17,.72);border-radius:12px;padding:6px 12px;min-width:90px} .restBox small{display:block;font-size:11px;opacity:.75} .restBox b{font-size:30px;font-weight:800} .restBox i{font-style:normal;font-size:13px;opacity:.75;margin-left:3px}
 .coolBox{position:absolute;z-index:36;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(12,16,19,.9);border:1px solid #3a6f8f;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:17px;white-space:nowrap}
@@ -403,7 +406,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
   <div class="ovp" id="ovMap" data-p="map"><div class="ovh"><span>Karte</span><button class="ovx" data-hide="map" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovRank" data-p="rank"><div class="ovh"><span>Rangliste</span><button class="ovx" data-hide="rank" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="tbx min" id="tbx">
-    <button type="button" id="xMenu" title="Leiste ausklappen: Start, Pause, Trainer, Ansicht, Einstellungen"><span class="dot" id="xMenuDot"></span>☰ Menü ▾</button>
+    <button type="button" id="xMenu" title="Leiste ausklappen: Start, Pause, Trainer, Ansicht, Einstellungen"><span class="dot" id="xMenuDot"></span>☰ Menü</button>
     <button type="button" id="xHome" title="Startseite: Strecke oder Training">⌂ Start</button>
     <button type="button" id="xPause" title="Pause (Leertaste)">⏸ Pause</button>
     <button type="button" id="xQuit" title="Fahrt beenden">⏹ Beenden</button>
@@ -922,6 +925,8 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 <div class="home" id="home" hidden>
   <div class="hin">
     <h1>RIDE <span style="color:#e8572a">EUROPE</span> <small id="hVer" style="display:inline;font-size:13px;margin-left:8px"></small><small>Echte Strecken, Straßenfotos und Trainings auf deinem Smart-Trainer</small></h1>
+    <div class="hride" id="hRide" hidden><div><b id="hRideT"></b><span id="hRideS"></span></div>
+      <button type="button" class="primary" id="hRideGo">▶ Weiterfahren</button><button type="button" id="hRideEnd">⏹ Fahrt beenden</button><button type="button" id="hRidePip">🗗 Mini-Fenster</button><button type="button" id="hRideFs">⛶ Vollbild</button></div>
     <div class="htiles" id="hTiles">
       <button type="button" class="htile" id="tTrainer"><i>🔌</i><b>Trainer &amp; Steuerung</b><span id="tTrainerS"></span><small>Trainer verbinden · Presenter, Handy oder Kettenschaltung</small></button>
       <button type="button" class="htile" id="tRider"><i>🚴</i><b>Fahrer &amp; Rad</b><span id="tRiderS"></span><small>Profil, Gewicht, Rad am Trainer, Profilbild</small></button>
@@ -934,7 +939,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <button type="button" class="hact" id="hGo" hidden><b>Weiterfahren</b><span id="hGoInfo"></span></button>
       <button type="button" class="hact" id="hRoute" hidden></button><button type="button" class="hact" id="hTrain" hidden></button><button type="button" id="hLib" hidden></button><button type="button" id="hLog" hidden></button><button type="button" class="hact ph" id="hDemo" hidden></button>
     </div>
-    <div class="row" style="color:var(--muted);gap:18px"><button type="button" id="hAllSet">⚙ Alle Einstellungen</button><label class="chk" style="margin:0"><input type="checkbox" id="hAlways"> Beim Öffnen immer diese Startseite zeigen</label>
+    <div class="row" style="color:var(--muted);gap:18px"><button type="button" id="hAllSet">⚙ Alle Einstellungen</button><button type="button" id="hQuitApp">⏻ Programm schließen</button><label class="chk" style="margin:0"><input type="checkbox" id="hAlways"> Beim Öffnen immer diese Startseite zeigen</label>
       <label class="chk" style="margin:0"><input type="checkbox" id="hBtAuto"> Trainer verbinden anbieten</label>
       <label class="chk" style="margin:0"><input type="checkbox" id="hFsAuto"> Ganzer Bildschirm beim Start</label>
       <label>Begrüßung mit Bildern <select id="hSplash"><option value="auto">5 Sekunden</option><option value="click">bis ich klicke</option><option value="off">aus</option></select></label></div>
@@ -951,9 +956,9 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <p class="help" id="hShiftHelp" style="margin:8px 0 0"></p>
       <div class="row" id="hFixRow" hidden style="gap:8px;margin-top:6px"><label for="hFixW">Der Trainer hält</label><input type="number" id="hFixW" min="50" max="500" step="5" style="width:80px"> <span>Watt</span></div>
     </section>
-    <section><h3>3. Handy als Fernbedienung (empfohlen)</h3>
-      <div class="row" style="gap:12px"><span id="pnPhState"></span><button type="button" id="pnPhGo">📱 Handy verbinden (QR-Code)</button></div>
-      <p class="help" style="margin:4px 0 0">Was das Handy zeigt (Werte, quer oder hochkant, Bilder), stellst du direkt am Handy ein: dort oben auf ⚙.</p></section>
+    <section id="pnPhSec"><h3>3. Handy verbinden</h3>
+      <div class="row" style="gap:12px"><span id="pnPhState" style="font-weight:700"></span><button type="button" class="primary" id="pnPhGo">QR-Code zeigen</button></div>
+      <p class="help" style="margin:4px 0 0">Du schaltest mit dem Handy, also verbinde es hier einmal: QR-Code mit dem Handy scannen. Was das Handy zeigt (Werte, quer oder hochkant, Bilder), stellst du danach direkt am Handy ein: dort oben auf ⚙.</p></section>
   </div>
 </dialog>
 <dialog id="pnRider" style="width:min(820px, calc(100% - 32px))">
@@ -2211,7 +2216,18 @@ const TILE_DEFAULT = ['speed','power','tacho','soll','grade','cad','left','climb
 let tileIds = store.get('tiles', TILE_DEFAULT).filter(id => VALUES[id]);
 if (![4,6,9,12].includes(tileIds.length)) tileIds = TILE_DEFAULT.slice();
 const tilesEl = $('tiles'); let tileEls = [], pickIdx = 0, dragIdx = -1;
+// Werte-Fenster so groß machen, dass alle gewählten Werte gut lesbar Platz haben
+var lastTileN = null;
+function fitValuesWin(){
+  if (layout !== 'l-over') return; const st = $('stage'), H = st.clientHeight || innerHeight, W = st.clientWidth || innerWidth; if (!H) return;
+  const n = tileIds.reduce((a, id) => a + (VALUES[id] && VALUES[id].wide ? 2 : 1), 0), v = disp.ov.values || (disp.ov.values = Object.assign({}, OV_DEFAULT.values));
+  const cols = n <= 4 ? 2 : 3, rows = Math.ceil(n/cols), needH = (92 + rows*86)/H, needW = Math.max(v.w, Math.min(.42, (cols*150 + 30)/W));
+  v.h = clamp(needH, .25, .94); v.w = needW; if (v.x + v.w > .99) v.x = Math.max(.01, .99 - v.w); if (v.y + v.h > .98) v.y = Math.max(.01, .98 - v.h);
+  const m = disp.ov.map; if (m && m.on && m.x < v.x + v.w && m.x + m.w > v.x && m.y < v.y + v.h && m.y + m.h > v.y){ m.y = Math.min(.82, v.y + v.h + .01); m.h = Math.max(.15, .98 - m.y); }
+  saveDisp(); applyPanels();
+}
 function renderTiles(){
+  if (lastTileN !== null && lastTileN !== tileIds.length) setTimeout(fitValuesWin, 0); lastTileN = tileIds.length;
   tilesEl.className = 'tiles ' + (tileIds.length === 4 ? 'c2' : tileIds.length === 12 ? 'c4' : '');
   tilesEl.innerHTML = tileIds.map((id,i) => VALUES[id].draw ? `<div class="tile${VALUES[id].wide ? ' wide' : ''}" draggable="true" data-i="${i}"><span class="tl">${esc(VALUES[id].lbl)}</span><canvas></canvas></div>`
     : `<div class="tile${id==='empty'?' empty':''}${VALUES[id].hero?' hero':''}" draggable="true" data-i="${i}"><span class="tl"></span><span class="tv"></span></div>`).join('');
@@ -2939,6 +2955,7 @@ function reset(){
 $('again').onclick = reset; $('restart').onclick = reset;
 let counting = false, countT = 0;
 function showStart(){
+  if (document.body.classList.contains('previewing')) return;
   if (afterSetupWk || $('wkDlg').open){ $('startCard').hidden = true; return; } // Strecke fürs Training: kein Losfahr-Fenster dazwischen
   clearInterval(countT); counting = false; $('count').hidden = true;
   $('startName').textContent = route.name;
@@ -4225,7 +4242,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '35';
+const PH_VER = '39';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4574,7 +4591,7 @@ function tick(){
   const safe = (name, f) => { try { f(); } catch(err){ const box = $('errBox'); box.hidden = false; box.textContent = `Programmfehler in „${name}“: ${err.message}. Bitte Screenshot an Claude schicken.`; console.error(err); } };
   if (settings.autoPause && BT.kind && started && !finished && !paused){
     if (currentPower() > 5){ idleSince = 0; if (autoPaused){ autoPaused = false; toast('Weiter geht’s'); if ($('wkAskDlg').open) $('wkAskDlg').close(); } }
-    else { if (!idleSince) idleSince = now; if (!autoPaused && now - idleSince > 4000){ autoPaused = true; toast('Pause'); if (wk && !wkDone && !cool && elapsed > 30) wkAsk(); } }
+    else { if (!idleSince) idleSince = now; if (!autoPaused && now - idleSince > 4000){ autoPaused = true; toast('Pause'); if (!cool && elapsed > 30 && started && !finished && !(wk && wkDone)) wkAsk(); } }
   } else if (!BT.kind || !settings.autoPause) autoPaused = false;
   safe('Fahrphysik', () => { if (!paused && !autoPaused && !finished) while (dt > 0 && !finished){ const s = Math.min(0.05, dt); physics(s); dt -= s; } });
   safe('Video', syncVideo); safe('Trainer', () => sendSim(now));
@@ -4609,9 +4626,11 @@ $('setTabs').addEventListener('click', e => { const b = e.target.closest('[data-
 $('openSettings').onclick = () => openSettings(); $('openDisplay').onclick = () => openSettings('anzeige'); $('openKeys').onclick = () => openSettings('rad');
 $('closeSettings').onclick = () => setDlg.close();
 let prevHome = false;
+let prevHid = [];
 $('setPreview').onclick = () => { prevHome = !$('home').hidden; setDlg.close(); $('home').hidden = true; $('prevBar').hidden = false;
+  prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); document.body.classList.toggle('noGeo', !(route && route.geo));
   try { setLayout(layout); applyPanels(); } catch(e){} requestAnimationFrame(resize); };
-$('prevClose').onclick = () => { $('prevBar').hidden = true; if (prevHome) $('home').hidden = false; openSettings(setDlg.dataset.tab || 'anzeige'); };
+$('prevClose').onclick = () => { $('prevBar').hidden = true; for (const id of prevHid) $(id).hidden = false; prevHid = []; document.body.classList.remove('previewing', 'noGeo'); if (prevHome) $('home').hidden = false; openSettings(setDlg.dataset.tab || 'anzeige'); };
 setDlg.addEventListener('close', () => { capture = null; showKeys(); });
 $('ruleAuto').onchange = () => { settings.autoPause = $('ruleAuto').checked; store.set('settings', settings); };
 $('pipProf').onchange = () => { disp.pipProf = $('pipProf').checked; store.set('disp', disp); };
@@ -5029,7 +5048,7 @@ function showHome(){
   }
   const add = document.createElement('button'); add.type = 'button'; add.className = 'pcard add'; add.textContent = '+ Neues Profil'; add.onclick = () => editRider(null); box.append(add);
   $('hGo').hidden = !(mode === 'gpx' || mode === 'flat' || mode === '360'); $('hGoInfo').textContent = route.name || '';
-  $('hAlways').checked = disp.home !== false; $('hBtAuto').checked = settings.btAuto !== false; $('hFsAuto').checked = disp.fsAuto !== false; showShift(); homeTiles(); $('home').hidden = false;
+  $('hAlways').checked = disp.home !== false; $('hBtAuto').checked = settings.btAuto !== false; $('hFsAuto').checked = disp.fsAuto !== false; showShift(); homeTiles(); $('home').hidden = false; homeRideBar();
 }
 const hideHome = () => { const was = !$('home').hidden; $('home').hidden = true; if (was) setTimeout(askBt, 300); };
 function askBt(){ // nach der Startseite einmal anbieten, den Trainer zu verbinden
@@ -5040,7 +5059,7 @@ $('openHome').onclick = showHome;
 for (const d of ['pnTrainer', 'pnRider']) $(d).addEventListener('click', e => { if (e.target.closest('[data-pnclose]')) $(d).close(); });
 for (const d of ['pnTrainer', 'pnRider']) $(d).addEventListener('close', () => { if (!$('home').hidden) showHome(); });
 function pnTrainerFill(){ $('pnBtState').textContent = BT.kind ? `✓ Verbunden: ${BT.dev && BT.dev.name || 'Trainer'}` : '✗ Nicht verbunden'; $('pnBtState').style.color = BT.kind ? 'var(--ok,#5cc98a)' : 'var(--warn,#f4a259)'; $('pnBtGo').textContent = BT.kind ? 'Trennen' : 'Trainer verbinden';
-  const n = PH.conns ? PH.conns.size : 0; $('pnPhState').textContent = n ? '✓ Handy verbunden' : 'Kein Handy verbunden'; }
+  const n = PH.conns ? PH.conns.size : 0; $('pnPhState').textContent = n ? '✓ Handy verbunden' : '✗ Noch nicht verbunden'; $('pnPhState').style.color = n ? 'var(--ok,#5cc98a)' : 'var(--warn,#f4a259)'; $('pnPhGo').textContent = n ? 'Neu verbinden (QR-Code)' : 'QR-Code zeigen'; }
 $('tTrainer').onclick = () => { pnTrainerFill(); showShift(); $('pnTrainer').showModal(); };
 $('pnBtGo').onclick = () => { $('btBtn').click(); setTimeout(pnTrainerFill, 1500); };
 $('pnPhGo').onclick = () => { $('pnTrainer').close(); $('xPhone').click(); };
@@ -5070,13 +5089,26 @@ const SHIFT_HELP = {presenter: 'Mit dem Presenter (Bild ↑ / Bild ↓) oder den
   fixed: 'Du brauchst weder Presenter noch Handy: Der Trainer hält die ganze Fahrt eine feste Wattzahl. Am Berg wirst du langsamer, im Flachen schneller, treten musst du immer gleich. Gilt auch für Strecken.'};
 function showShift(){ const r = curRider(), sh = r.shift || (r.bike === 'chain' ? 'chain' : 'presenter');
   for (const b of $('hShift').children) b.setAttribute('aria-pressed', b.dataset.sh === sh); $('hShiftHelp').textContent = SHIFT_HELP[sh];
-  $('hFixRow').hidden = sh !== 'fixed'; $('hFixW').value = r.fixW || 150; }
+  $('hFixRow').hidden = sh !== 'fixed'; $('hFixW').value = r.fixW || 150; if ($('pnPhSec')) $('pnPhSec').hidden = sh !== 'phone'; }
 $('hFixW').onchange = () => { const r = curRider(); r.fixW = clamp(Math.round(+$('hFixW').value/5)*5 || 150, 50, 500); store.set('riders', riders); applyRider(r); showShift(); };
 $('hShift').addEventListener('click', e => { const b = e.target.closest('[data-sh]'); if (!b) return; const r = curRider(); r.shift = b.dataset.sh; r.bike = r.shift === 'chain' ? 'chain' : 'cog'; store.set('riders', riders); applyRider(r); showHome();
   if (r.shift === 'phone'){ store.set('remoteOn', true); $('phoneBtn').click(); } });
 $('hRoute').onclick = () => { hideHome(); libFrom = 'home'; openLib(); };
 $('hDemo').onclick = () => { hideHome(); $('useDemo').click(); };
 $('hGo').onclick = hideHome;
+// Menü während der Fahrt = Startseite mit den Kästen; die Fahrt wartet solange
+let menuPaused = false;
+function rideActive(){ return started && !finished; }
+$('xMenu').onclick = () => { if (rideActive() && !paused){ togglePause(); menuPaused = true; } showHome(); };
+$('hRideGo').onclick = () => { hideHome(); if (rideActive() && paused && menuPaused) togglePause(); menuPaused = false; };
+$('hRideEnd').onclick = () => { hideHome(); menuPaused = false; $('quitBtn').click(); };
+$('hRidePip').onclick = () => { hideHome(); $('pipBtn').click(); };
+$('hRideFs').onclick = () => $('fs').click();
+$('hQuitApp').onclick = () => { $('xClose').click(); };
+function homeRideBar(){ const on = rideActive() || (realRoute() && !$('startCard').hidden); $('hRide').hidden = !on; if (!on) return;
+  $('hRideT').textContent = rideActive() ? `Fahrt pausiert: ${route.name}` : `Bereit: ${route.name}`;
+  $('hRideS').textContent = rideActive() ? `${fmt(dist/1000, 1)} von ${fmt(route.total/1000, 1)} km · ${mmss(elapsed)}${wk ? ' · Training „' + wk.name + '“' : ''}` : `${fmt(route.total/1000, 1)} km · ${fmt(route.gain)} Hm`;
+  $('hRideGo').textContent = rideActive() ? '▶ Weiterfahren' : '▶ Zur Strecke'; $('hRideEnd').hidden = !rideActive(); $('hGo').hidden = true; }
 $('hTrain').onclick = () => { hideHome(); openWk(); };
 
 // ============ Training (ERG) ============
@@ -5117,7 +5149,9 @@ function startWk(w){
   $('wkBar').hidden = $('wkHud').hidden = false; toast(`Training „${w.name}“: Es startet, sobald du losfährst`); requestAnimationFrame(resize);
 }
 // Training angehalten: Pause oder Ende?
-function wkAsk(){ const d = $('wkAskDlg'); if (d.open) return; $('wkAskInfo').textContent = `${wk.name} · bisher ${mmss(elapsed)} · Ø ${Math.round(energy/Math.max(1, elapsed))} W`; d.showModal(); }
+function wkAsk(){ const d = $('wkAskDlg'); if (d.open || document.querySelector('dialog[open]')) return;
+  $('wkAskInfo').textContent = (wk ? `${wk.name}` : `${route.name} · ${fmt(dist/1000, 1)} von ${fmt(route.total/1000, 1)} km`) + ` · bisher ${mmss(elapsed)} · Ø ${Math.round(energy/Math.max(1, elapsed))} W`;
+  $('wkAskEnd').textContent = wk ? '🏁 Training beenden und auswerten' : '🏁 Fahrt beenden (speichern oder als Etappe)'; d.showModal(); }
 function endTraining(){
   if (!wk) return; const nm = wk.name, plan = wkTotal(wk)*60; if ($('wkAskDlg').open) $('wkAskDlg').close();
   if (!paused) togglePause(); wkDone = true;
@@ -5453,7 +5487,7 @@ $('xHome').onclick = () => showHome();
 $('xPause').onclick = () => { if (started && !finished) togglePause(); else if (!$('startCard').hidden) countdown(); };
 $('xQuit').onclick = () => $('quitBtn').click();
 function tbFold(min){ $('tbx').classList.toggle('min', min); if (min) for (const d of document.querySelectorAll('.tbx .dd.open')) d.classList.remove('open'); }
-$('xMenu').onclick = () => tbFold(false);
+// (Menü-Knopf öffnet jetzt die Startseite, siehe oben)
 $('xFold').onclick = () => tbFold(true);
 $('xClose').onclick = () => {
   const running = started && !finished && dist > 20;
@@ -5462,7 +5496,7 @@ $('xClose').onclick = () => {
   $('closeDlg').showModal();
 };
 $('closeCancel').onclick = () => $('closeDlg').close();
-$('wkAskPause').onclick = () => $('wkAskDlg').close(); $('wkAskEnd').onclick = () => endTraining();
+$('wkAskPause').onclick = () => $('wkAskDlg').close(); $('wkAskEnd').onclick = () => { if (wk) endTraining(); else { $('wkAskDlg').close(); $('quitBtn').click(); } };
 $('closeQuit').onclick = () => { $('closeDlg').close(); $('quitBtn').click(); };
 $('closeGo').onclick = async () => {
   $('closeDlg').close();
@@ -5481,7 +5515,7 @@ $('mHide').onclick = () => toggleOvHide(); $('mArr').onclick = () => arrangeOv()
 $('mPip').onclick = () => $('pipBtn').click(); $('mFs').onclick = () => $('fs').click();
 $('mN').onclick = e => { const b = e.target.closest('[data-n]'); if (b){ const t = document.querySelector(`#dCount [data-n="${b.dataset.n}"]`); if (t) t.click(); fillViewMenu(); } };
 $('mWin').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const k = b.dataset.w; disp.ov[k].on = !disp.ov[k].on; store.set('disp', disp); applyPanels(); placeBlocks(); requestAnimationFrame(resize); fillViewMenu(); };
-setInterval(() => { $('xPause').textContent = paused ? '▶ Weiter' : '⏸ Pause'; $('xBtDot').classList.toggle('on', !!BT.kind); $('xMenuDot').classList.toggle('on', !!BT.kind); $('xMenu').title = (BT.kind ? 'Trainer verbunden' : 'Trainer nicht verbunden') + ' · Leiste ausklappen'; if (BT.kind && BT.dev && BT.dev.gatt && !BT.dev.gatt.connected) onBTLost(); $('xBtT').textContent = BT.kind ? (BT.cpBad >= 3 ? 'Trainer verbunden ⚠' : 'Trainer verbunden') : 'Trainer verbinden'; $('xBt').classList.toggle('on', !!BT.kind); $('xBt').classList.toggle('off', !BT.kind); if (layout === 'l-over' && $('xBt').dataset.k !== String(!!BT.kind)){ $('xBt').dataset.k = String(!!BT.kind); applyPanels(); } $('xQuit').disabled = !started || finished; }, 400);
+setInterval(() => { $('xPause').textContent = paused ? '▶ Weiter' : '⏸ Pause'; $('xBtDot').classList.toggle('on', !!BT.kind); $('xMenuDot').classList.toggle('on', !!BT.kind); $('xMenu').title = (BT.kind ? 'Trainer verbunden' : 'Trainer nicht verbunden') + ' · Startseite mit allen Kästen'; if (BT.kind && BT.dev && BT.dev.gatt && !BT.dev.gatt.connected) onBTLost(); $('xBtT').textContent = BT.kind ? (BT.cpBad >= 3 ? 'Trainer verbunden ⚠' : 'Trainer verbunden') : 'Trainer verbinden'; $('xBt').classList.toggle('on', !!BT.kind); $('xBt').classList.toggle('off', !BT.kind); if (layout === 'l-over' && $('xBt').dataset.k !== String(!!BT.kind)){ $('xBt').dataset.k = String(!!BT.kind); applyPanels(); } $('xQuit').disabled = !started || finished; }, 400);
 const viewsKey = () => 'views:' + riderId;
 function viewSnap(name){ return {name, ov: JSON.parse(JSON.stringify(disp.ov)), ovHide: !!disp.ovHide, tiles: tileIds.slice()}; }
 function viewApply(v){ disp.ov = JSON.parse(JSON.stringify(v.ov)); disp.ovHide = !!v.ovHide; store.set('disp', disp);
