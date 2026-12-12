@@ -355,7 +355,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .raceBar{position:absolute;z-index:7;left:50%;top:8px;transform:translateX(-50%);width:min(46vw,640px);height:86px;pointer-events:none}
 .previewing #startCard,.previewing #toast{display:none!important}
 .previewing.noGeo #ovMap .ovb{background:#0d1418 url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=6.69,44.79,6.80,44.86&bboxSR=4326&imageSR=3857&size=900,700&format=jpg&f=image') center/cover} .previewing.noGeo #ovMap .ovb > *{opacity:.55}
-.prevBar{position:fixed;z-index:70;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:rgba(10,14,17,.94);border:2px solid var(--acc,#e8572a);border-radius:16px;padding:10px 14px 10px 18px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)} .prevBar span{color:var(--muted)} .prevBar button{font-size:16px;padding:10px 16px}
+.prevBar{position:fixed;z-index:70;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:rgba(10,14,17,.94);border:2px solid var(--acc,#e8572a);border-radius:16px;padding:10px 14px 10px 18px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)} .prevBar span{color:var(--muted)} .prevBar button{font-size:16px;padding:10px 16px;white-space:nowrap}
 .restBox{position:absolute;z-index:6;left:14px;bottom:14px;display:flex;gap:8px;pointer-events:none} .restBox div{background:rgba(10,14,17,.72);border-radius:12px;padding:6px 12px;min-width:90px} .restBox small{display:block;font-size:11px;opacity:.75} .restBox b{font-size:30px;font-weight:800} .restBox i{font-style:normal;font-size:13px;opacity:.75;margin-left:3px}
 .coolBox{position:absolute;z-index:36;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(12,16,19,.9);border:1px solid #3a6f8f;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:17px;white-space:nowrap}
 .finish{position:absolute;z-index:35;inset:0;display:grid;place-items:center;background:rgba(6,9,11,.65);padding:16px}
@@ -394,7 +394,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
     </div>
   </div>
   <canvas class="raceBar" id="raceBar" hidden></canvas>
-  <div class="prevBar" id="prevBar" hidden><b>Vorschau</b><span>So sieht es während der Fahrt aus.</span><button type="button" class="primary" id="prevClose">Vorschau schließen · zurück zu den Einstellungen</button></div>
+  <div class="prevBar" id="prevBar" hidden><b title="Fenster an der Titelleiste verschieben, an der Ecke unten rechts größer oder kleiner ziehen">Vorschau</b><input type="text" id="prevName" placeholder="Name, z. B. Berg" maxlength="30" style="width:170px;font-size:15px"><button type="button" id="prevSave">💾 Als Anzeigeprofil speichern</button><button type="button" class="primary" id="prevClose">◂ Vorschau schließen</button></div>
   <div class="restBox" id="restBox" hidden></div>
   <div class="coolBox" id="coolBox" hidden><b>🧊 Ausrollen</b> <span id="coolT">0:00</span> · Trainer hält <b id="coolW">100</b> W · jetzt <span id="coolP">0</span> W
     <button type="button" id="coolMinus">−5</button><button type="button" id="coolPlus">+5</button><button type="button" id="coolEnd" class="primary">Fertig</button></div>
@@ -805,7 +805,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     </section>
     <section>
       <h3>Anzeigeprofile</h3>
-      <div class="row"><input type="text" id="profName" placeholder="Name, z. B. Berg" style="width:200px"><button type="button" id="profSave">Aktuelle Anzeige als Profil speichern</button></div>
+      <div class="row"><input type="text" id="profName" placeholder="Name, z. B. Berg" style="width:200px"><button type="button" id="profSave">Aktuelle Anzeige als Profil speichern</button></div><p class="help" style="margin:0">Gespeichert werden die Werte und die Lage und Größe der Fenster. Am einfachsten in der Vorschau: Fenster zurechtschieben, Namen eingeben, speichern.</p><div></div>
       <div class="profs" id="profList"></div>
     </section>
     <section>
@@ -991,7 +991,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <div class="seg big" role="group" aria-label="Art des Trainings" id="wkKind"><button type="button" data-k="open">Offen fahren<small>ohne Zeitplan, so lange du willst</small></button><button type="button" data-k="plan">Nach Zeitplan<small>Abschnitte mit Minuten und Watt</small></button></div>
     <section class="kOpen">
       <h3>Was willst du verändern?</h3>
-      <div class="seg" role="group" aria-label="Steuerung" id="wkCtl"><button type="button" data-c="gear">Den Gang (schalten)</button><button type="button" data-c="watt">Die Wattzahl (Trainer hält sie)</button></div>
+      <div class="seg" role="group" aria-label="Steuerung" id="wkCtl"><button type="button" data-c="gear">Gänge schalten (Fahrradgefühl)</button><button type="button" data-c="watt">Watt vorgeben (±5 W statt Gängen)</button></div>
       <div class="row" id="wkCtlW" style="margin-top:8px"><label for="wkFreeW">Start mit</label><input type="number" id="wkFreeW" min="30" max="800" step="5" value="150"> W <span class="help">ändern mit Presenter, Tasten oder Handy: ±5 W</span></div>
       <p class="help" style="margin:6px 0 0">Das Tempo ergibt sich in beiden Fällen aus deinen Watt und der Steigung.</p>
     </section>
@@ -1132,10 +1132,10 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <div class="connWarn" id="rdWarn" hidden></div>
     <section><h3>Wie willst du fahren?</h3>
       <div class="seg big3" role="group" aria-label="Wie fahren" id="rdMode">
-        <button type="button" data-m="gear">Gang schalten<small>du schaltest, das Tempo kommt aus deinen Watt</small></button>
-        <button type="button" data-m="watt">Wattzahl halten<small>der Trainer hält sie, ±5 W per Taste/Handy</small></button>
+        <button type="button" data-m="gear">Gänge schalten<small>Fahrradgefühl wie draußen: Am Berg wird es schwerer, du schaltest selbst.</small></button>
+        <button type="button" data-m="watt">Watt vorgeben<small>Du stellst ein, wie schwer es sich tritt, z. B. 150 W, und änderst es mit ±5 W wie einen Gang. Am Berg wirst du langsamer, nicht schwerer.</small></button>
         <button type="button" data-m="plan">Training nach Zeitplan<small>Abschnitte mit Minuten und Watt</small></button></div>
-      <div class="row" id="rdWattRow" style="margin-top:8px"><label for="rdW">Start mit</label><input type="number" id="rdW" min="30" max="800" step="5" value="150"> W</div>
+      <div class="row" id="rdWattRow" style="margin-top:8px"><label for="rdW">Ich starte mit</label><input type="number" id="rdW" min="30" max="800" step="5" value="150"> W <span class="help" style="margin:0">unterwegs ändern mit Presenter, Tasten oder Handy: ±5 W</span></div>
     </section>
     <section><h3>Extras (freiwillig)</h3>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" id="rdExtra">Teilstrecke, Video oder eigene Fotos dazu …</button><span class="help" id="rdExtraInfo"></span></div>
@@ -1999,7 +1999,7 @@ $('rdGo').onclick = async () => {
   if (!(RD.extras && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]))) { const ok = await rideLoad(RD.e, m === 'plan' ? 'plan' : 'ride'); if (!ok) return; }
   settings.fixW = m === 'watt' ? W : 0; if (m === 'watt') try { setWatt(W); } catch(err){} lastErg = null; lastSim = null;
   if (m === 'plan'){ disp.wkKind = 'plan'; disp.wkBg = 'route'; store.set('disp', disp); wkFrom = 'ride'; openWk(); return; }
-  if (!$('startCard').hidden || true) showStart(); toast(m === 'watt' ? `Der Trainer hält ${W} W, ändern mit ±5 W` : 'Du schaltest selbst. Gute Fahrt!', 2500);
+  if (!$('startCard').hidden || true) showStart(); toast(m === 'watt' ? `Es tritt sich wie ${W} W. Schwerer oder leichter mit ±5 W.` : 'Du schaltest selbst. Gute Fahrt!', 2500);
 };
 var setupFrom = '';
 async function rideLoad(e, how){ // Strecke direkt laden, ohne das Lade-Fenster
@@ -2268,11 +2268,17 @@ if (![4,6,9,12].includes(tileIds.length)) tileIds = TILE_DEFAULT.slice();
 const tilesEl = $('tiles'); let tileEls = [], pickIdx = 0, dragIdx = -1;
 // Werte-Fenster so groß machen, dass alle gewählten Werte gut lesbar Platz haben
 var lastTileN = null;
+function valGrid(){ const n = tileIds.reduce((a, id) => a + (VALUES[id] && VALUES[id].wide ? 2 : 1), 0), cols = n <= 4 ? 2 : 3; return {n, cols, rows: Math.ceil(n/cols)}; }
+function valMinPx(){ const g = valGrid(), banner = $('dtop') && $('dtop').offsetHeight || 40; return {w: g.cols*92 + 24, h: 36 + banner + g.rows*54}; } // darunter wird es unleserlich
+function valEnsure(){ // Fenster nie kleiner als nötig; zu klein gespeicherte (alte) Werte werden vergrößert
+  if (layout !== 'l-over') return; const st = $('stage'), H = st.clientHeight, W = st.clientWidth; if (!H || !W) return; const el = $('ovValues'), m = valMinPx();
+  el.style.minWidth = m.w + 'px'; el.style.minHeight = m.h + 'px'; const v = disp.ov.values; if (!v) return;
+  if (v.w*W < m.w - 2 || v.h*H < m.h - 2) fitValuesWin(); }
 function fitValuesWin(){
   if (layout !== 'l-over') return; const st = $('stage'), H = st.clientHeight || innerHeight, W = st.clientWidth || innerWidth; if (!H) return;
-  const n = tileIds.reduce((a, id) => a + (VALUES[id] && VALUES[id].wide ? 2 : 1), 0), v = disp.ov.values || (disp.ov.values = Object.assign({}, OV_DEFAULT.values));
-  const cols = n <= 4 ? 2 : 3, rows = Math.ceil(n/cols), needH = (92 + rows*86)/H, needW = Math.max(v.w, Math.min(.42, (cols*150 + 30)/W));
-  v.h = clamp(needH, .25, .94); v.w = needW; if (v.x + v.w > .99) v.x = Math.max(.01, .99 - v.w); if (v.y + v.h > .98) v.y = Math.max(.01, .98 - v.h);
+  const {cols, rows} = valGrid(), v = disp.ov.values || (disp.ov.values = Object.assign({}, OV_DEFAULT.values)), banner = $('dtop') && $('dtop').offsetHeight || 40;
+  $('ovValues').style.minWidth = (cols*92 + 24) + 'px'; $('ovValues').style.minHeight = (36 + banner + rows*54) + 'px';
+  v.h = clamp((44 + banner + rows*92)/H, .2, .94); v.w = clamp((cols*160 + 30)/W, .12, .6); if (v.x + v.w > .99) v.x = Math.max(.01, .99 - v.w); if (v.y + v.h > .98) v.y = Math.max(.01, .98 - v.h);
   const m = disp.ov.map; if (m && m.on && m.x < v.x + v.w && m.x + m.w > v.x && m.y < v.y + v.h && m.y + m.h > v.y){ m.y = Math.min(.82, v.y + v.h + .01); m.h = Math.max(.15, .98 - m.y); }
   saveDisp(); applyPanels();
 }
@@ -2852,7 +2858,7 @@ function fillDisplay(){
   $('slots').innerHTML = tileIds.map((id,i) => `<label>Feld ${i+1}<select data-slot="${i}">${opts(id)}</select></label>`).join('');
   document.querySelectorAll('#dCount [data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === tileIds.length));
   const profs = Object.assign({}, BUILTIN, store.get('profiles', {}));
-  $('profList').innerHTML = Object.keys(profs).length ? Object.keys(profs).map(n => `<div class="row"><span>${esc(n)} · ${profs[n].length} Felder</span><button type="button" data-load="${esc(n)}">Laden</button>${BUILTIN[n] ? '' : `<button type="button" data-del="${esc(n)}">Löschen</button>`}</div>`).join('') : '<p class="help">Noch keine Profile. Richte die Anzeige oben ein und speichere sie als Profil.</p>';
+  $('profList').innerHTML = Object.keys(profs).length ? Object.keys(profs).map(n => `<div class="row"><span>${esc(n)} · ${(profs[n].tiles || profs[n]).length} Felder${profs[n].ov ? ' + Fenster' : ''}</span><button type="button" data-load="${esc(n)}">Laden</button>${BUILTIN[n] ? '' : `<button type="button" data-del="${esc(n)}">Löschen</button>`}</div>`).join('') : '<p class="help">Noch keine Profile. Richte die Anzeige oben ein und speichere sie als Profil.</p>';
   document.querySelectorAll('#pWin [data-w]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === disp.pWin));
   document.querySelectorAll('#pTall [data-t]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === disp.pTall));
   $('pEx').value = disp.pEx; $('pExV').textContent = fmt(disp.pEx,1) + '×';
@@ -2868,10 +2874,11 @@ const BUILTIN = {'Vorlage: Standard': TILE_DEFAULT, 'Vorlage: Höhe im Blick': [
 $('openDisplay').onclick = () => { fillDisplay(); fillVideoOpts(); dispDlg.showModal(); };
 $('slots').addEventListener('change', e => { const s = e.target.closest('[data-slot]'); if (!s) return; tileIds[+s.dataset.slot] = s.value; store.set('tiles', tileIds); renderTiles(); });
 document.querySelectorAll('#dCount [data-n]').forEach(b => b.onclick = () => { const n = +b.dataset.n; while (tileIds.length < n) tileIds.push(EXTRA.find(x => !tileIds.includes(x)) || 'empty'); tileIds.length = n; store.set('tiles', tileIds); renderTiles(); fillDisplay(); });
-$('profSave').onclick = () => { const n = $('profName').value.trim().slice(0,30); if (!n){ $('profName').focus(); return; } const p = store.get('profiles', {}); p[n] = tileIds.slice(); store.set('profiles', p); $('profName').value = ''; fillDisplay(); toast('Profil gespeichert'); };
+$('profSave').onclick = () => { const n = $('profName').value.trim().slice(0,30); if (!n){ $('profName').focus(); return; } const p = store.get('profiles', {}); p[n] = dispSnap(); store.set('profiles', p); $('profName').value = ''; fillDisplay(); toast('Profil gespeichert'); };
 $('profList').addEventListener('click', e => { const p = store.get('profiles', {}), l = e.target.closest('[data-load]'), d = e.target.closest('[data-del]');
   const all = Object.assign({}, BUILTIN, p);
-  if (l && all[l.dataset.load]){ tileIds = all[l.dataset.load].filter(id => VALUES[id]); store.set('tiles', tileIds); renderTiles(); fillDisplay(); }
+  if (l && all[l.dataset.load]){ const pr = all[l.dataset.load]; tileIds = (pr.tiles || pr).filter(id => VALUES[id]); store.set('tiles', tileIds);
+    if (pr.ov){ disp.ov = JSON.parse(JSON.stringify(pr.ov)); if (pr.ovA != null) disp.ovA = pr.ovA; saveDisp(); lastTileN = tileIds.length; } renderTiles(); applyPanels(); fillDisplay(); toast('Profil geladen'); }
   if (d){ delete p[d.dataset.del]; store.set('profiles', p); fillDisplay(); } });
 document.querySelectorAll('#pWin [data-w]').forEach(b => b.onclick = () => { disp.pWin = +b.dataset.w; saveDisp(); fillDisplay(); });
 const applyTall = () => { pc.classList.toggle('t1', disp.pTall === 1); pc.classList.toggle('t2', disp.pTall === 2); };
@@ -2907,7 +2914,8 @@ function fitOvTiles(){ // Werte-Fenster: Spaltenzahl so wählen, dass die Zahlen
   tilesEl.style.gridTemplateColumns = `repeat(${best}, minmax(0,1fr))`; tilesEl.dataset.fit = 1;
   tileEls.forEach((t, i) => t.el.style.gridColumn = VALUES[tileIds[i]].wide ? `span ${Math.min(2, best)}` : '');
 }
-addEventListener('resize', () => { try { if (layout === 'l-over') applyPanels(); } catch(e){} });
+addEventListener('resize', () => { try { if (layout === 'l-over'){ applyPanels(); valEnsure(); } } catch(e){} });
+setTimeout(() => { try { valEnsure(); } catch(e){} }, 900);
 function arrangeOv(){ // Fenster platzsparend an die Ränder legen, je nachdem welche an sind
   const o = disp.ov, on = k => o[k] && o[k].on, right = on('values') || on('map');
   const deckH = document.querySelector('.deck.show') ? document.querySelector('.deck').offsetHeight / $('stage').clientHeight : 0, bottom = 0.98 - deckH;
@@ -4292,7 +4300,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '40';
+const PH_VER = '41';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4461,6 +4469,14 @@ setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied
   if (afterSetupWk){ afterSetupWk = false; openWk(); return; }
   if (!ok) setTimeout(goHomeIfIdle, 30); });
 // Abbrechen/Schließen ohne laufende Fahrt: zurück zur Startseite mit den sechs Kästen
+// Zurück-Taste (Browser, Maus, Android): nie das Programm verlassen, sondern eine Ebene zurück
+try { history.replaceState({re: 0}, ''); history.pushState({re: 1}, ''); } catch(e){}
+addEventListener('popstate', () => { try { history.pushState({re: 1}, ''); } catch(e){}
+  const dl = [...document.querySelectorAll('dialog[open]')].pop();
+  if (dl){ const c = new Event('cancel', {cancelable: true}); dl.dispatchEvent(c); if (!c.defaultPrevented) dl.close(); return; }
+  if (!$('prevBar').hidden){ $('prevClose').click(); return; }
+  if ($('home').hidden){ $('xMenu').click(); return; }
+  toast('Zum Beenden: „Programm schließen“ unten auf der Startseite', 2500); });
 function goHomeIfIdle(){ if (started || wk || tMode || afterSetupWk || !$('prevBar').hidden || document.querySelector('dialog[open]') || !$('home').hidden) return; showHome(); }
 $('wkDlg').addEventListener('close', () => setTimeout(() => { const from = wkFrom; wkFrom = ''; if (wk || tMode || afterSetupWk || setupDlg.open || $('libDlg').open || !$('home').hidden) return;
   if (from === 'ride' && RD.e && !started){ openRide(RD.e); return; } if (!started) goHomeIfIdle(); }, 50));
@@ -4679,8 +4695,11 @@ $('closeSettings').onclick = () => setDlg.close();
 let prevHome = false;
 let prevHid = [];
 $('setPreview').onclick = () => { prevHome = !$('home').hidden; setDlg.close(); $('home').hidden = true; $('prevBar').hidden = false;
-  prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); document.body.classList.toggle('noGeo', !(route && route.geo));
+  prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); setTimeout(valEnsure, 60); document.body.classList.toggle('noGeo', !(route && route.geo));
   try { setLayout(layout); applyPanels(); } catch(e){} requestAnimationFrame(resize); };
+function dispSnap(){ return {tiles: tileIds.slice(), ov: JSON.parse(JSON.stringify(disp.ov || {})), ovA: disp.ovA}; }
+$('prevSave').onclick = () => { const n = $('prevName').value.trim().slice(0,30); if (!n){ $('prevName').focus(); toast('Bitte erst einen Namen eingeben'); return; }
+  const p = store.get('profiles', {}); const had = !!p[n]; p[n] = dispSnap(); store.set('profiles', p); $('prevName').value = ''; toast(had ? `Profil „${n}“ überschrieben` : `Profil „${n}“ gespeichert: Werte und Fenster`); };
 $('prevClose').onclick = () => { $('prevBar').hidden = true; for (const id of prevHid) $(id).hidden = false; prevHid = []; document.body.classList.remove('previewing', 'noGeo'); if (prevHome) $('home').hidden = false; openSettings(setDlg.dataset.tab || 'anzeige'); };
 setDlg.addEventListener('close', () => { capture = null; showKeys(); });
 $('ruleAuto').onchange = () => { settings.autoPause = $('ruleAuto').checked; store.set('settings', settings); };
