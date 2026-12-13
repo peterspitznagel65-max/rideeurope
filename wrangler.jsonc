@@ -1,0 +1,10 @@
+{
+  // RIDE EUROPE: Seite + kleiner Server für Konten und geteilte Fahrten
+  "name": "rideeurope",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "rideeurope", "database_id": "40453e80-cf3b-495a-a073-17e26543ac82" }
+  ]
+}
