@@ -421,9 +421,9 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
         <div class="seg" id="mN"><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button><button type="button" data-n="9">9</button><button type="button" data-n="12">12</button></div>
         <h4>Fenster</h4>
         <div class="seg" id="mWin"><button type="button" data-w="values">Werte</button><button type="button" data-w="prof">Profil</button><button type="button" data-w="map">Karte</button><button type="button" data-w="rank">Rangliste</button></div>
-        <h4>Gespeicherte Ansichten</h4>
+        <h4>Anzeigeprofile</h4>
         <div id="mViews"></div>
-        <button type="button" id="mSave">+ Diese Ansicht speichern …</button>
+        <button type="button" id="mSave">+ Als Anzeigeprofil speichern …</button>
         <hr>
         <button type="button" id="mPip">⧉ Mini-Fenster (schwebt über anderen Programmen)</button>
         <button type="button" id="mFs">⛶ Ganzer Bildschirm</button>
@@ -715,7 +715,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <div class="actions">
       <button type="button" id="useDemo">Beispielstrecke fahren</button>
       <button type="button" id="cancelSetup">Abbrechen</button>
-      <button type="button" class="primary" id="applySetup" disabled>Losfahren</button>
+      <button type="button" class="primary" id="applySetup" disabled>Weiter ▸</button>
     </div>
   </form>
 </dialog>
@@ -1080,13 +1080,13 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
   <div class="dlg" style="gap:12px;max-width:460px">
     <h2>Welche Ansicht?</h2>
     <div style="display:flex;flex-direction:column;gap:8px" id="vdList"></div>
-    <p class="help" style="margin:0">Fenster kannst du jederzeit verschieben und in der Größe ändern. Speichern geht oben rechts unter „▦ Ansicht“.</p>
+    <p class="help" style="margin:0">Fenster kannst du jederzeit verschieben und in der Größe ändern. Speichern als Anzeigeprofil geht oben rechts unter „▦ Ansicht“.</p>
   </div>
 </dialog>
 <dialog id="saveViewDlg">
   <form method="dialog" class="dlg" id="svForm" style="max-width:420px">
-    <h2>Ansicht speichern</h2>
-    <div class="row"><label for="svName">Name</label><input type="text" id="svName" maxlength="30" style="flex:1" placeholder="z. B. Bergfahrt mit Karte"></div>
+    <h2>Anzeigeprofil speichern</h2>
+    <div class="row"><label for="svName">Name</label><input type="text" id="svName" maxlength="30" style="flex:1" placeholder="z. B. Berg mit Karte"></div>
     <div class="actions"><button type="button" id="svCancel">Abbrechen</button><button class="primary">Speichern</button></div>
   </form>
 </dialog>
@@ -1133,9 +1133,13 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     <section><h3>Wie willst du fahren?</h3>
       <div class="seg big3" role="group" aria-label="Wie fahren" id="rdMode">
         <button type="button" data-m="gear">Gänge schalten<small>Fahrradgefühl wie draußen: Am Berg wird es schwerer, du schaltest selbst.</small></button>
-        <button type="button" data-m="watt">Watt vorgeben<small>Du stellst ein, wie schwer es sich tritt, z. B. 150 W, und änderst es mit ±5 W wie einen Gang. Am Berg wirst du langsamer, nicht schwerer.</small></button>
+        <button type="button" data-m="watt">Watt vorgeben<small>Du stellst ein, wie schwer es sich tritt, z. B. 150 W, und änderst es mit ±5 W wie einen Gang. Am Berg tritt es sich nicht schwerer, du wirst nur langsamer.</small></button>
         <button type="button" data-m="plan">Training nach Zeitplan<small>Abschnitte mit Minuten und Watt</small></button></div>
       <div class="row" id="rdWattRow" style="margin-top:8px"><label for="rdW">Ich starte mit</label><input type="number" id="rdW" min="30" max="800" step="5" value="150"> W <span class="help" style="margin:0">unterwegs ändern mit Presenter, Tasten oder Handy: ±5 W</span></div>
+    </section>
+    <section><h3>Ansicht</h3>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><select id="rdView" style="font-size:15px;padding:8px;min-width:240px"></select><button type="button" id="rdPrev">👁 Ansehen und ändern …</button></div>
+      <p class="help" style="margin:4px 0 0">In der Vorschau verschiebst du die Fenster und kannst das Ergebnis als Anzeigeprofil speichern. Unterwegs änderst du sie genauso.</p>
     </section>
     <section><h3>Extras (freiwillig)</h3>
       <div class="row" style="gap:10px;flex-wrap:wrap"><button type="button" id="rdExtra">Teilstrecke, Video oder eigene Fotos dazu …</button><span class="help" id="rdExtraInfo"></span></div>
@@ -1611,7 +1615,7 @@ if (location.protocol === 'file:') $('sideNote').textContent = 'Hinweis: YouTube
 let pending = {videoURL:null, duration:0, kind:'flat', gpx:null, gpxName:'', file:''};
 let active = {duration:0, offset:0};
 const setupDlg = $('setup');
-$('openSetup').onclick = () => { $('applySetup').textContent = afterSetupWk ? 'Weiter zum Training ▸' : 'Losfahren'; $('offset').value = active.offset; updateSyncInfo(); setupDlg.showModal(); };
+$('openSetup').onclick = () => { $('applySetup').textContent = afterSetupWk ? 'Weiter zum Training ▸' : 'Weiter ▸'; $('offset').value = active.offset; updateSyncInfo(); setupDlg.showModal(); };
 $('cancelSetup').onclick = () => setupDlg.close();
 function setKind(k){ pending.kind = k; $('kFlat').setAttribute('aria-pressed', k==='flat'); $('k360').setAttribute('aria-pressed', k==='360'); }
 $('kFlat').onclick = () => setKind('flat'); $('k360').onclick = () => setKind('360');
@@ -1679,8 +1683,8 @@ $('applySetup').onclick = () => { setupApplied = true;
   else { vid.removeAttribute('src'); setMode('gpx'); setLayout(disp.lastLayout || 'l-split'); }
   setupDlg.close(); newRoute();
   if (pendingWk){ const w = pendingWk; pendingWk = null; setTimeout(() => startWk(w), 300); } // Training mit Strecke im Hintergrund
-  else if (afterSetupWk || setupFrom === 'ride'){ /* es geht gleich im passenden Fenster weiter */ }
-  else if (store.get(viewsKey(), []).length || disp.askView !== false) setTimeout(askView, 250);
+  else if (afterSetupWk || setupFrom === 'ride' || setupFrom === 'quiet'){ /* es geht gleich im passenden Fenster weiter */ }
+  else setTimeout(() => { RD = {e: {key: route.key, name: route.name.replace(/ \(km .*\)$/, ''), km: route.total/1000, hm: route.gain, file: pending.gpxName || ''}, extras: true, fromSetup: true, snap: dispSnap()}; openRide(RD.e, true); }, 250);
 };
 $('useDemo').onclick = () => { route = demoRoute(); setMode('demo'); setLayout(disp.lastLayout || 'l-video'); setupDlg.close(); newRoute(); };
 function newRoute(){
@@ -1983,16 +1987,17 @@ for (const id of ['libQ', 'libKm0', 'libKm1', 'libHm0', 'libHm1', 'libSv', 'libS
 $('libType').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; libF.t = b.dataset.t; libRender(); };
 // ===== Fahrt vorbereiten: Strecke aus der Liste, dann wie fahren =====
 let RD = {e: null, extras: false};
-function openRide(e){ RD = {e, extras: false}; $('libDlg').dataset.keep = '1'; $('libDlg').close(); hideHome();
+function openRide(e, keep){ if (!keep) RD = {e, extras: false, snap: dispSnap()}; $('libDlg').dataset.keep = '1'; $('libDlg').close(); hideHome();
   $('rdName').textContent = e.name; $('rdMeta').textContent = [e.country, e.region, `${fmt(e.km, 1)} km`, `${fmt(e.hm)} Hm`, e.type || 'Allgemein'].filter(Boolean).join(' · ');
-  $('rdW').value = settings.fixW || 150; rdShow(); $('rdExtraInfo').textContent = e.video ? `Video dazu: „${e.video}“` : ''; $('rideDlg').showModal(); }
+  $('rdW').value = settings.fixW || 150; rdShow(); $('rdExtraInfo').textContent = e.video ? `Video dazu: „${e.video}“` : ''; rdViews(); $('rideDlg').showModal(); }
 function rdShow(){ const m = disp.rdMode || 'gear'; for (const b of $('rdMode').children) b.setAttribute('aria-pressed', b.dataset.m === m);
   $('rdWattRow').hidden = m !== 'watt'; $('rdGo').textContent = m === 'plan' ? 'Training wählen ▸' : 'Los geht\'s ▸'; connWarnFill($('rdWarn'));
   if (settings.vshift === false){ const g = $('rdMode').querySelector('[data-m=gear]'); g.firstChild.textContent = 'Am Rad schalten'; } }
 $('rdMode').onclick = ev => { const b = ev.target.closest('[data-m]'); if (!b) return; disp.rdMode = b.dataset.m; store.set('disp', disp); rdShow(); };
 $('rdBack').onclick = () => { $('rideDlg').dataset.nav = 'lib'; $('rideDlg').close(); };
 $('rideDlg').addEventListener('close', () => { const nav = $('rideDlg').dataset.nav; $('rideDlg').dataset.nav = ''; if (nav === 'lib' || !nav) setTimeout(() => { if (!RD.going && !$('setup').open) openLib(); RD.going = false; }, 30); });
-$('rdExtra').onclick = async () => { RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; await rideLoad(RD.e, 'extra'); };
+$('rdExtra').onclick = async () => { if (RD.fromSetup){ RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; setupDlg.showModal(); return; }
+  RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; await rideLoad(RD.e, 'extra'); };
 $('rdGo').onclick = async () => {
   const m = disp.rdMode || 'gear', W = clamp(Math.round(+$('rdW').value || 150), 30, 800);
   RD.going = true; $('rideDlg').dataset.nav = 'go'; $('rideDlg').close();
@@ -2002,14 +2007,29 @@ $('rdGo').onclick = async () => {
   if (!$('startCard').hidden || true) showStart(); toast(m === 'watt' ? `Es tritt sich wie ${W} W. Schwerer oder leichter mit ±5 W.` : 'Du schaltest selbst. Gute Fahrt!', 2500);
 };
 var setupFrom = '';
+function rdViews(){ // Liste: wie zuletzt, gespeicherte Ansichten, Anzeigeprofile, neu anordnen
+  const sel = $('rdView'), cur = sel.value; sel.innerHTML = ''; const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
+  add('last', 'Wie zuletzt');
+  for (const n of Object.keys(profAll())) add('p:' + n, n.startsWith('Vorlage') ? n : 'Profil: ' + n);
+  add('new', 'Fenster neu anordnen');
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'last'; }
+$('rdView').onchange = () => { const v = $('rdView').value;
+  if (v === 'last' && RD.snap) viewApply(Object.assign({name: 'wie zuletzt'}, RD.snap));
+  else if (v === 'new') viewReset();
+  else if (v.startsWith('p:')) profApply(v.slice(2)); };
+$('rdPrev').onclick = async () => { // Strecke laden, dann Vorschau; Schließen führt hierher zurück
+  RD.going = true; $('rideDlg').dataset.nav = 'prev'; $('rideDlg').close();
+  if (!(RD.extras && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]))){ const ok = await rideLoad(RD.e, 'quiet'); if (!ok){ openRide(RD.e, true); return; } RD.extras = true; }
+  prevFrom = 'ride'; startPreview(); };
+var prevFrom = '';
 async function rideLoad(e, how){ // Strecke direkt laden, ohne das Lade-Fenster
   let text = null; try { text = await idbDo(st => st.get('gpx:' + e.key)); } catch(err){}
   if (!text){ toast('Die GPX-Datei dieser Strecke fehlt. Bitte neu laden.', 2500); return false; }
   $('libDlg').dataset.keep = '1'; if ($('libDlg').open) $('libDlg').close(); hideHome();
   if (how === 'extra'){ $('openSetup').click(); useGpxText(text, e.file || e.name); $('applySetup').textContent = 'Übernehmen ▸'; return true; }
   useGpxText(text, e.file || e.name); pending.part = null;
-  const sa = disp.askView; if (how !== 'ride') disp.askView = false; afterSetupWk = how === 'plan' || how === 'wk';
-  $('applySetup').click(); disp.askView = sa;
+  const sa = disp.askView; disp.askView = false; setupFrom = 'quiet'; afterSetupWk = how === 'plan' || how === 'wk';
+  $('applySetup').click(); disp.askView = sa; setupFrom = '';
   if (how === 'wk'){ afterSetupWk = false; openWk(); }
   else if (how === 'plan') afterSetupWk = false;
   return true;
@@ -2877,8 +2897,7 @@ document.querySelectorAll('#dCount [data-n]').forEach(b => b.onclick = () => { c
 $('profSave').onclick = () => { const n = $('profName').value.trim().slice(0,30); if (!n){ $('profName').focus(); return; } const p = store.get('profiles', {}); p[n] = dispSnap(); store.set('profiles', p); $('profName').value = ''; fillDisplay(); toast('Profil gespeichert'); };
 $('profList').addEventListener('click', e => { const p = store.get('profiles', {}), l = e.target.closest('[data-load]'), d = e.target.closest('[data-del]');
   const all = Object.assign({}, BUILTIN, p);
-  if (l && all[l.dataset.load]){ const pr = all[l.dataset.load]; tileIds = (pr.tiles || pr).filter(id => VALUES[id]); store.set('tiles', tileIds);
-    if (pr.ov){ disp.ov = JSON.parse(JSON.stringify(pr.ov)); if (pr.ovA != null) disp.ovA = pr.ovA; saveDisp(); lastTileN = tileIds.length; } renderTiles(); applyPanels(); fillDisplay(); toast('Profil geladen'); }
+  if (l && all[l.dataset.load]){ profApply(l.dataset.load); fillDisplay(); }
   if (d){ delete p[d.dataset.del]; store.set('profiles', p); fillDisplay(); } });
 document.querySelectorAll('#pWin [data-w]').forEach(b => b.onclick = () => { disp.pWin = +b.dataset.w; saveDisp(); fillDisplay(); });
 const applyTall = () => { pc.classList.toggle('t1', disp.pTall === 1); pc.classList.toggle('t2', disp.pTall === 2); };
@@ -4300,7 +4319,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '41';
+const PH_VER = '44';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4464,8 +4483,8 @@ function connWarnFill(el){ if (!el) return; const r = curRider(), needPhone = r 
 $('wkLoadRoute').onclick = () => { wkDlg.close(); afterSetupWk = true; libFrom = 'wk'; openLib(); };
 var afterSetupWk = false;
 var setupApplied = false;
-setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied = false; const from = setupFrom; setupFrom = ''; $('applySetup').textContent = 'Losfahren';
-  if (from === 'ride'){ RD.extras = ok; RD.going = false; if (!ok) RD.extras = false; setTimeout(() => { $('rideDlg').showModal(); rdShow(); $('rdExtraInfo').textContent = ok ? '✓ Übernommen: ' + route.name : ''; }, 30); return; }
+setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied = false; const from = setupFrom; setupFrom = ''; $('applySetup').textContent = 'Weiter ▸';
+  if (from === 'ride'){ RD.extras = ok; RD.going = false; if (!ok) RD.extras = false; if (RD.fromSetup) RD.extras = true; setTimeout(() => { openRide(RD.e, true); $('rdExtraInfo').textContent = ok ? '✓ Übernommen: ' + route.name : ''; }, 30); return; }
   if (afterSetupWk){ afterSetupWk = false; openWk(); return; }
   if (!ok) setTimeout(goHomeIfIdle, 30); });
 // Abbrechen/Schließen ohne laufende Fahrt: zurück zur Startseite mit den sechs Kästen
@@ -4694,13 +4713,15 @@ $('openSettings').onclick = () => openSettings(); $('openDisplay').onclick = () 
 $('closeSettings').onclick = () => setDlg.close();
 let prevHome = false;
 let prevHid = [];
-$('setPreview').onclick = () => { prevHome = !$('home').hidden; setDlg.close(); $('home').hidden = true; $('prevBar').hidden = false;
+$('setPreview').onclick = () => { prevFrom = ''; prevHome = !$('home').hidden; setDlg.close(); startPreview(); };
+function startPreview(){ $('home').hidden = true; $('prevBar').hidden = false; $('prevClose').textContent = prevFrom === 'ride' ? '◂ Zurück zur Fahrt-Vorbereitung' : '◂ Vorschau schließen';
   prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); setTimeout(valEnsure, 60); document.body.classList.toggle('noGeo', !(route && route.geo));
   try { setLayout(layout); applyPanels(); } catch(e){} requestAnimationFrame(resize); };
-function dispSnap(){ return {tiles: tileIds.slice(), ov: JSON.parse(JSON.stringify(disp.ov || {})), ovA: disp.ovA}; }
+function dispSnap(){ return {tiles: tileIds.slice(), ov: JSON.parse(JSON.stringify(disp.ov || {})), ovA: disp.ovA, ovHide: !!disp.ovHide}; }
 $('prevSave').onclick = () => { const n = $('prevName').value.trim().slice(0,30); if (!n){ $('prevName').focus(); toast('Bitte erst einen Namen eingeben'); return; }
   const p = store.get('profiles', {}); const had = !!p[n]; p[n] = dispSnap(); store.set('profiles', p); $('prevName').value = ''; toast(had ? `Profil „${n}“ überschrieben` : `Profil „${n}“ gespeichert: Werte und Fenster`); };
-$('prevClose').onclick = () => { $('prevBar').hidden = true; for (const id of prevHid) $(id).hidden = false; prevHid = []; document.body.classList.remove('previewing', 'noGeo'); if (prevHome) $('home').hidden = false; openSettings(setDlg.dataset.tab || 'anzeige'); };
+$('prevClose').onclick = () => { $('prevBar').hidden = true; for (const id of prevHid) $(id).hidden = false; prevHid = []; document.body.classList.remove('previewing', 'noGeo'); if (prevFrom === 'ride'){ prevFrom = ''; requestAnimationFrame(resize); openRide(RD.e, true); $('rdView').value = 'last'; RD.snap = dispSnap(); return; }
+  if (prevHome) $('home').hidden = false; openSettings(setDlg.dataset.tab || 'anzeige'); };
 setDlg.addEventListener('close', () => { capture = null; showKeys(); });
 $('ruleAuto').onchange = () => { settings.autoPause = $('ruleAuto').checked; store.set('settings', settings); };
 $('pipProf').onchange = () => { disp.pipProf = $('pipProf').checked; store.set('disp', disp); };
@@ -5586,28 +5607,35 @@ $('mPip').onclick = () => $('pipBtn').click(); $('mFs').onclick = () => $('fs').
 $('mN').onclick = e => { const b = e.target.closest('[data-n]'); if (b){ const t = document.querySelector(`#dCount [data-n="${b.dataset.n}"]`); if (t) t.click(); fillViewMenu(); } };
 $('mWin').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; const k = b.dataset.w; disp.ov[k].on = !disp.ov[k].on; store.set('disp', disp); applyPanels(); placeBlocks(); requestAnimationFrame(resize); fillViewMenu(); };
 setInterval(() => { $('xPause').textContent = paused ? '▶ Weiter' : '⏸ Pause'; $('xBtDot').classList.toggle('on', !!BT.kind); $('xMenuDot').classList.toggle('on', !!BT.kind); $('xMenu').title = (BT.kind ? 'Trainer verbunden' : 'Trainer nicht verbunden') + ' · Startseite mit allen Kästen'; if (BT.kind && BT.dev && BT.dev.gatt && !BT.dev.gatt.connected) onBTLost(); $('xBtT').textContent = BT.kind ? (BT.cpBad >= 3 ? 'Trainer verbunden ⚠' : 'Trainer verbunden') : 'Trainer verbinden'; $('xBt').classList.toggle('on', !!BT.kind); $('xBt').classList.toggle('off', !BT.kind); if (layout === 'l-over' && $('xBt').dataset.k !== String(!!BT.kind)){ $('xBt').dataset.k = String(!!BT.kind); applyPanels(); } $('xQuit').disabled = !started || finished; }, 400);
-const viewsKey = () => 'views:' + riderId;
+// Ansichten und Anzeigeprofile sind jetzt dasselbe: alles liegt unter 'profiles'
+(function migrateViews(){ try { const pr = store.get('profiles', {}); let moved = 0;
+  for (const k of Object.keys(localStorage)) if (k.startsWith('rt-views:')){ for (const v of JSON.parse(localStorage.getItem(k)) || []){ let n = v.name || 'Meine Ansicht'; if (pr[n]) n += ' (2)'; pr[n] = {tiles: v.tiles, ov: v.ov, ovHide: v.ovHide}; moved++; } localStorage.removeItem(k); }
+  if (moved) store.set('profiles', pr); } catch(e){} })();
+function profAll(){ return Object.assign({}, BUILTIN, store.get('profiles', {})); }
+function profApply(name){ const pr = profAll()[name]; if (!pr) return;
+  if (pr.ov){ if (pr.ovA != null){ disp.ovA = pr.ovA; } viewApply(Object.assign({name}, pr, {tiles: (pr.tiles || []).filter(id => VALUES[id])})); lastTileN = tileIds.length; }
+  else { tileIds = (pr.tiles || pr).filter(id => VALUES[id]); store.set('tiles', tileIds); renderTiles(); setTimeout(() => { try { valEnsure(); } catch(e){} }, 0); toast(`Profil „${name}“`); } }
 function viewSnap(name){ return {name, ov: JSON.parse(JSON.stringify(disp.ov)), ovHide: !!disp.ovHide, tiles: tileIds.slice()}; }
-function viewApply(v){ disp.ov = JSON.parse(JSON.stringify(v.ov)); disp.ovHide = !!v.ovHide; store.set('disp', disp);
+function viewApply(v){ disp.ov = Object.assign(JSON.parse(JSON.stringify(OV_DEFAULT)), JSON.parse(JSON.stringify(v.ov || {}))); disp.ovHide = !!v.ovHide; store.set('disp', disp);
   if (v.tiles && v.tiles.length){ tileIds = v.tiles.filter(id => VALUES[id]); store.set('tiles', tileIds); renderTiles(); }
-  applyPanels(); applyOvHide(); placeBlocks(); requestAnimationFrame(resize); toast(`Ansicht „${v.name}“`); }
+  applyPanels(); applyOvHide(); placeBlocks(); requestAnimationFrame(resize); toast(`Profil „${v.name}“`); }
 function viewReset(){ disp.ovHide = false; for (const k in OV_DEFAULT) disp.ov[k] = Object.assign({}, OV_DEFAULT[k]); store.set('disp', disp); applyPanels(); applyOvHide(); arrangeOv(); }
 function fillViewMenu(){
   for (const b of $('mN').children) b.setAttribute('aria-pressed', +b.dataset.n === tileIds.length);
   for (const b of $('mWin').children) b.setAttribute('aria-pressed', !!(disp.ov[b.dataset.w] && disp.ov[b.dataset.w].on));
   $('mHide').firstChild.textContent = disp.ovHide ? 'Alle Fenster einblenden ' : 'Alle Fenster ausblenden ';
-  const box = $('mViews'); box.innerHTML = ''; const vs = store.get(viewsKey(), []);
+  const box = $('mViews'); box.innerHTML = ''; const own = store.get('profiles', {}), vs = Object.keys(profAll()).map(n => ({name: n, own: !!own[n]}));
   if (!vs.length){ const p = document.createElement('div'); p.className = 'help'; p.style.margin = '2px 10px'; p.textContent = 'Noch keine gespeichert.'; box.append(p); }
   vs.forEach((v, i) => { const r = document.createElement('div'); r.className = 'vrow'; r.innerHTML = '<button type="button"></button><button type="button" class="del" title="Löschen">×</button>';
-    r.firstChild.textContent = v.name; r.firstChild.onclick = () => viewApply(v); r.lastChild.onclick = e => { e.stopPropagation(); vs.splice(i, 1); store.set(viewsKey(), vs); fillViewMenu(); }; box.append(r); });
+    r.firstChild.textContent = v.name; r.firstChild.onclick = () => { profApply(v.name); fillViewMenu(); }; if (!v.own) r.lastChild.remove(); else r.lastChild.onclick = e => { e.stopPropagation(); const p = store.get('profiles', {}); delete p[v.name]; store.set('profiles', p); fillViewMenu(); }; box.append(r); });
 }
 $('mSave').onclick = () => { $('svName').value = ''; $('saveViewDlg').showModal(); };
 $('svCancel').onclick = () => $('saveViewDlg').close();
-$('svForm').onsubmit = e => { e.preventDefault(); const name = $('svName').value.trim() || 'Meine Ansicht'; const vs = store.get(viewsKey(), []).filter(v => v.name !== name); vs.push(viewSnap(name)); store.set(viewsKey(), vs); $('saveViewDlg').close(); toast(`Ansicht „${name}“ gespeichert`); };
+$('svForm').onsubmit = e => { e.preventDefault(); const name = $('svName').value.trim() || 'Meine Ansicht'; const p = store.get('profiles', {}); p[name] = dispSnap(); store.set('profiles', p); $('saveViewDlg').close(); toast(`Anzeigeprofil „${name}“ gespeichert`); };
 function askView(){ // nach dem Laden einer Strecke: letzte, gespeicherte oder neue Ansicht
   const box = $('vdList'); box.innerHTML = ''; const add = (t, sub, f, main) => { const b = document.createElement('button'); b.type = 'button'; b.className = main ? 'primary' : ''; b.style.textAlign = 'left'; b.innerHTML = `<b></b><br><small style="opacity:.75"></small>`; b.querySelector('b').textContent = t; b.querySelector('small').textContent = sub; b.onclick = () => { $('viewDlg').close(); f(); }; box.append(b); };
   add('Letzte Ansicht', 'So wie beim letzten Mal', () => { applyPanels(); applyOvHide(); }, true);
-  for (const v of store.get(viewsKey(), [])) add(v.name, 'Gespeicherte Ansicht', () => viewApply(v));
+  for (const n of Object.keys(store.get('profiles', {}))) add(n, 'Anzeigeprofil', () => profApply(n));
   add('Ansicht neu setzen', 'Werte, Höhenprofil und Karte platzsparend am Rand', viewReset);
   $('viewDlg').showModal();
 }
