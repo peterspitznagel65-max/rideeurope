@@ -353,10 +353,12 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finStats div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;text-align:left} .finStats small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.05em} .finStats b{font-size:22px}
 .raceBar{} #stage.hasRace .mapctl{top:104px!important}
 .raceBar{position:absolute;z-index:7;left:50%;top:8px;transform:translateX(-50%);width:min(46vw,640px);height:86px;pointer-events:none}
-.previewing #startCard,.previewing #toast{display:none!important}
+.previewing #startCard,.previewing #toast:not(.imp){display:none!important}
+.restBox.cov div{outline:3px solid var(--acc,#e8572a)}
 .previewing.noGeo #ovMap .ovb{background:#0d1418 url('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=6.69,44.79,6.80,44.86&bboxSR=4326&imageSR=3857&size=900,700&format=jpg&f=image') center/cover} .previewing.noGeo #ovMap .ovb > *{opacity:.55}
 .prevBar{position:fixed;z-index:70;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:rgba(10,14,17,.94);border:2px solid var(--acc,#e8572a);border-radius:16px;padding:10px 14px 10px 18px;font-size:16px;box-shadow:0 8px 30px rgba(0,0,0,.5)} .prevBar span{color:var(--muted)} .prevBar button{font-size:16px;padding:10px 16px;white-space:nowrap}
-.restBox{position:absolute;z-index:6;left:14px;bottom:14px;display:flex;gap:8px;pointer-events:none} .restBox div{background:rgba(10,14,17,.72);border-radius:12px;padding:6px 12px;min-width:90px} .restBox small{display:block;font-size:11px;opacity:.75} .restBox b{font-size:30px;font-weight:800} .restBox i{font-style:normal;font-size:13px;opacity:.75;margin-left:3px}
+.restBox{position:absolute;z-index:9;left:14px;bottom:14px;display:flex;gap:8px;pointer-events:none} .restBox div{background:rgba(10,14,17,.72);border-radius:12px;padding:6px 12px;min-width:90px} .restBox small{display:block;font-size:11px;opacity:.75} .restBox b{font-size:30px;font-weight:800} .restBox i{font-style:normal;font-size:13px;opacity:.75;margin-left:3px}
+.restBox.p-tl{top:70px;bottom:auto} .restBox.p-tc,.restBox.p-bc{left:50%;transform:translateX(-50%)} .restBox.p-tc{top:70px;bottom:auto} .restBox.p-br{left:auto;right:14px}
 .coolBox{position:absolute;z-index:36;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(12,16,19,.9);border:1px solid #3a6f8f;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:17px;white-space:nowrap}
 .finish{position:absolute;z-index:35;inset:0;display:grid;place-items:center;background:rgba(6,9,11,.65);padding:16px}
 .card{background:var(--panel-solid);border:1px solid var(--line);border-radius:12px;padding:22px 26px;text-align:center;max-width:400px;display:flex;flex-direction:column;gap:10px}
@@ -681,11 +683,11 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
 </style>
 <dialog id="setup">
   <form method="dialog" class="dlg">
-    <h2>Strecke laden</h2>
-    <p class="help">Eine GPX-Datei genügt: Dann fährst du mit Karte, Höhenprofil und echtem Widerstand. Ein Video ist freiwillig. Filmst du die Strecke, zeichne gleichzeitig mit Strava, Komoot oder dem Tempomacher auf und exportiere die Fahrt als GPX.</p>
+    <h2 id="suTitle">Strecke laden</h2>
+    <p class="help" id="suIntro">Eine GPX-Datei genügt: Dann fährst du mit Karte, Höhenprofil und echtem Widerstand. Ein Video ist freiwillig. Filmst du die Strecke, zeichne gleichzeitig mit Strava, Komoot oder dem Tempomacher auf und exportiere die Fahrt als GPX.</p>
     <section>
-      <h3>GPS-Strecke (GPX) oder Tour-Paket (ZIP)</h3>
-      <div class="row"><input type="file" id="fGpx" accept=".gpx,.zip,application/gpx+xml,application/xml,text/xml,application/zip"><button type="button" id="clearGpx" hidden>GPX entfernen</button></div>
+      <h3 id="suGpxH">GPS-Strecke (GPX) oder Tour-Paket (ZIP)</h3>
+      <div class="row" id="suGpxRow"><input type="file" id="fGpx" accept=".gpx,.zip,application/gpx+xml,application/xml,text/xml,application/zip"><button type="button" id="clearGpx" hidden>GPX entfernen</button></div>
       <div class="status" id="gStatus">Noch keine GPX-Datei gewählt.</div>
       <div class="row" id="partRow" hidden><span>Fahren</span><div class="seg" role="group" aria-label="Ganze Strecke oder Teilstrecke"><button type="button" id="partAll">Ganze Strecke</button><button type="button" id="partSel">Teilstrecke wählen …</button></div><span class="help" id="partInfo" style="margin:0"></span></div>
     </section>
@@ -824,8 +826,11 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <h3>Ansicht mit Video</h3>
       <div class="row"><span>Leiste</span><div class="seg" role="group" aria-label="Seite der Leiste" id="sSide"><button type="button" data-v="r">rechts</button><button type="button" data-v="l">links</button></div></div>
       <div class="row"><span>Video</span><div class="seg" role="group" aria-label="Videodarstellung" id="vFit"><button type="button" data-v="contain">ganz zeigen</button><button type="button" data-v="cover">Fläche füllen</button></div></div>
-      <div class="row"><span>Vollbild-Fenster</span>
+      <div class="row"><span>Fenster</span>
         <label class="chk"><input type="checkbox" data-ov="values"> Werte</label><label class="chk"><input type="checkbox" data-ov="prof"> Höhenprofil</label><label class="chk"><input type="checkbox" data-ov="map"> Karte</label><label class="chk"><input type="checkbox" data-ov="rank"> Rangliste</label></div>
+      <div class="row"><span>Ist das Werte-Fenster zu,<br>bleiben klein stehen</span><div class="row" style="gap:6px;flex-wrap:wrap"><select id="rest0"></select><select id="rest1"></select><select id="rest2"></select></div></div>
+      <div class="row"><span>… und zwar</span><div class="seg" role="group" aria-label="Platz der kleinen Werte" id="restPos"><button type="button" data-p="tl">oben links</button><button type="button" data-p="tc">oben Mitte</button><button type="button" data-p="bl">unten links</button><button type="button" data-p="bc">unten Mitte</button><button type="button" data-p="br">unten rechts</button></div></div>
+      <p class="help" style="margin:-4px 0 8px">Gilt, wenn du das Werte-Fenster mit × schließt oder alle Fenster ausblendest (Handy, Taste F), egal ob Video, Karte oder Straßenfotos. Alles auf „–“: dann ist wirklich alles weg.</p>
       <div class="row"><label for="ovA">Deckkraft der Fenster</label><input type="range" id="ovA" min="0.25" max="1" step="0.05" style="accent-color:var(--accent)"><span class="num" id="ovAV" style="font-size:18px;min-width:52px">70 %</span><button type="button" id="ovReset">Fenster zurücksetzen</button></div>
       <p class="help">„Ganz zeigen“ zeigt das komplette Bild, notfalls mit schwarzen Rändern. „Fläche füllen“ schneidet oben und unten ab. In der Vollbild-Ansicht verschwindet die Steuerleiste nach drei Sekunden und kommt zurück, sobald du die Maus bewegst.</p>
     </section>
@@ -847,8 +852,6 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <h3>Straßenfoto-Fahrt (Panoramax)</h3>
       <p class="help" style="margin-top:0">Wählst du oben links in der Ansicht „Straßenfotos“, zeigt das Programm statt Video die Panoramax-Straßenfotos an deiner Position. Sie werden während der Fahrt aus dem Internet geladen.</p>
       <div class="row"><label>Wo es keine Fotos gibt</label><div class="seg" role="group" aria-label="Verhalten bei Lücken"><button type="button" id="svGapMap">Karte zeigen</button><button type="button" id="svGapHold">Letztes Foto stehen lassen</button></div></div>
-      <div class="row"><label>Bei geschlossenen Fenstern bleiben stehen</label><div class="row" style="gap:6px;flex-wrap:wrap"><select id="rest0"></select><select id="rest1"></select><select id="rest2"></select></div></div>
-      <p class="help" style="margin:-4px 0 8px">Mit „Fenster aus“ (Handy, Taste F) verschwinden alle Fenster. Die hier gewählten Werte bleiben klein unten links stehen. Alles auf „–“: dann ist wirklich alles weg.</p>
       <div class="row"><label for="raceBarOn">Fahrerleiste oben</label><input type="checkbox" id="raceBarOn"> <span class="help">zeigt die anderen Fahrer als Punkte mit Bild, ±400 m um dich</span></div>
       <div class="row"><label>Fahrer auf der Karte</label><div class="seg" role="group" aria-label="Fahrer auf der Karte" id="mapRiderSeg"><button type="button" data-mr="avatar">Punkt mit Bild</button><button type="button" data-mr="top">Radfahrer von oben</button><button type="button" data-mr="pin">Plakette</button><button type="button" data-mr="arrow">Pfeil</button><button type="button" data-mr="comic">Figur (bisher)</button></div></div>
       <div class="row"><label for="svRidersOn">Gegner im Straßenfoto</label><input type="checkbox" id="svRidersOn"> <span class="help">andere Fahrer erscheinen als Foto-Fahrer vor dir auf der Straße</span></div>
@@ -1553,12 +1556,12 @@ for (const el of document.querySelectorAll('.ovp')){ // Fenster verschieben (Tit
   head.addEventListener('pointerdown', e => { if (e.target.closest('.ovx')) return; const r = el.getBoundingClientRect(); drag = {dx: e.clientX - r.left, dy: e.clientY - r.top}; head.setPointerCapture(e.pointerId); });
   head.addEventListener('pointermove', e => { if (!drag) return; const st = $('stage').getBoundingClientRect(), c = disp.ov[key];
     c.x = clamp((e.clientX - drag.dx - st.left)/st.width, 0, 1 - c.w); c.y = clamp((e.clientY - drag.dy - st.top)/st.height, 0, 1 - Math.min(c.h, 0.95)); applyPanels(); });
-  const up = () => { if (drag){ drag = null; store.set('disp', disp); } };
+  const up = () => { if (drag){ drag = null; store.set('disp', disp); setTimeout(() => { try { restUpd(true); restCover(); } catch(e){} }, 50); } };
   head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
-  el.querySelector('.ovx').onclick = () => { disp.ov[key].on = false; store.set('disp', disp); applyPanels(); };
+  el.querySelector('.ovx').onclick = () => { disp.ov[key].on = false; store.set('disp', disp); applyPanels(); setTimeout(() => { try { restUpd(true); restCover(); } catch(e){} }, 60); };
   new ResizeObserver(() => { if (layout !== 'l-over' || el.classList.contains('off')) return; clearTimeout(saveT); saveT = setTimeout(() => {
     const st = $('stage').getBoundingClientRect(); if (!st.width) return; const c = disp.ov[key];
-    c.w = clamp(el.offsetWidth/st.width, 0.1, 1); c.h = clamp(el.offsetHeight/st.height, 0.08, 1); store.set('disp', disp); resize(); }, 150); }).observe(el);
+    c.w = clamp(el.offsetWidth/st.width, 0.1, 1); c.h = clamp(el.offsetHeight/st.height, 0.08, 1); store.set('disp', disp); resize(); try { restCover(); } catch(e){} }, 150); }).observe(el);
 }
 let deckT = 0, hintT = 0;
 function showDeck(){ if (layout !== 'l-over') return; const d = document.querySelector('.deck'); d.classList.add('show'); clearTimeout(deckT);
@@ -1996,7 +1999,7 @@ function rdShow(){ const m = disp.rdMode || 'gear'; for (const b of $('rdMode').
 $('rdMode').onclick = ev => { const b = ev.target.closest('[data-m]'); if (!b) return; disp.rdMode = b.dataset.m; store.set('disp', disp); rdShow(); };
 $('rdBack').onclick = () => { $('rideDlg').dataset.nav = 'lib'; $('rideDlg').close(); };
 $('rideDlg').addEventListener('close', () => { const nav = $('rideDlg').dataset.nav; $('rideDlg').dataset.nav = ''; if (nav === 'lib' || !nav) setTimeout(() => { if (!RD.going && !$('setup').open) openLib(); RD.going = false; }, 30); });
-$('rdExtra').onclick = async () => { if (RD.fromSetup){ RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; setupDlg.showModal(); return; }
+$('rdExtra').onclick = async () => { if (RD.fromSetup){ RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; setupExtras(true); setupDlg.showModal(); return; }
   RD.going = true; $('rideDlg').dataset.nav = 'extra'; $('rideDlg').close(); setupFrom = 'ride'; await rideLoad(RD.e, 'extra'); };
 $('rdGo').onclick = async () => {
   const m = disp.rdMode || 'gear', W = clamp(Math.round(+$('rdW').value || 150), 30, 800);
@@ -2007,6 +2010,10 @@ $('rdGo').onclick = async () => {
   if (!$('startCard').hidden || true) showStart(); toast(m === 'watt' ? `Es tritt sich wie ${W} W. Schwerer oder leichter mit ±5 W.` : 'Du schaltest selbst. Gute Fahrt!', 2500);
 };
 var setupFrom = '';
+function setupExtras(on){ // Extras zu einer schon gewählten Strecke: keine Dateiauswahl für die Strecke
+  $('suTitle').textContent = on ? 'Extras zur Strecke' : 'Strecke laden'; $('suIntro').hidden = on; $('suGpxRow').hidden = on; $('useDemo').hidden = on;
+  $('suGpxH').textContent = on ? 'Gewählte Strecke' : 'GPS-Strecke (GPX) oder Tour-Paket (ZIP)';
+  if (on && RD.e){ $('gStatus').textContent = `${RD.e.name} · ${fmt(RD.e.km, 1)} km · ${fmt(RD.e.hm)} Hm`; $('partRow').hidden = false; } }
 function rdViews(){ // Liste: wie zuletzt, gespeicherte Ansichten, Anzeigeprofile, neu anordnen
   const sel = $('rdView'), cur = sel.value; sel.innerHTML = ''; const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); };
   add('last', 'Wie zuletzt');
@@ -2026,7 +2033,7 @@ async function rideLoad(e, how){ // Strecke direkt laden, ohne das Lade-Fenster
   let text = null; try { text = await idbDo(st => st.get('gpx:' + e.key)); } catch(err){}
   if (!text){ toast('Die GPX-Datei dieser Strecke fehlt. Bitte neu laden.', 2500); return false; }
   $('libDlg').dataset.keep = '1'; if ($('libDlg').open) $('libDlg').close(); hideHome();
-  if (how === 'extra'){ $('openSetup').click(); useGpxText(text, e.file || e.name); $('applySetup').textContent = 'Übernehmen ▸'; return true; }
+  if (how === 'extra'){ $('openSetup').click(); useGpxText(text, e.file || e.name); $('applySetup').textContent = 'Übernehmen ▸'; setTimeout(() => setupExtras(true), 0); return true; }
   useGpxText(text, e.file || e.name); pending.part = null;
   const sa = disp.askView; disp.askView = false; setupFrom = 'quiet'; afterSetupWk = how === 'plan' || how === 'wk';
   $('applySetup').click(); disp.askView = sa; setupFrom = '';
@@ -2085,7 +2092,7 @@ const setWatt = w => { wattIn.value = clamp(Math.round(w), 0, 450); $('wattVal')
 wattIn.oninput = () => setWatt(+wattIn.value);
 $('wMinus').onclick = () => setWatt(+wattIn.value - 10); $('wPlus').onclick = () => setWatt(+wattIn.value + 10);
 let toastT = 0;
-function toast(t, ms){ const el = $('toast'); el.textContent = t; el.classList.toggle('long', String(t).length > 34); if (el.showPopover){ try { el.hidePopover(); } catch(e){} try { el.showPopover(); } catch(e){} } el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 700); }
+function toast(t, ms, imp){ const el = $('toast'); el.textContent = t; el.classList.toggle('imp', !!imp); el.classList.toggle('long', String(t).length > 34); if (el.showPopover){ try { el.hidePopover(); } catch(e){} try { el.showPopover(); } catch(e){} } el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms || 700); }
 function showGear(){ $('gearNum').textContent = `${gear+1} / ${COGS.length}`; $('gearRatio').textContent = `${settings.ring} × ${COGS[gear]}`; $('sGear').textContent = gear+1; $('gDown').disabled = gear === 0; $('gUp').disabled = gear === COGS.length-1; }
 function shift(dir){ if (settings.fixW > 0 && !wk && !cool){ settings.fixW = clamp(settings.fixW + (dir > 0 ? 5 : -5), 30, 800); lastErg = null; try { setWatt(settings.fixW); } catch(e){} toast(`${settings.fixW} W`); return; } if (settings.vshift === false){ toast('Kettenschaltung: Du schaltest am Rad'); return; } if (wkErg() != null){ wkAdj(dir > 0 ? 5 : -5); return; } /* im ERG-Training: Schalttasten ändern die Soll-Watt */ const g = clamp(gear + dir, 0, COGS.length-1); if (g === gear) return; gear = g; store.set('gear', gear); showGear(); toast(`Gang ${gear+1}`); lastSim = null; }
 $('gUp').onclick = () => shift(1); $('gDown').onclick = () => shift(-1);
@@ -2874,6 +2881,7 @@ function updateMaps(now){
 // ============ Anzeige einrichten ============
 const dispDlg = $('display');
 function fillDisplay(){
+  try { restFill(); restPosFill(); } catch(e){}
   const opts = id => Object.entries(VALUES).map(([k,o]) => `<option value="${k}" ${k===id?'selected':''}>${esc(o.n)}</option>`).join('');
   $('slots').innerHTML = tileIds.map((id,i) => `<label>Feld ${i+1}<select data-slot="${i}">${opts(id)}</select></label>`).join('');
   document.querySelectorAll('#dCount [data-n]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === tileIds.length));
@@ -2953,7 +2961,15 @@ function arrangeOv(){ // Fenster platzsparend an die Ränder legen, je nachdem w
 $('ovArrange').onclick = arrangeOv;
 function restFill(){ const ids = Object.keys(VALUES).filter(k => k !== 'tacho'), cur = disp.rest || ['speed', 'power'];
   for (let k = 0; k < 3; k++){ const sel = $('rest' + k); sel.innerHTML = '<option value="">–</option>' + ids.map(id => `<option value="${id}">${esc(VALUES[id].n)}</option>`).join(''); sel.value = cur[k] || ''; sel.onchange = () => { disp.rest = [0,1,2].map(j => $('rest' + j).value).filter(Boolean); store.set('disp', disp); restUpd(true); }; } }
-function restUpd(force){ const box = $('restBox'); if (!box) return; const on = !!disp.ovHide && $('home').hidden && (disp.rest || ['speed','power']).length > 0;
+function restPosFill(){ for (const b of $('restPos').children) b.setAttribute('aria-pressed', b.dataset.p === (disp.restPos || 'bl')); }
+$('restPos').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; disp.restPos = b.dataset.p; store.set('disp', disp); restPosFill(); restUpd(true); restCover(); };
+function restCover(){ // liegt ein Fenster über den kleinen Werten? Dann Bescheid geben
+  const box = $('restBox'); box.classList.remove('cov'); if (box.hidden || disp.ovHide) return; const r = box.getBoundingClientRect(); if (!r.width) return;
+  for (const el of document.querySelectorAll('.ovp')){ if (el.classList.contains('off') || !el.offsetWidth) continue; const q = el.getBoundingClientRect();
+    if (q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top){ const n = (el.querySelector('.ovh span') || {}).textContent || 'Ein Fenster';
+      box.classList.add('cov'); toast(`„${n.split(' · ')[0]}“ liegt über deinen kleinen Werten. Fenster verschieben oder den Platz der Werte ändern (Einstellungen → Anzeige → Fenster).`, 4500, true); return; } } }
+function restUpd(force){ const box = $('restBox'); if (!box) return; const valOff = !!disp.ovHide || (layout === 'l-over' && !(disp.ov.values && disp.ov.values.on)); const on = valOff && $('home').hidden && (disp.rest || ['speed','power']).length > 0;
+  box.className = 'restBox p-' + (disp.restPos || 'bl') + (box.classList.contains('cov') ? ' cov' : '');
   box.hidden = !on; if (!on) return; const ids = disp.rest || ['speed', 'power'];
   box.innerHTML = ids.map(id => { const d = VALUES[id]; if (!d) return ''; let r; try { r = d.f(); } catch(e){ r = ['–', '']; } return `<div><small>${esc(d.n)}</small><b>${Array.isArray(r) ? r[0] : r}<i>${Array.isArray(r) ? (r[1] || '') : ''}</i></b></div>`; }).join(''); }
 function applyOvHide(){ $('stage').classList.toggle('ovhide', !!disp.ovHide); $('ovHideBtn').textContent = disp.ovHide ? '◼ Fenster einblenden' : '◻ Fenster ausblenden'; $('ovArrange').hidden = !!disp.ovHide; requestAnimationFrame(resize); }
@@ -4319,7 +4335,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '44';
+const PH_VER = '45';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4483,7 +4499,7 @@ function connWarnFill(el){ if (!el) return; const r = curRider(), needPhone = r 
 $('wkLoadRoute').onclick = () => { wkDlg.close(); afterSetupWk = true; libFrom = 'wk'; openLib(); };
 var afterSetupWk = false;
 var setupApplied = false;
-setupDlg.addEventListener('close', () => { const ok = setupApplied; setupApplied = false; const from = setupFrom; setupFrom = ''; $('applySetup').textContent = 'Weiter ▸';
+setupDlg.addEventListener('close', () => { setupExtras(false); const ok = setupApplied; setupApplied = false; const from = setupFrom; setupFrom = ''; $('applySetup').textContent = 'Weiter ▸';
   if (from === 'ride'){ RD.extras = ok; RD.going = false; if (!ok) RD.extras = false; if (RD.fromSetup) RD.extras = true; setTimeout(() => { openRide(RD.e, true); $('rdExtraInfo').textContent = ok ? '✓ Übernommen: ' + route.name : ''; }, 30); return; }
   if (afterSetupWk){ afterSetupWk = false; openWk(); return; }
   if (!ok) setTimeout(goHomeIfIdle, 30); });
@@ -5519,7 +5535,7 @@ $('svFade').oninput = () => { disp.svFade = +$('svFade').value; store.set('disp'
 $('svHold').oninput = () => { disp.svHold = +$('svHold').value; store.set('disp', disp); fillSvOpts(); };
 $('svQN').onclick = () => { disp.svHQ = false; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
 $('svQH').onclick = () => { disp.svHQ = true; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
-function fillSvOpts(){ for (const b of $('svBackSeg').children) b.setAttribute('aria-pressed', b.dataset.b === (disp.svBack || 'fallback')); for (const b of $('svSrcSeg').children) b.setAttribute('aria-pressed', b.dataset.src === (disp.svSrc || 'pano')); try { restFill(); } catch(e){} for (const b of $('mapRiderSeg').children) b.setAttribute('aria-pressed', b.dataset.mr === (disp.mapRider || 'avatar')); $('mapLbl').checked = disp.mapLbl !== false; $('raceBarOn').checked = disp.raceBar !== false; $('svRidersOn').checked = disp.svRiders !== false; $('svHorizon').value = disp.svHorizon || 0; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon || 0) + ' %'; $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
+function fillSvOpts(){ for (const b of $('svBackSeg').children) b.setAttribute('aria-pressed', b.dataset.b === (disp.svBack || 'fallback')); for (const b of $('svSrcSeg').children) b.setAttribute('aria-pressed', b.dataset.src === (disp.svSrc || 'pano')); try { restFill(); restPosFill(); } catch(e){} for (const b of $('mapRiderSeg').children) b.setAttribute('aria-pressed', b.dataset.mr === (disp.mapRider || 'avatar')); $('mapLbl').checked = disp.mapLbl !== false; $('raceBarOn').checked = disp.raceBar !== false; $('svRidersOn').checked = disp.svRiders !== false; $('svHorizon').value = disp.svHorizon || 0; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon || 0) + ' %'; $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
 $('mapRiderSeg').addEventListener('click', e => { const b = e.target.closest('[data-mr]'); if (!b) return; disp.mapRider = b.dataset.mr; store.set('disp', disp); fillSvOpts(); });
 $('svHorizon').oninput = () => { disp.svHorizon = +$('svHorizon').value; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon) + ' %'; store.set('disp', disp); };
 $('svRidersOn').onchange = () => { disp.svRiders = $('svRidersOn').checked; store.set('disp', disp); };
