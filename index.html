@@ -719,7 +719,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <div class="row"><button type="button" id="findFree">Freie Fotos zur Strecke suchen</button><button type="button" id="openMgr">Bilder verwalten</button><button type="button" id="savePack" disabled>Tour-Paket speichern (ZIP mit GPX und Bildern)</button><button type="button" id="loadPack">Tour-Paket laden</button><input type="file" id="fPack" accept=".zip,application/zip" hidden></div>
     </section>
     <div class="actions">
-      <button type="button" id="useDemo">Beispielstrecke fahren</button>
+      <button type="button" id="useDemo" hidden>Beispielstrecke fahren</button>
       <button type="button" id="cancelSetup">Abbrechen</button>
       <button type="button" class="primary" id="applySetup" disabled>Weiter ▸</button>
     </div>
@@ -827,21 +827,26 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <p class="help">Die Gegner fahren in ihren eigenen Farben. Deine Bestzeit fährt als blasser Geist in deinem Trikot mit.</p>
     </section>
     <section>
-      <h3>Ansicht mit Video</h3>
-      <div class="row"><span>Leiste</span><div class="seg" role="group" aria-label="Seite der Leiste" id="sSide"><button type="button" data-v="r">rechts</button><button type="button" data-v="l">links</button></div></div>
-      <div class="row"><span>Video</span><div class="seg" role="group" aria-label="Videodarstellung" id="vFit"><button type="button" data-v="contain">ganz zeigen</button><button type="button" data-v="cover">Fläche füllen</button></div></div>
+      <h3>Fenster</h3>
+      <div class="row" hidden><span>Leiste</span><div class="seg" role="group" aria-label="Seite der Leiste" id="sSide"><button type="button" data-v="r">rechts</button><button type="button" data-v="l">links</button></div></div>
+      <div class="row"><span>Streckenvideo</span><div class="seg" role="group" aria-label="Videodarstellung" id="vFit"><button type="button" data-v="contain">ganz zeigen</button><button type="button" data-v="cover">Fläche füllen</button></div></div>
       <div class="row"><span>Fenster</span>
         <label class="chk"><input type="checkbox" data-ov="values"> Werte</label><label class="chk"><input type="checkbox" data-ov="prof"> Höhenprofil</label><label class="chk"><input type="checkbox" data-ov="map"> Karte</label><label class="chk"><input type="checkbox" data-ov="rank"> Rangliste</label></div>
       <div class="row"><span>Ist das Werte-Fenster zu,<br>bleiben klein stehen</span><div class="row" style="gap:6px;flex-wrap:wrap"><select id="rest0"></select><select id="rest1"></select><select id="rest2"></select></div></div>
       <div class="row"><span>… und zwar</span><div class="seg" role="group" aria-label="Platz der kleinen Werte" id="restPos"><button type="button" data-p="tl">oben links</button><button type="button" data-p="tc">oben Mitte</button><button type="button" data-p="bl">unten links</button><button type="button" data-p="bc">unten Mitte</button><button type="button" data-p="br">unten rechts</button></div></div>
       <p class="help" style="margin:-4px 0 8px">Gilt, wenn du das Werte-Fenster mit × schließt oder alle Fenster ausblendest (Handy, Taste F), egal ob Video, Karte oder Straßenfotos. Alles auf „–“: dann ist wirklich alles weg.</p>
-      <div class="row"><label for="ovA">Deckkraft der Fenster</label><input type="range" id="ovA" min="0.25" max="1" step="0.05" style="accent-color:var(--accent)"><span class="num" id="ovAV" style="font-size:18px;min-width:52px">70 %</span><button type="button" id="ovReset">Fenster zurücksetzen</button></div>
-      <p class="help">„Ganz zeigen“ zeigt das komplette Bild, notfalls mit schwarzen Rändern. „Fläche füllen“ schneidet oben und unten ab. In der Vollbild-Ansicht verschwindet die Steuerleiste nach drei Sekunden und kommt zurück, sobald du die Maus bewegst.</p>
+      <div class="row"><label for="ovA">Fenster durchsichtig</label><input type="range" id="ovA" min="0.25" max="1" step="0.05" style="accent-color:var(--accent)"><span class="num" id="ovAV" style="font-size:18px;min-width:52px">70 %</span><button type="button" id="ovReset">Fenster zurücksetzen</button></div>
+      <p class="help">Fenster durchsichtig: Bei 100 % sind die Fenster dunkel und undurchsichtig, darunter scheinen Video, Karte oder Straßenfoto immer mehr durch. Streckenvideo (nur wenn du ein Video zur Strecke geladen hast): „ganz zeigen“ zeigt das komplette Bild, notfalls mit schwarzen Rändern, „Fläche füllen“ schneidet oben und unten ab.</p>
     </section>
     <section>
-      <h3>Darstellung</h3>
-      <div class="row"><label>Fahrer in Profil und Karte</label><div class="seg" role="group" aria-label="Fahrerdarstellung"><button type="button" id="figDot">Markierung</button><button type="button" id="figComic">Radfahrer-Figur</button></div></div>
-      <div class="row"><label>Beispielstrecke</label><div class="seg" role="group" aria-label="Beispielstrecke"><button type="button" id="demoPhoto">Fotofahrt</button><button type="button" id="demoWorld">Gezeichnete Welt</button></div></div>
+      <h3>Mitfahrer</h3>
+      <div class="row"><label>Gegen wen?</label><span id="setRiv" style="flex:1;min-width:180px"></span><button type="button" id="setRivBtn">Gegner und Fahrerfeld wählen …</button></div>
+      <div class="row"><label>Fahrer in Höhenprofil und Karte</label><div class="seg" role="group" aria-label="Fahrerdarstellung"><button type="button" id="figDot">Markierung</button><button type="button" id="figComic">Radfahrer-Figur</button></div></div>
+      <div class="row" hidden><label>Beispielstrecke</label><div class="seg" role="group" aria-label="Beispielstrecke"><button type="button" id="demoPhoto">Fotofahrt</button><button type="button" id="demoWorld">Gezeichnete Welt</button></div></div>
+      <div class="row"><label for="raceBarOn">Fahrerleiste unten</label><input type="checkbox" id="raceBarOn"> <span class="help">zeigt die anderen Fahrer als Punkte mit Bild, ±400 m um dich</span></div>
+      <div class="row"><label for="rCardsOn">Fahrerkarten darüber</label><input type="checkbox" id="rCardsOn"> <span class="help">die 5 nächsten Fahrer als Karte mit Bild, W/kg und Abstand</span></div>
+      <div class="row"><label>Fahrer auf der Karte</label><div class="seg" role="group" aria-label="Fahrer auf der Karte" id="mapRiderSeg"><button type="button" data-mr="avatar">Punkt mit Bild</button><button type="button" data-mr="top">Radfahrer von oben</button><button type="button" data-mr="pin">Plakette</button><button type="button" data-mr="arrow">Pfeil</button><button type="button" data-mr="comic">Figur (bisher)</button></div></div>
+      <p class="help">Gilt überall: bei Video, Karte und Straßenfotos. Unterwegs stellst du die Gegner vor dem Losfahren in „Fahrt vorbereiten“ ein.</p>
     </section>
     <section>
       <h3>Bilder unterwegs</h3>
@@ -856,10 +861,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <h3>Straßenfoto-Fahrt (Panoramax)</h3>
       <p class="help" style="margin-top:0">Wählst du oben links in der Ansicht „Straßenfotos“, zeigt das Programm statt Video die Panoramax-Straßenfotos an deiner Position. Sie werden während der Fahrt aus dem Internet geladen.</p>
       <div class="row"><label>Wo es keine Fotos gibt</label><div class="seg" role="group" aria-label="Verhalten bei Lücken"><button type="button" id="svGapMap">Karte zeigen</button><button type="button" id="svGapHold">Letztes Foto stehen lassen</button></div></div>
-      <div class="row"><label for="raceBarOn">Fahrerleiste unten</label><input type="checkbox" id="raceBarOn"> <span class="help">zeigt die anderen Fahrer als Punkte mit Bild, ±400 m um dich</span></div>
-      <div class="row"><label for="rCardsOn">Fahrerkarten darüber</label><input type="checkbox" id="rCardsOn"> <span class="help">die 5 nächsten Fahrer als Karte mit Bild, W/kg und Abstand</span></div>
-      <div class="row"><label>Fahrer auf der Karte</label><div class="seg" role="group" aria-label="Fahrer auf der Karte" id="mapRiderSeg"><button type="button" data-mr="avatar">Punkt mit Bild</button><button type="button" data-mr="top">Radfahrer von oben</button><button type="button" data-mr="pin">Plakette</button><button type="button" data-mr="arrow">Pfeil</button><button type="button" data-mr="comic">Figur (bisher)</button></div></div>
-      <div class="row"><label for="svHorizon">Fahrer im Foto höher/tiefer</label><input type="range" id="svHorizon" min="-25" max="25" step="1" style="width:160px"> <span class="help" id="svHorizonV"></span></div>
+      <div class="row" hidden><label for="svHorizon">Fahrer im Foto höher/tiefer</label><input type="range" id="svHorizon" min="-25" max="25" step="1" style="width:160px"> <span class="help" id="svHorizonV"></span></div>
       <div class="row"><label for="mapLbl">Namen und Abstand</label><input type="checkbox" id="mapLbl"> <span class="help">zeigt bei den anderen Fahrern z. B. „Hobbyfahrer ▲35 m“</span></div>
       <div class="row"><label>Straßenbilder</label><div class="seg" role="group" aria-label="Straßenbilder" id="svSrcSeg"><button type="button" data-src="pano">Nur Straßenfotos (Panoramax)</button><button type="button" data-src="mix">Gemischt mit meinen Fotos</button><button type="button" data-src="own">Nur meine Fotos</button></div></div>
       <div class="row"><label>Aufnahmen in Gegenrichtung</label><div class="seg" role="group" aria-label="Gegenrichtung" id="svBackSeg"><button type="button" data-b="fallback">Nehmen, wenn sonst nichts da ist</button><button type="button" data-b="never">Nie zeigen</button></div></div>
@@ -874,6 +876,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     </section>
     <section>
       <h3>Mini-Fenster</h3>
+      <p class="help" style="margin-top:0">Wofür? Wenn du nebenbei in einem anderen Programm etwas schaust, z. B. Netflix im Browser. Das Mini-Fenster zeigt deine Werte klein und bleibt über allen anderen Programmen sichtbar. Öffnen: während einer Fahrt über ☰ Menü → auf der Startseite „Mini-Fenster“, im Training oben „Mini-Fenster“. Ohne Fahrt braucht man es nicht.</p>
       <label class="chk"><input type="checkbox" id="pipProf"> Höhenprofil im Mini-Fenster unter den Kacheln zeigen</label>
       <p class="help">Das Mini-Fenster öffnet sich passend zur Zahl der Kacheln. Ziehst du es größer oder kleiner, passen sich Kacheln und Schrift an.</p>
     </section>
@@ -936,7 +939,7 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
   <div class="hin">
     <h1>RIDE <span style="color:#e8572a">EUROPE</span> <small id="hVer" style="display:inline;font-size:13px;margin-left:8px"></small><small>Echte Strecken, Straßenfotos und Trainings auf deinem Smart-Trainer</small></h1>
     <div class="hride" id="hRide" hidden><div><b id="hRideT"></b><span id="hRideS"></span></div>
-      <button type="button" class="primary" id="hRideGo">▶ Weiterfahren</button><button type="button" id="hRideEnd">⏹ Fahrt beenden</button><button type="button" id="hRidePip">🗗 Mini-Fenster</button><button type="button" id="hRideFs">⛶ Vollbild</button></div>
+      <button type="button" class="primary" id="hRideGo">▶ Weiterfahren</button><button type="button" id="hRideEnd">⏹ Fahrt beenden</button><button type="button" id="hRidePip" title="Werte klein über anderen Programmen, z. B. über Netflix im Browser">Mini-Fenster</button><button type="button" id="hRideFs">⛶ Vollbild</button></div>
     <div class="htiles" id="hTiles">
       <button type="button" class="htile" id="tTrainer"><i>🔌</i><b>Trainer &amp; Steuerung</b><span id="tTrainerS"></span><small>Trainer verbinden · Presenter, Handy oder Kettenschaltung</small></button>
       <button type="button" class="htile" id="tRider"><i>🚴</i><b>Fahrer &amp; Rad</b><span id="tRiderS"></span><small>Profil, Gewicht, Rad am Trainer, Profilbild</small></button>
@@ -1561,7 +1564,7 @@ function applyPanels(){
     if (id === 'tbx') applyPanels.tb = k; keep.push(k); }
   let rb = null; if ($('stage').classList.contains('hasRace') && st.width){ const r = $('raceBar').getBoundingClientRect(), top = r.top - (disp.rCards === false ? 0 : 92) - 6; rb = {l: (r.left - st.left)/st.width, r: (r.right - st.left)/st.width, t: (top - st.top)/st.height}; }
   for (const el of document.querySelectorAll('.ovp')){ const c0 = disp.ov[el.dataset.p] || OV_DEFAULT[el.dataset.p], c = Object.assign({}, c0);
-    for (const k of keep) if (c.x < k.r && c.x + c.w > k.l && c.y < k.b){ const bot = c.y + c.h; c.y = k.b; c.h = Math.max(0.08, bot - c.y); }
+    for (const k of keep) if (c.x < k.r && c.x + c.w > k.l && c.y < k.b){ c.y = k.b; c.h = Math.max(0.08, Math.min(c.h, 0.98 - c.y)); } // unter die Leiste schieben, Größe behalten
     if (rb && c.x < rb.r && c.x + c.w > rb.l && c.y + c.h > rb.t){ if (c.y < rb.t - 0.1) c.h = rb.t - c.y; else c.y = Math.max(0.02, rb.t - c.h); } // Fahrerleiste unten frei lassen
     el.style.left = c.x*100 + '%'; el.style.top = c.y*100 + '%'; el.style.width = c.w*100 + '%'; el.style.height = c.h*100 + '%'; el.classList.toggle('off', !c.on); }
 }
@@ -1809,7 +1812,7 @@ function rivalSpeedAt(r, d){ const [i] = idx(d); const dt = r.T[i+1]-r.T[i]; ret
 const mainGap = () => rivals.main ? elapsed - rivalTimeAt(rivals.main, dist) : null; // positiv = du liegst zurück
 
 const rivDlg = $('rivals');
-rivDlg.addEventListener('close', () => { if (rivFrom !== 'ride') return; rivFrom = ''; setTimeout(() => { if (!document.querySelector('dialog[open]')) openRide(RD.e, true); }, 30); });
+rivDlg.addEventListener('close', () => { if (rivFrom === 'set'){ rivFrom = ''; setTimeout(() => openSettings('anzeige'), 30); return; } if (rivFrom !== 'ride') return; rivFrom = ''; setTimeout(() => { if (!document.querySelector('dialog[open]')) openRide(RD.e, true); }, 30); });
 function chk(id, label, checked, color, extra=''){ return `<label class="chk"><input type="checkbox" data-id="${esc(id)}" ${checked?'checked':''}> <span>${esc(label)} ${extra}</span>${color?`<span class="dot" style="background:${color}"></span>`:''}</label>`; }
 function fillRivalDlg(){
   const rides = ridesOf(route.key);
@@ -1889,10 +1892,12 @@ function gpxType(text, name){ const t = ((text.match(/<type>([^<]{1,40})<\/type>
   if (/mtb|mountain/i.test(t)) return 'MTB'; if (/gravel/i.test(t)) return 'Gravel'; if (/racebike|road|rennrad|roadbike/i.test(t)) return 'Rennrad'; return ''; }
 function routeLine(r){ const g = r.geo, out = [], n = Math.min(120, r.m), stp = (r.m - 1)/(n - 1); for (let k = 0; k < n; k++){ const i = Math.round(k*stp); out.push([+(g.lon0 + r.X[i]/g.kx).toFixed(5), +(g.lat0 + r.Y[i]/110540).toFixed(5)]); } return out; }
 async function libSaveRoute(r, gpxText, gpxName, opts = {}){
-  if (!r || !gpxText || !r.geo) return null; const meta = libMeta(); let e = meta.find(x => x.key === r.key), isNew = !e;
-  if (!e){ e = {key: r.key, added: new Date().toISOString()}; meta.push(e); }
+  if (!r || !gpxText || !r.geo) return null; const meta = libMeta(); let e = meta.find(x => x.key === r.key);
   const line = routeLine(r);
-  Object.assign(e, {name: r.name.replace(/ \(km .*\)$/, ''), file: gpxName || e.file || '', km: +(r.total/1000).toFixed(1), hm: Math.round(r.gain), top: Math.round(r.emax || 0), lat: line[0][1], lon: line[0][0], line, type: e.type || gpxType(gpxText, gpxName || r.name)});
+  if (!e){ e = meta.find(x => libSame(x, line, r.total/1000)); if (e){ r.key = e.key; if (route === r) try { SV.key = null; } catch(err){} } } // gleiche Strecke unter anderem Namen: nicht doppelt speichern
+  const isNew = !e;
+  if (!e){ e = {key: r.key, added: new Date().toISOString()}; meta.push(e); }
+  Object.assign(e, {name: e.name || r.name.replace(/ \(km .*\)$/, ''), file: gpxName || e.file || '', km: +(r.total/1000).toFixed(1), hm: Math.round(r.gain), top: Math.round(r.emax || 0), lat: line[0][1], lon: line[0][0], line, type: e.type || gpxType(gpxText, gpxName || r.name)});
   if (!opts.imported) Object.assign(e, {used: new Date().toISOString(), video: pending.videoURL ? (pending.file || 'Video') : (e.video || '')});
   store.set('lib', meta);
   try { await idbDo(st => st.put(gpxText, 'gpx:' + r.key), true); } catch(err){}
@@ -1901,6 +1906,16 @@ async function libSaveRoute(r, gpxText, gpxName, opts = {}){
   return {e, isNew};
 }
 const libSave = (r, t, n) => libSaveRoute(r, t, n);
+function libSame(x, line, km){ // gleiche Strecke? Länge fast gleich, Start und Ziel jeweils weniger als 150 m auseinander
+  if (!x.line || !x.line.length || !line.length || Math.abs((x.km || 0) - km) > Math.max(0.2, km*0.01)) return false;
+  const dm = (a, b) => Math.hypot((a[0]-b[0])*Math.cos(a[1]*Math.PI/180), a[1]-b[1])*111320;
+  return dm(x.line[0], line[0]) < 150 && dm(x.line[x.line.length-1], line[line.length-1]) < 150; }
+(function libDedupe(){ try { const meta = libMeta(), keep = []; let n = 0;
+  for (const e of meta.slice().sort((a, b) => (a.added || '') < (b.added || '') ? -1 : 1)){ const k = keep.find(x => x.line && e.line && libSame(x, e.line, e.km));
+    if (!k){ keep.push(e); continue; } n++; // Fahrten der doppelten Strecke übernehmen
+    for (const key of Object.keys(localStorage)) if (key.startsWith('rt-rides:') && key.endsWith(e.key)){ const ns = key.slice(9, key.length - e.key.length), a = store.get('rides:'+ns+e.key, []), b = store.get('rides:'+ns+k.key, []); store.set('rides:'+ns+k.key, b.concat(a)); localStorage.removeItem(key); }
+    if (!k.svRide && e.svRide) Object.assign(k, {svRide: e.svRide, svRideKm: e.svRideKm}); if (!k.type && e.type) k.type = e.type; }
+  if (n){ store.set('lib', meta.filter(e => keep.includes(e))); console.log('Doppelte Strecken zusammengeführt:', n); } } catch(e){} })();
 async function libGeocode(key){ const e0 = libMeta().find(x => x.key === key); if (!e0 || e0.lat == null) return;
   try { const q = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=5&accept-language=de&lat=${e0.lat.toFixed(4)}&lon=${e0.lon.toFixed(4)}`); const j = await q.json();
     const m2 = libMeta(), e2 = m2.find(x => x.key === key); if (e2 && j.address){ e2.country = j.address.country || ''; e2.region = j.address.state || j.address.region || j.address.county || ''; store.set('lib', m2); if ($('libDlg').open) libRender(); } } catch(err){} }
@@ -2047,6 +2062,8 @@ $('rdPrev').onclick = async () => { // Strecke laden, dann Vorschau; Schließen 
   if (!(RD.extras && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]))){ const ok = await rideLoad(RD.e, 'quiet'); if (!ok){ openRide(RD.e, true); return; } RD.extras = true; }
   prevFrom = 'ride'; startPreview(); };
 var prevFrom = '', rivFrom = '';
+function setRivFill(){ const n = $('rivalName').textContent; $('setRiv').textContent = n === 'Freie Fahrt' ? 'Niemand – du fährst allein' : n; }
+$('setRivBtn').onclick = () => { rivFrom = 'set'; $('settings').close(); $('openRivals').click(); };
 function rdRivFill(){ const same = RD.e && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]); let n = $('rivalName').textContent;
   { const p = n.split(', '), f = p.filter(x => /^Feld \d/.test(x)); if (f.length > 1){ const w = f.map(x => (x.match(/\(([\d,]+) W\/kg\)/) || [])[1]).filter(Boolean); n = p.filter(x => !/^Feld \d/.test(x)).concat(`Fahrerfeld mit ${f.length} Fahrern (${w[0]} bis ${w[w.length-1]} W/kg)`).join(', '); } }
   $('rdRiv').textContent = same ? (n === 'Freie Fahrt' ? 'Niemand – du fährst allein' : n) : (n === 'Freie Fahrt' ? 'Niemand – du fährst allein' : 'Wie zuletzt: ' + n); }
@@ -2058,7 +2075,7 @@ async function rideLoad(e, how){ // Strecke direkt laden, ohne das Lade-Fenster
   if (!text){ toast('Die GPX-Datei dieser Strecke fehlt. Bitte neu laden.', 2500); return false; }
   $('libDlg').dataset.keep = '1'; if ($('libDlg').open) $('libDlg').close(); hideHome();
   if (how === 'extra'){ $('openSetup').click(); useGpxText(text, e.file || e.name); $('applySetup').textContent = 'Übernehmen ▸'; setTimeout(() => setupExtras(true), 0); return true; }
-  useGpxText(text, e.file || e.name); pending.part = null;
+  useGpxText(text, e.name || e.file); pending.part = null;
   const sa = disp.askView; disp.askView = false; setupFrom = 'quiet'; afterSetupWk = how === 'plan' || how === 'wk';
   $('applySetup').click(); disp.askView = sa; setupFrom = '';
   if (how === 'wk'){ afterSetupWk = false; openWk(); }
@@ -2331,16 +2348,17 @@ if (![4,6,9,12].includes(tileIds.length)) tileIds = TILE_DEFAULT.slice();
 const tilesEl = $('tiles'); let tileEls = [], pickIdx = 0, dragIdx = -1;
 // Werte-Fenster so groß machen, dass alle gewählten Werte gut lesbar Platz haben
 var lastTileN = null;
-function valGrid(){ const n = tileIds.reduce((a, id) => a + (VALUES[id] && VALUES[id].wide ? 2 : 1), 0), cols = n <= 4 ? 2 : 3; return {n, cols, rows: Math.ceil(n/cols)}; }
-function valMinPx(){ const g = valGrid(), banner = $('dtop') && $('dtop').offsetHeight || 40; return {w: g.cols*92 + 24, h: 36 + banner + g.rows*54}; } // darunter wird es unleserlich
-function valEnsure(){ // Fenster nie kleiner als nötig; zu klein gespeicherte (alte) Werte werden vergrößert
+function valGrid(){ const n0 = tileIds.filter(id => !(VALUES[id] && VALUES[id].wide)).length, k = tileIds.length - n0, cols = n0 <= 4 ? 2 : 3; return {n: tileIds.length, cols, rows: Math.ceil(n0/cols) + k}; }
+function valMinPx(){ const g = valGrid(), banner = $('dtop') && $('dtop').offsetHeight || 40; return {w: g.cols*112 + 24, h: 40 + banner + g.rows*74}; } // darunter wird es unleserlich
+function valEnsure(comfy){ // Fenster nie kleiner als nötig; zu klein gespeicherte (alte) Werte werden vergrößert
   if (layout !== 'l-over') return; const st = $('stage'), H = st.clientHeight, W = st.clientWidth; if (!H || !W) return; const el = $('ovValues'), m = valMinPx();
   el.style.minWidth = m.w + 'px'; el.style.minHeight = m.h + 'px'; const v = disp.ov.values; if (!v) return;
-  if (v.w*W < m.w - 2 || v.h*H < m.h - 2) fitValuesWin(); }
+  const g = valGrid(), cw = g.cols*150, ch = 50 + ($('dtop') && $('dtop').offsetHeight || 40) + g.rows*88; // comfy: in der Vorschau gut lesbar
+  if (v.w*W < m.w - 2 || v.h*H < m.h - 2 || (comfy && (v.w*W < cw*0.9 || v.h*H < ch*0.9))) fitValuesWin(); }
 function fitValuesWin(){
   if (layout !== 'l-over') return; const st = $('stage'), H = st.clientHeight || innerHeight, W = st.clientWidth || innerWidth; if (!H) return;
   const {cols, rows} = valGrid(), v = disp.ov.values || (disp.ov.values = Object.assign({}, OV_DEFAULT.values)), banner = $('dtop') && $('dtop').offsetHeight || 40;
-  $('ovValues').style.minWidth = (cols*92 + 24) + 'px'; $('ovValues').style.minHeight = (36 + banner + rows*54) + 'px';
+  $('ovValues').style.minWidth = (cols*112 + 24) + 'px'; $('ovValues').style.minHeight = (40 + banner + rows*74) + 'px';
   v.h = clamp((44 + banner + rows*92)/H, .2, .94); v.w = clamp((cols*160 + 30)/W, .12, .6); if (v.x + v.w > .99) v.x = Math.max(.01, .99 - v.w); if (v.y + v.h > .98) v.y = Math.max(.01, .98 - v.h);
   const m = disp.ov.map; if (m && m.on && m.x < v.x + v.w && m.x + m.w > v.x && m.y < v.y + v.h && m.y + m.h > v.y){ m.y = Math.min(.82, v.y + v.h + .01); m.h = Math.max(.15, .98 - m.y); }
   saveDisp(); applyPanels();
@@ -2931,6 +2949,7 @@ function updateMaps(now){
 // ============ Anzeige einrichten ============
 const dispDlg = $('display');
 function fillDisplay(){
+  try { setRivFill(); } catch(e){}
   try { restFill(); restPosFill(); } catch(e){}
   const opts = id => Object.entries(VALUES).map(([k,o]) => `<option value="${k}" ${k===id?'selected':''}>${esc(o.n)}</option>`).join('');
   $('slots').innerHTML = tileIds.map((id,i) => `<label>Feld ${i+1}<select data-slot="${i}">${opts(id)}</select></label>`).join('');
@@ -2987,11 +3006,14 @@ function fitOvTiles(){ // Werte-Fenster: Spaltenzahl so wählen, dass die Zahlen
   if (layout !== 'l-over'){ if (tilesEl.dataset.fit){ tilesEl.style.gridTemplateColumns = ''; tileEls.forEach(t => t.el.style.gridColumn = ''); delete tilesEl.dataset.fit; } return; }
   const W = tilesEl.clientWidth, H = tilesEl.clientHeight; if (!W || !H) return;
   let best = 1, bf = 0;
-  for (let c = 1; c <= 6; c++){ const n = tileIds.reduce((a, id) => a + (VALUES[id].wide ? Math.min(2, c) : 1), 0), r = Math.ceil(n/c), th = (H - 6*(r-1))/r, tw = (W - 6*(c-1))/c, f = Math.min(th*0.5, tw*0.2); if (f > bf + 0.5){ bf = f; best = c; } }
+  const n0 = tileIds.filter(id => !VALUES[id].wide).length, k = tileIds.length - n0; // breite Felder (Steigung voraus …) bekommen eine eigene ganze Zeile
+  for (let c = 1; c <= 6; c++){ if (c > Math.max(1, n0)) break; const r = Math.ceil(n0/c) + k, th = (H - 6*(r-1))/r, tw = (W - 6*(c-1))/c; let f = Math.min(th*0.5, tw*0.2); if (f > bf + 0.2){ bf = f; best = c; } }
   tilesEl.style.gridTemplateColumns = `repeat(${best}, minmax(0,1fr))`; tilesEl.dataset.fit = 1;
-  tileEls.forEach((t, i) => t.el.style.gridColumn = VALUES[tileIds[i]].wide ? `span ${Math.min(2, best)}` : '');
+  const rest = n0 % best, lastN = tileIds.reduce((a, id, i) => VALUES[id].wide ? a : i, -1); // unvollständige Zeile: letztes Feld wird breiter, damit kein Loch bleibt
+  tileEls.forEach((t, i) => { const w = VALUES[tileIds[i]].wide; t.el.style.gridColumn = w ? '1 / -1' : (rest && i === lastN ? `span ${best - rest + 1}` : ''); t.el.style.order = w ? 1 : ''; });
 }
 addEventListener('resize', () => { try { if (layout === 'l-over'){ applyPanels(); valEnsure(); } } catch(e){} });
+try { let fT = 0; new ResizeObserver(() => { cancelAnimationFrame(fT); fT = requestAnimationFrame(() => { try { fitOvTiles(); } catch(e){} }); }).observe(tilesEl); } catch(e){}
 setTimeout(() => { try { valEnsure(); } catch(e){} }, 900);
 function arrangeOv(){ // Fenster platzsparend an die Ränder legen, je nachdem welche an sind
   const o = disp.ov, on = k => o[k] && o[k].on, right = on('values') || on('map');
@@ -4385,7 +4407,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '48';
+const PH_VER = '49';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4536,7 +4558,7 @@ $('wkOpenGo').onclick = () => {
   if (bg === 'route'){
     if (!realRoute()){ wkDlg.close(); afterSetupWk = true; libFrom = 'wk'; toast('Wähle zuerst die Strecke.', 2500); hideHome(); openLib(); return; }
     settings.fixW = watt ? W : 0; if (watt) try { setWatt(W); } catch(e){} lastErg = null; lastSim = null;
-    wkDlg.close(); hideHome(); showStart(); toast(watt ? `Offen fahren: Trainer hält ${W} W, ändern mit ±5 W` : 'Offen fahren: Du schaltest selbst', 2500); return;
+    wkDlg.close(); hideHome(); showStart(); toast(watt ? `Es tritt sich wie ${W} W. Schwerer oder leichter mit ±5 W.` : 'Du schaltest selbst. Gute Fahrt!', 2500); return;
   }
   disp.wkMode = watt ? 'erg' : 'gear'; store.set('disp', disp); settings.fixW = 0;
   startWk({name: watt ? `Frei mit ${W} W` : 'Offen fahren', steps: [{min: 600, w: W}]});
@@ -4782,7 +4804,7 @@ let prevHome = false;
 let prevHid = [];
 $('setPreview').onclick = () => { prevFrom = ''; prevHome = !$('home').hidden; setDlg.close(); startPreview(); };
 function startPreview(){ $('home').hidden = true; $('prevBar').hidden = false; $('prevClose').textContent = prevFrom === 'ride' ? '◂ Zurück zur Fahrt-Vorbereitung' : '◂ Vorschau schließen';
-  prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); setTimeout(valEnsure, 60); document.body.classList.toggle('noGeo', !(route && route.geo));
+  prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); setTimeout(() => valEnsure(true), 80); document.body.classList.toggle('noGeo', !(route && route.geo));
   try { setLayout(layout); applyPanels(); } catch(e){} requestAnimationFrame(resize); };
 function dispSnap(){ return {tiles: tileIds.slice(), ov: JSON.parse(JSON.stringify(disp.ov || {})), ovA: disp.ovA, ovHide: !!disp.ovHide}; }
 $('prevSave').onclick = () => { const n = $('prevName').value.trim().slice(0,30); if (!n){ $('prevName').focus(); toast('Bitte erst einen Namen eingeben'); return; }
@@ -5225,7 +5247,7 @@ $('tRider').onclick = () => $('pnRider').showModal();
 $('tDisplay').onclick = () => openSettings('anzeige');
 $('tRoutes').onclick = () => { hideHome(); libFrom = 'home'; openLib(); };
 var wkFrom = '';
-$('tTrain').onclick = () => { wkFrom = realRoute() ? '' : 'home'; hideHome(); openWk(); };
+$('tTrain').onclick = () => { wkFrom = realRoute() ? '' : 'home'; openWk(); }; // Startseite bleibt dahinter
 $('tLog').onclick = () => openLog();
 $('hAllSet').onclick = () => openSettings('anzeige');
 setInterval(() => { if ($('pnTrainer').open) pnTrainerFill(); if (!$('home').hidden) homeTiles(); }, 1000);
