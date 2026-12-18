@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test: 3D-Fahrer auf der Karte</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+html,body{margin:0;height:100%;background:#111;font:15px/1.4 system-ui,sans-serif}#map{position:fixed;inset:0}
+.bar{position:fixed;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:5}
+.bar button,.bar select{font:inherit;padding:8px 12px;border:0;border-radius:8px;background:rgba(20,20,20,.82);color:#fff;cursor:pointer}
+.bar button[aria-pressed=true]{background:#e4572e}
+.lbl{background:rgba(15,15,15,.82);color:#fff;padding:2px 7px;border-radius:6px;font-size:13px;white-space:nowrap;border-left:4px solid var(--c);pointer-events:none}
+.lbl b{font-weight:600}.note{position:fixed;bottom:8px;left:10px;color:#fff;background:rgba(0,0,0,.6);padding:4px 8px;border-radius:6px;font-size:12px;z-index:5}
+</style></head><body>
+<div id="map"></div>
+<div class="bar"><button data-v="chase" aria-pressed="true">Mitfahren</button><button data-v="side">Seitlich</button><button data-v="over">Übersicht</button><button data-v="free">Frei bewegen</button>
+<select id="sz"><option value="1">Echte Größe</option><option value="3" selected>Fahrer 3× größer</option><option value="6">Fahrer 6× größer</option></select><button id="pause">Pause</button></div>
+<div class="note">Test · Testroute 1 (Freiburg) · Satellit: Esri · Gelände: AWS Terrain Tiles · Mitfahrer sind Beispiele</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const ROUTE = [[7.844685,47.983438,326.0],[7.84444,47.983308,326.0],[7.844495,47.983197,326.0],[7.844567,47.983085,326.0],[7.844652,47.982985,326.0],[7.844698,47.98286,326.0],[7.844737,47.982743,326.0],[7.84475,47.982652,326.0],[7.84478,47.98255,326.5],[7.844828,47.982413,327.1],[7.84486,47.98229,327.6],[7.844892,47.982177,328.2],[7.844905,47.98207,328.7],[7.844952,47.981943,329.2],[7.845022,47.981822,329.8],[7.845077,47.981723,330.3],[7.845135,47.981612,330.8],[7.84522,47.981502,331.4],[7.845293,47.981385,332.0],[7.845382,47.981275,332.5],[7.845465,47.98116,333.1],[7.84555,47.981063,333.6],[7.845647,47.98095,334.2],[7.845742,47.980852,334.5],[7.845847,47.980743,334.8],[7.84596,47.98065,335.1],[7.846083,47.980548,335.4],[7.846205,47.980447,335.8],[7.846337,47.980358,336.1],[7.846473,47.980282,336.4],[7.846602,47.980198,336.7],[7.84672,47.980113,337.0],[7.846847,47.980023,337.3],[7.846978,47.97994,337.6],[7.847087,47.979853,337.9],[7.847198,47.979768,338.2],[7.847318,47.979692,338.5],[7.84744,47.97962,338.7],[7.84757,47.979543,338.9],[7.847677,47.979452,339.1],[7.847737,47.979347,339.3],[7.847755,47.979242,339.5],[7.847757,47.97913,339.7],[7.847758,47.97901,339.9],[7.847763,47.978892,340.2],[7.847752,47.978775,340.4],[7.847745,47.978657,340.6],[7.847743,47.978547,340.8],[7.847743,47.978442,341.0],[7.847747,47.978335,341.1],[7.847748,47.97822,341.4],[7.84776,47.978102,341.6],[7.847768,47.977982,341.8],[7.847768,47.977852,342.2],[7.847768,47.977725,342.7],[7.84777,47.977602,343.1],[7.84778,47.977485,343.6],[7.847772,47.97736,344.1],[7.84777,47.977233,344.6],[7.847753,47.977112,345.0],[7.847728,47.976993,345.5],[7.847698,47.976882,345.9],[7.84768,47.976763,346.4],[7.847673,47.976635,346.9],[7.847647,47.976515,347.4],[7.847622,47.976387,347.9],[7.847598,47.976247,348.4],[7.847567,47.976127,348.9],[7.847558,47.976005,349.1],[7.847543,47.975885,349.3],[7.847517,47.975762,349.5],[7.8475,47.975645,349.6],[7.847482,47.975522,349.8],[7.847465,47.975397,350.0],[7.847438,47.975273,350.2],[7.847423,47.97514,350.5],[7.847393,47.975018,350.6],[7.847347,47.974867,350.9],[7.847318,47.974733,351.1],[7.847293,47.974607,351.3],[7.847277,47.974467,351.5],[7.847253,47.974325,351.7],[7.847238,47.97419,351.8],[7.847223,47.97405,351.8],[7.847212,47.973918,351.9],[7.84722,47.97378,351.9],[7.847223,47.973635,352.0],[7.847233,47.9735,352.0],[7.84724,47.973365,352.0],[7.847247,47.973228,352.1],[7.847272,47.973105,352.1],[7.847297,47.972973,352.2],[7.847318,47.97284,352.2],[7.847338,47.972712,352.3],[7.847365,47.972588,352.3],[7.847403,47.972455,352.6],[7.847445,47.972333,352.9],[7.847495,47.972208,353.3],[7.847543,47.97208,353.6],[7.847588,47.971957,354.0],[7.847627,47.971848,354.3],[7.847683,47.97173,354.6],[7.847737,47.971622,354.9],[7.847788,47.971505,355.2],[7.84785,47.971387,355.6],[7.847925,47.97127,355.9],[7.847995,47.971153,356.3],[7.848072,47.97103,356.6],[7.84815,47.970913,357.0],[7.848237,47.970795,357.3],[7.848303,47.970682,357.5],[7.848383,47.970558,357.7],[7.848467,47.970435,358.0],[7.848545,47.970312,358.2],[7.848617,47.970195,358.4],[7.848692,47.970082,358.7],[7.848773,47.969967,358.9],[7.848848,47.969857,359.1],[7.848912,47.969752,359.3],[7.848977,47.969645,359.5],[7.849057,47.969537,359.7],[7.849127,47.969428,360.0],[7.849203,47.969322,360.2],[7.849277,47.969215,360.4],[7.849338,47.969103,360.7],[7.849413,47.969005,361.0],[7.849497,47.968893,361.4],[7.849578,47.968782,361.7],[7.849658,47.96867,362.1],[7.849755,47.968562,362.4],[7.849863,47.968463,362.8],[7.849973,47.968362,363.1],[7.850082,47.968257,363.5],[7.850195,47.96816,363.8],[7.850315,47.968062,364.2],[7.850408,47.967975,364.5],[7.850525,47.967888,364.8],[7.850643,47.967805,365.1],[7.850743,47.967728,365.4],[7.850847,47.96765,365.5],[7.850957,47.967558,365.5],[7.851078,47.967473,365.5],[7.851202,47.967395,365.5],[7.851315,47.967315,365.5],[7.851435,47.967248,365.5],[7.851542,47.967167,365.5],[7.851668,47.9671,365.5],[7.851798,47.967038,365.5],[7.851927,47.966975,365.5],[7.852068,47.966888,365.5]];
+// Strecke: kumulierte Meter
+const R0 = 6371000, rad = Math.PI/180, cum = [0];
+for (let i = 1; i < ROUTE.length; i++){ const [a, b] = [ROUTE[i-1], ROUTE[i]], dx = (b[0]-a[0])*rad*R0*Math.cos(a[1]*rad), dy = (b[1]-a[1])*rad*R0; cum.push(cum[i-1] + Math.hypot(dx, dy)); }
+const LEN = cum[cum.length-1];
+function at(d){ d = ((d % LEN) + LEN) % LEN; let i = 1; while (i < cum.length-1 && cum[i] < d) i++; const a = ROUTE[i-1], b = ROUTE[i], t = (d - cum[i-1])/Math.max(1e-6, cum[i]-cum[i-1]);
+  const lon = a[0] + (b[0]-a[0])*t, lat = a[1] + (b[1]-a[1])*t, ex = (b[0]-a[0])*Math.cos(lat*rad), ny = b[1]-a[1]; return {lon, lat, brg: Math.atan2(ex, ny)/rad}; }
+function smoothBrg(d){ let x = 0, y = 0; for (let k = -12; k <= 12; k += 3){ const b = at(d + k).brg*rad; x += Math.sin(b); y += Math.cos(b); } return Math.atan2(x, y)/rad; }
+function offset(p, brg, side, fwd = 0){ const b = brg*rad, e = Math.sin(b)*fwd + Math.cos(b)*side, n = Math.cos(b)*fwd - Math.sin(b)*side; return [p.lon + e/(R0*rad*Math.cos(p.lat*rad)), p.lat + n/(R0*rad)]; }
+
+const map = new maplibregl.Map({container: 'map', center: [ROUTE[0][0], ROUTE[0][1]], zoom: 17, pitch: 70, maxPitch: 85, antialias: true,
+  style: {version: 8, sources: {
+    sat: {type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19, attribution: 'Esri, Maxar, Earthstar Geographics'},
+    dem: {type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 15, attribution: 'AWS Terrain Tiles'}},
+    layers: [{id: 'bg', type: 'background', paint: {'background-color': '#5d7f45'}}, {id: 'sat', type: 'raster', source: 'sat'}],
+    terrain: {source: 'dem', exaggeration: 1}, sky: {'sky-color': '#8ec5ff', 'horizon-color': '#dceaf7', 'fog-color': '#dceaf7', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.7}}});
+
+function rider(jersey, shorts = 0x1a1a1a, skin = 0xe0b391){
+  const g = new THREE.Group(), M = c => new THREE.MeshLambertMaterial({color: c}), cyl = (r, l, m) => { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 8), m); c.castShadow = true; return c; };
+  const frameM = M(jersey === 0x2a2a2a ? 0xb0b0b0 : 0x303030), wheelM = new THREE.MeshLambertMaterial({color: 0x111111}), jM = M(jersey), sM = M(shorts), kM = M(skin), hM = M(0xf4f4f4);
+  const wheel = () => { const w = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 28), wheelM); w.rotation.y = Math.PI/2; w.castShadow = true; return w; };
+  const wr = wheel(), wf = wheel(); wr.position.set(0, 0.34, 0.5); wf.position.set(0, 0.34, -0.5); g.add(wr, wf);
+  const bar = (a, b, r = 0.028, m = frameM) => { const v = new THREE.Vector3().subVectors(b, a), c = cyl(r, v.length(), m); c.position.copy(a).addScaledVector(v, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()); g.add(c); return c; };
+  const V = (y, z) => new THREE.Vector3(0, y, z), BB = V(0.3, 0.05), SEAT = V(0.88, 0.2), HEAD = V(0.82, -0.38), HB = V(0.95, -0.47);
+  bar(V(0.34, 0.5), BB); bar(BB, SEAT); bar(SEAT, HEAD); bar(BB, HEAD); bar(V(0.34, 0.5), SEAT); bar(HEAD, V(0.34, -0.5)); bar(HEAD, HB); bar(V(0.95, -0.36), V(0.95, -0.58), 0.02);
+  // Oberkörper nach vorn geneigt
+  const hip = V(0.95, 0.18), sh = V(1.3, -0.25);
+  const torso = bar(hip, sh, 0.13, jM); torso.scale.set(1, 1, 0.75);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), kM); head.position.set(0, 1.42, -0.37); head.castShadow = true;
+  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 8, 0, Math.PI*2, 0, Math.PI/2), hM); helm.position.copy(head.position); helm.rotation.x = -0.3; g.add(head, helm);
+  for (const x of [-0.17, 0.17]){ const a = bar(new THREE.Vector3(x*0.9, 1.28, -0.22), new THREE.Vector3(x*0.6, 0.97, -0.5), 0.045, jM); }
+  // Beine (Ober- und Unterschenkel), werden jedes Bild neu gestellt
+  const legs = [-0.11, 0.11].map(x => { const th = cyl(0.07, 1, sM), sh2 = cyl(0.05, 1, kM); g.add(th, sh2); return {x, th, sh2}; });
+  const up = new THREE.Vector3(0, 1, 0), set = (c, a, b) => { const v = new THREE.Vector3().subVectors(b, a); c.scale.y = v.length(); c.position.copy(a).addScaledVector(v, 0.5); c.quaternion.setFromUnitVectors(up, v.normalize()); };
+  g.userData.pedal = ang => { legs.forEach((l, i) => { const a = ang + i*Math.PI, foot = new THREE.Vector3(l.x, BB.y + 0.17*Math.sin(a), BB.z + 0.17*Math.cos(a)), H = new THREE.Vector3(l.x, hip.y + 0.0, hip.z), d = H.distanceTo(foot), L1 = 0.44, L2 = 0.43;
+      const k = Math.min(1, (L1*L1 + d*d - L2*L2)/(2*L1*d)), dir = new THREE.Vector3().subVectors(foot, H).normalize(), perp = new THREE.Vector3(0, dir.z, -dir.y), knee = H.clone().addScaledVector(dir, L1*k).addScaledVector(perp, -L1*Math.sqrt(1 - k*k));
+      set(l.th, H, knee); set(l.sh2, knee, foot); }); wr.rotation.x = wf.rotation.x = -ang*2.6; };
+  g.userData.pedal(0); return g;
+}
+
+const PEOPLE = [
+  {n: 'Lena Berger', wkg: 2.4, c: 0xd3202f, lane: 0.9, d: 18, v: 7.0},
+  {n: 'Tom Becker', wkg: 2.6, c: 0x1d5fd8, lane: 1.8, d: 32, v: 7.3},
+  {n: 'Elif Yılmaz', wkg: 3.1, c: 0x22a34a, lane: 0.8, d: 55, v: 7.6},
+  {n: 'Pierre Dubois', wkg: 3.3, c: 0xf7d21b, lane: 1.6, d: 9, v: 7.1},
+  {n: 'Anna Novak', wkg: 3.5, c: 0x14a3b8, lane: 1.1, d: 80, v: 7.8},
+  {n: 'Jonas Keller', wkg: 2.8, c: 0xe4572e, lane: 1.9, d: -8, v: 7.3}];
+const me = {n: 'Ich', d: 0, v: 7.2, lane: 1.3, c: 0x2a2a2a, me: true};
+const ALL = [me, ...PEOPLE];
+const scene = new THREE.Scene(), cam = new THREE.Camera();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x556644, 1.6)); const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(30, 80, 20); scene.add(sun);
+for (const r of ALL){ r.obj = rider(r.c); r.ang = Math.random()*6; scene.add(r.obj);
+  if (!r.me){ const el = document.createElement('div'); el.className = 'lbl'; el.style.setProperty('--c', '#' + r.c.toString(16).padStart(6, '0')); r.el = el; r.mk = new maplibregl.Marker({element: el, anchor: 'bottom', offset: [0, -30]}).setLngLat([ROUTE[0][0], ROUTE[0][1]]).addTo(map); } }
+let SZ = 3, view = 'chase', run = true, camBrg = null, renderer;
+const layer = {id: 'riders', type: 'custom', renderingMode: '3d',
+  onAdd(m, gl){ renderer = new THREE.WebGLRenderer({canvas: m.getCanvas(), context: gl, antialias: true}); renderer.autoClear = false; },
+  render(gl, args){ const mat = new THREE.Matrix4().fromArray(args && args.defaultProjectionData ? args.defaultProjectionData.mainMatrix : args);
+    for (const r of ALL){ for (const o of ALL) o.obj.visible = o === r; if (!r.ll) continue;
+      const elev = map.queryTerrainElevation ? (map.queryTerrainElevation(r.ll) || 0) : 0, mc = maplibregl.MercatorCoordinate.fromLngLat(r.ll, elev), s = mc.meterInMercatorCoordinateUnits()*SZ;
+      const l = new THREE.Matrix4().makeTranslation(mc.x, mc.y, mc.z).scale(new THREE.Vector3(s, -s, s)).multiply(new THREE.Matrix4().makeRotationX(Math.PI/2)).multiply(new THREE.Matrix4().makeRotationY(-r.brg*rad));
+      cam.projectionMatrix = mat.clone().multiply(l); renderer.resetState(); renderer.render(scene, cam); }
+    map.triggerRepaint(); }};
+map.once('style.load', () => {
+  map.addSource('route', {type: 'geojson', data: {type: 'Feature', geometry: {type: 'LineString', coordinates: ROUTE.map(p => [p[0], p[1]])}}});
+  map.addLayer({id: 'route-casing', type: 'line', source: 'route', paint: {'line-color': '#fff', 'line-width': 7, 'line-opacity': .5}});
+  map.addLayer({id: 'route', type: 'line', source: 'route', paint: {'line-color': '#e4572e', 'line-width': 3}});
+  map.addLayer(layer); requestAnimationFrame(frame); });
+let last = performance.now();
+function frame(now){ const dt = Math.min(0.1, (now - last)/1000); last = now;
+  for (const r of ALL){ if (run){ r.d += r.v*dt; r.ang += dt*r.v*1.25; } const p = at(r.d); r.brg = smoothBrg(r.d); r.ll = offset(p, r.brg, r.lane); r.obj.userData.pedal(r.ang);
+    if (r.el){ const gap = r.d - me.d; r.el.innerHTML = '<b>' + r.n + '</b> · ' + r.wkg.toFixed(1) + ' W/kg · ' + (gap >= 0 ? '+' : '−') + Math.abs(gap).toFixed(0) + ' m'; r.mk.setLngLat(r.ll); } }
+  stack();
+  if (view !== 'free'){ const tb = smoothBrg(me.d + 15); camBrg = camBrg == null ? tb : camBrg + (((tb - camBrg + 540) % 360) - 180)*Math.min(1, dt*2);
+    const p = at(me.d), o = {chase: [0, 8, 19.9 - Math.log2(SZ)*0.75, 76, 0], side: [4, 0, 19.6 - Math.log2(SZ)*0.75, 68, 70], over: [0, 120, 15.6, 50, 0]}[view];
+    map.jumpTo({center: offset(p, camBrg, me.lane, o[1]), bearing: camBrg + o[4], zoom: o[2], pitch: o[3]}); }
+  requestAnimationFrame(frame); }
+function stack(){ const L = PEOPLE.map(r => ({r, p: map.project(r.ll)})).sort((a, b) => b.p.y - a.p.y), placed = [];
+  for (const o of L){ let y = o.p.y - 14 - 9*SZ; for (const q of placed) if (Math.abs(q.x - o.p.x) < 190 && y > q.y - 24) y = q.y - 24; placed.push({x: o.p.x, y}); o.r.mk.setOffset([0, y - o.p.y]); } }
+document.querySelectorAll('.bar [data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('.bar [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+document.getElementById('pause').onclick = e => { run = !run; e.target.textContent = run ? 'Pause' : 'Weiter'; };
+document.getElementById('sz').onchange = e => SZ = +e.target.value;
+</script></body></html>
