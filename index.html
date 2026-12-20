@@ -346,6 +346,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .avT{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;font-size:12px} .avT img{width:72px;height:72px;border-radius:50%;background:#444;object-fit:cover}
 .vsFr{display:grid;grid-template-columns:44px 1fr auto;gap:6px 10px;align-items:center;padding:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px} .vsFr canvas{width:40px;height:40px} .vsRt{grid-column:2 / -1;display:grid;gap:4px;font-size:13px}
 .vsRide{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+#vsDlg[open]{display:flex} #vsDlg .dlg{flex:1;min-height:0;overflow:hidden} #vsDlg .vsPane{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:6px} #vsDlg .vsPane[hidden]{display:none}
 .mrkL{margin-top:2px;padding:1px 6px;border-radius:8px;background:rgba(10,14,17,.82);color:#eef;font:600 11px/1.3 system-ui,sans-serif;white-space:nowrap}
 .libImp{cursor:pointer;font-size:14px;padding:6px 12px;border:1px solid var(--acc);border-radius:10px;color:#fff;background:rgba(232,87,42,.25)}
 .libF{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px} .libF input[type=number]{width:70px} .libF input[type=search]{flex:1 1 220px;font-size:15px;padding:6px 10px} .libF .seg button{padding:5px 10px}
@@ -750,7 +751,7 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <p class="help">Der Plan verteilt die Zielzeit nach der Steigung: Bergauf ist er langsamer, bergab schneller, so wie bei gleichmäßiger Leistung.</p>
     </section>
     <section>
-      <h3>Virtuelle Fahrer</h3>
+      <h3>Computer-Fahrer</h3>
       <div class="chks" id="botList"></div>
       <div class="fieldBox" style="margin-top:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:10px">
         <label class="chk"><input type="checkbox" id="fieldOn"> <span><b>Fahrerfeld</b>: mehrere Referenzfahrer in Stufen</span></label>
@@ -772,8 +773,9 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
       <p class="help" id="friendNote">Eine exportierte Datei enthält deine Zeiten auf dieser Strecke. Wer sie lädt, fährt gegen dich.</p>
     </section>
     <section>
-      <h3>Abstand anzeigen zu</h3>
-      <select id="mainRival"></select>
+      <h3>Große Anzeige oben (± Sekunden)</h3>
+      <div class="row"><label for="mainRival">misst den Abstand zu</label><select id="mainRival"></select></div>
+      <p class="help" style="margin:4px 0 0">Oben im Werte-Fenster steht groß, wie viele Sekunden du vor oder hinter einem Gegner liegst. Hier wählst du, welcher das ist. Alle anderen siehst du in der Fahrerleiste und auf der Karte.</p>
     </section>
     <section>
       <h3>Regeln</h3>
@@ -1050,7 +1052,8 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
 </dialog>
 <dialog id="partDlg" style="width:min(980px, calc(100% - 32px))">
   <div class="dlg" style="gap:10px">
-    <div class="row" style="justify-content:space-between"><h2>Teilstrecke wählen</h2><button type="button" id="ptClose">Abbrechen</button></div>
+    <div class="row" style="justify-content:space-between"><h2 id="ptTitle">Teilstrecke wählen</h2><button type="button" id="ptClose">Abbrechen</button></div>
+    <div class="row" id="ptNameRow" hidden><label for="ptName">Name</label><input type="text" id="ptName" maxlength="80" style="flex:1;font-size:16px"></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px">
       <canvas id="ptMap" style="width:100%;height:260px;background:#12181c;border-radius:10px"></canvas>
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -1061,7 +1064,7 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
     </div>
     <div class="status ok" id="ptInfo" style="font-size:16px"></div>
     <div class="row"><label for="ptW">Geschätzte Zeit bei</label><input type="number" id="ptW" min="60" max="500" step="5" value="180"> W <span class="help" style="margin:0">mit deinem Gewicht aus dem Profil, ohne Wind</span></div>
-    <div class="actions"><button type="button" id="ptFull">Ganze Strecke</button><button type="button" class="primary" id="ptTake">Diese Teilstrecke fahren</button></div>
+    <div class="actions"><button type="button" id="ptFull">Ganze Strecke</button><button type="button" class="primary" id="ptTake">Diese Teilstrecke fahren</button><button type="button" id="ptRename" hidden>Nur den Namen ändern</button><button type="button" class="primary" id="ptSaveNew" hidden>Als neue Strecke speichern</button></div>
   </div>
 </dialog>
 <dialog id="phoneDlg" style="width:min(640px, calc(100% - 32px))">
@@ -1198,16 +1201,17 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
     <div class="seg tabs" role="tablist" id="vsTabs"><button type="button" data-t="gegner">Gegner</button><button type="button" data-t="freunde">Freunde</button><button type="button" data-t="fahrten">Meine Online-Fahrten</button><button type="button" data-t="konto">Konto und Freigabe</button></div>
     <p class="help" id="vsNoNet" hidden style="margin:0;color:var(--warn,#f4a259)"></p>
     <div class="vsPane" id="vs-gegner">
-      <section><h3>Computer-Fahrer und eigene Zeiten</h3>
-        <div class="row" style="gap:10px;flex-wrap:wrap"><span id="vsComp" style="flex:1;min-width:200px"></span><button type="button" id="vsCompBtn">Auswählen …</button></div>
-        <p class="help" style="margin:4px 0 0">Die 10 Mitfahrer, das Fahrerfeld, deine Bestzeit und ein Zeitplan. Geht auch ohne Internet.</p></section>
+      <p class="help" style="margin:0" id="vsRoute"></p><span id="vsComp" hidden></span><button type="button" id="vsCompBtn" hidden></button>
+      <div id="vsOffline"></div>
       <section><h3>Über das Internet</h3>
         <label class="chk"><input type="checkbox" id="vsFr"> <span><b>Freunde</b>: ihre beste Fahrt auf derselben Strecke fährt mit</span></label>
         <label class="chk"><input type="checkbox" id="vsAll"> <span><b>Alle</b>: öffentliche Fahrten anderer auf derselben Strecke</span></label>
         <div class="row" id="vsAllRow" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 30px"><label>Auswahl <select id="vsSort"><option value="near">ähnlich stark wie ich (W/kg)</option><option value="fast">die Schnellsten</option><option value="recent">gefahren in den letzten 30 Tagen</option></select></label><label>Anzahl <select id="vsN"><option>5</option><option>10</option><option>20</option></select></label></div>
         <p class="help" id="vsNetInfo" style="margin:6px 0 0"></p>
+        <div id="vsNetList" style="display:grid;gap:2px;margin-top:4px"></div>
         <p class="help" style="margin:4px 0 0">Gleiche Strecke heißt: gleicher Start, gleiches Ziel, gleiche Länge, auch wenn sie bei anderen anders heißt. Pro Person fährt ihre beste Fahrt mit.</p></section>
       <section><h3>Live, gemeinsamer Start</h3><p class="help" style="margin:0">Kommt als Nächstes: Einer lädt mit Code ein, alle starten gleichzeitig und sehen sich in Echtzeit.</p></section>
+      <div id="vsOffline2"></div>
     </div>
     <div class="vsPane" id="vs-freunde" hidden>
       <div class="row" style="gap:10px;flex-wrap:wrap"><span>Dein Freundescode: <b id="vsMyCode" style="font-size:18px;letter-spacing:2px"></b></span><button type="button" id="vsCopy">Kopieren</button></div>
@@ -1865,10 +1869,10 @@ function buildRivals(){
   const fd = rcfg.field || {}; if (fd.on){ const n = clamp(+fd.n || 5, 1, 30), st = clamp(+fd.step || 0.2, 0.05, 2), w0 = clamp(+fd.start || 3, 0.5, 7), up = fd.dir === 'up';
     for (let k = 0; k < n; k++){ const w = Math.round((up ? w0 + k*st : w0 - k*st)*100)/100; if (w < 0.5) break; add('fld' + k, `Feld ${k+1} (${fmt(w, w*10 % 1 ? 2 : 1)} W/kg)`, powerTimes(w*(settings.mass || 75), 84), 'bot'); rivals[rivals.length-1].wkg = w; } }
   friendsOf(route.key).forEach((f,i) => { if (rcfg.friends.includes(f.id)) add('fr'+f.id, f.name + ' ' + mmss(f.t), samplesTimes(f.s, f.t), 'friend'); });
-  try { for (const x of (NET.rides || [])){ add('net' + x.id, x.disp, samplesTimes(x.s, x.t), 'net'); const rv = rivals[rivals.length-1]; rv.wkg = x.wkg; rv.uid = x.uid; rv.av = x.av; rv.sc = x.sc; } setTimeout(() => netEnsure(), 0); } catch(e){}
+  try { for (const x of (NET.rides || [])){ add('net' + x.id, x.disp, samplesTimes(x.s, x.t), 'net'); const rv = rivals[rivals.length-1]; rv.wkg = x.wkg; rv.w = x.w; rv.uid = x.uid; rv.av = x.av; rv.sc = x.sc; } setTimeout(() => netEnsure(), 0); } catch(e){}
   const main = rivals.find(r => r.id === rcfg.main) || rivals[0] || null;
   rivals.main = main;
-  $('rivalName').textContent = rivals.length ? rivals.map(r => r.name).join(', ') : 'Freie Fahrt'; try { if (rivDlg.open) avListFill(); } catch(e){}
+  $('rivalName').textContent = rivals.length ? rivals.map(r => r.name).join(', ') : 'Freie Fahrt'; try { if ($('vsDlg').open && vsTab === 'gegner') avListFill(); } catch(e){}
 }
 // Training mit angepasstem Tempo: Gegner werden im gleichen Verhältnis schneller
 function fitK(){
@@ -1886,6 +1890,11 @@ function rivalSpeedAt(r, d){ const [i] = idx(d); const dt = r.T[i+1]-r.T[i]; ret
 const mainGap = () => rivals.main ? elapsed - rivalTimeAt(rivals.main, dist) : null; // positiv = du liegst zurück
 
 const rivDlg = $('rivals');
+(function moveRivals(){ const secs = [...rivDlg.querySelectorAll('form > section')];
+  for (const sc of secs){ const h = (sc.querySelector('h3') || {}).textContent || '';
+    if (/^Freunde/.test(h) || /^Regeln/.test(h)){ sc.hidden = true; continue; }
+    (/Große Anzeige/.test(h) ? $('vsOffline2') : $('vsOffline')).append(sc); }
+  const rm = $('rulesMoved'); if (rm) rm.hidden = true; })();
 rivDlg.addEventListener('close', () => { if (rivFrom === 'vs'){ rivFrom = ''; setTimeout(() => openVs('gegner'), 30); return; } if (rivFrom === 'set'){ rivFrom = ''; setTimeout(() => openSettings('anzeige'), 30); return; } if (rivFrom !== 'ride') return; rivFrom = ''; setTimeout(() => { if (!document.querySelector('dialog[open]')) openRide(RD.e, true); }, 30); });
 function chk(id, label, checked, color, extra=''){ return `<label class="chk"><input type="checkbox" data-id="${esc(id)}" ${checked?'checked':''}> <span>${esc(label)} ${extra}</span>${color?`<span class="dot" style="background:${color}"></span>`:''}</label>`; }
 function fillRivalDlg(){
@@ -1906,8 +1915,9 @@ function fieldInfo(){ const n = +$('fieldN').value || 5, st = +$('fieldStep').va
   const kg = settings.mass || 75; $('fieldInfo').textContent = ws.length ? `${ws.length} Fahrer: ${ws.join(' · ')} W/kg (bei ${kg} kg: ${Math.round(+ws[0].replace(',', '.')*kg)} bis ${Math.round(+ws[ws.length-1].replace(',', '.')*kg)} W)` : ''; }
 function planInfo(){ const t = parseTime($('planTime').value); $('planInfo').textContent = t > 30 ? `Schnitt ${fmt(route.total/t*3.6,1)} km/h` : ''; }
 $('planTime').oninput = planInfo;
-$('openRivals').onclick = $('rivalBtn').onclick = () => { fillRivalDlg(); rivDlg.showModal(); avListFill(); };
-rivDlg.addEventListener('change', e => {
+$('openRivals').onclick = $('rivalBtn').onclick = () => openVs('gegner');
+$('vs-gegner').addEventListener('change', e => {
+  if (/^vs/.test(e.target.id)) return;
   const t = e.target;
   if (t.id === 'importRides') return;
   if (t.id === 'mainRival'){ rcfg.main = t.value; }
@@ -2051,13 +2061,14 @@ function libRender(){
     for (const e of groups[c].sort(cmp || ((a, b) => (a.region || '').localeCompare(b.region || '', 'de') || a.name.localeCompare(b.name, 'de')))){
       const rides = store.get('rides:' + rns() + e.key, []), best = rides.length ? Math.min(...rides.map(x => x.t)) : null, n = counts[e.key] || 0, stg = store.get('stage:' + rns() + e.key, null);
       const d = document.createElement('div'); d.className = 'libE' + (libSel === e.key ? ' sel' : ''); d.dataset.key = e.key;
-      d.innerHTML = `<div><b></b><div class="meta"></div><div class="tags"></div></div><div class="acts"><select title="Art der Strecke"><option value="">Allgemein</option><option>Rennrad</option><option>Gravel</option><option>MTB</option></select><button type="button" class="primary" data-go>Fahren</button><button type="button" data-log>Fahrten</button><button type="button" data-del>Entfernen</button></div>`;
+      d.innerHTML = `<div><b></b><div class="meta"></div><div class="tags"></div></div><div class="acts"><select title="Art der Strecke"><option value="">Allgemein</option><option>Rennrad</option><option>Gravel</option><option>MTB</option></select><button type="button" class="primary" data-go>Fahren</button><button type="button" data-edit>Bearbeiten</button><button type="button" data-log>Fahrten</button><button type="button" data-del>Entfernen</button></div>`;
       d.querySelector('b').textContent = e.name; d.querySelector('.meta').textContent = [e.region, `${fmt(e.km, 1)} km`, `${fmt(e.hm)} Hm`, e.top ? `höchster Punkt ${fmt(e.top)} m` : '', e.used ? `zuletzt ${new Date(e.used).toLocaleDateString('de-DE')}` : 'noch nicht gefahren'].filter(Boolean).join(' · ');
       const sv = e.svPct == null ? 'Straßenfotos: wird geprüft …' : e.svPct === 0 ? 'keine Straßenfotos' : `Straßenfotos auf ca. ${e.svPct} % der Strecke (Stichprobe)`; const svr = e.svRide != null ? ` · beim Fahren gemessen: ${e.svRide} % (auf ${fmt(e.svRideKm, 1)} km)` : '';
       d.querySelector('.tags').innerHTML = [e.web ? '<span class="bad" title="Kommt von der RIDE-EUROPE-Website">von RIDE EUROPE</span>' : '', e.pub ? '<span class="bad" title="Wird beim Export für die Website mitgenommen">für die Website</span>' : '', `<span class="bad">${e.type || 'Allgemein'}</span>`, `<span class="bad">${sv}${svr}</span>`, n ? `<span class="bad">${n} eigene Fotos</span>` : '', e.video ? `<span class="bad" title="Beim Laden die Videodatei wieder auswählen">${esc(e.video)}</span>` : '', best ? `<span class="bad">Bestzeit ${mmss(best)} · ${rides.length}× gefahren</span>` : '', stg ? `<span class="bad" style="background:rgba(232,87,42,.25)">⏸ Etappe ${esc(stg.name || '')} · bis km ${fmt(stg.dist/1000, 1)}</span>` : ''].join('');
       const sel = d.querySelector('select'); sel.value = e.type || ''; sel.onchange = () => { const m = libMeta(), x = m.find(y => y.key === e.key); if (x){ x.type = sel.value; store.set('lib', m); libRender(); } };
       const go = d.querySelector('[data-go]'); if (libFrom === 'wk'){ go.textContent = 'Für das Training wählen'; go.onclick = () => rideLoad(e, 'wk'); } else go.onclick = () => openRide(e);
       d.querySelector('[data-log]').onclick = () => openLog(e.key);
+      d.querySelector('[data-edit]').onclick = () => libEdit(e);
       const del = d.querySelector('[data-del]'); del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Wirklich?'; return; } if (e.web){ const h = store.get('libWebHidden', []); h.push(e.key); store.set('libWebHidden', h); } store.set('lib', libMeta().filter(x => x.key !== e.key)); try { await idbDo(st => st.delete('gpx:' + e.key), true); } catch(err){} libRender(); };
       d.onclick = ev => { if (ev.target.closest('button,select')) return; libSel = e.key; libRender(); libMapFocus(e); };
       box.append(d);
@@ -2172,9 +2183,9 @@ $('rdPrev').onclick = async () => { // Strecke laden, dann Vorschau; Schließen 
   RD.going = true; $('rideDlg').dataset.nav = 'prev'; $('rideDlg').close();
   if (!(RD.extras && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]))){ const ok = await rideLoad(RD.e, 'quiet'); if (!ok){ openRide(RD.e, true); return; } RD.extras = true; }
   prevFrom = 'ride'; startPreview(); };
-var prevFrom = '', rivFrom = '';
+var prevFrom = '', rivFrom = '', vsTab = 'gegner', vsAuth = 'login', vsFrom = '';
 function setRivFill(){ const n = $('rivalName').textContent; $('setRiv').textContent = n === 'Freie Fahrt' ? 'Niemand – du fährst allein' : n; }
-$('setRivBtn').onclick = () => { rivFrom = 'set'; $('settings').close(); $('openRivals').click(); };
+$('setRivBtn').onclick = () => { vsFrom = 'set'; $('settings').close(); openVs('gegner'); };
 function rdRivFill(){ const same = RD.e && realRoute() && route.key.startsWith(RD.e.key.split('|')[0]); let n = $('rivalName').textContent;
   { const p = n.split(', '), f = p.filter(x => /^Feld \d/.test(x)); if (f.length > 1){ const w = f.map(x => (x.match(/\(([\d,]+) W\/kg\)/) || [])[1]).filter(Boolean); n = p.filter(x => !/^Feld \d/.test(x)).concat(`Fahrerfeld mit ${f.length} Fahrern (${w[0]} bis ${w[w.length-1]} W/kg)`).join(', '); } }
   const nt = disp.net || {}, on = netIn() && (nt.fr || nt.all), nn = (NET.rides || []).length; let t = n === 'Freie Fahrt' ? (on ? '' : 'Niemand – du fährst allein') : (same ? n : 'Wie zuletzt: ' + n);
@@ -2928,11 +2939,11 @@ async function pwKey(name, pw){ // Passwort wird im Browser verschlüsselt, der 
   const b = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('rideeurope:' + name.trim().toLowerCase()), iterations: 150000}, k, 256);
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 function netSave(j){ NET.st = {token: j.token || (NET.st && NET.st.token), user: j.user}; store.set('net', NET.st); NET.key = ''; }
-let vsTab = 'gegner', vsAuth = 'login', vsFrom = '';
+
 function openVs(tab){ if (tab) vsTab = tab; else if (!netIn() && vsTab !== 'gegner') vsTab = 'konto'; vsShow(); if (!$('vsDlg').open) $('vsDlg').showModal(); }
 $('tVs').onclick = () => openVs();
 $('vsClose').onclick = () => $('vsDlg').close();
-$('vsDlg').addEventListener('close', () => setTimeout(() => { if (rivFrom === 'vs') return; if (vsFrom === 'ride' && RD.e){ vsFrom = ''; openRide(RD.e, true); return; } vsFrom = ''; if (!document.querySelector('dialog[open]')) goHomeIfIdle(); try { homeTiles(); } catch(e){} }, 30));
+$('vsDlg').addEventListener('close', () => setTimeout(() => { if (rivFrom === 'vs') return; if (vsFrom === 'ride' && RD.e){ vsFrom = ''; openRide(RD.e, true); return; } if (vsFrom === 'set'){ vsFrom = ''; openSettings('anzeige'); return; } vsFrom = ''; if (!document.querySelector('dialog[open]')) goHomeIfIdle(); try { homeTiles(); } catch(e){} }, 30));
 $('vsTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b){ vsTab = b.dataset.t; vsShow(); } };
 function vsShow(){
   for (const b of $('vsTabs').children) b.setAttribute('aria-pressed', b.dataset.t === vsTab);
@@ -2942,7 +2953,11 @@ function vsShow(){
   $('vsComp').textContent = (() => { const t = $('rivalName').textContent; return t === 'Freie Fahrt' ? 'Keine Computer-Fahrer gewählt' : t; })();
   $('vsFr').checked = !!n.fr; $('vsAll').checked = !!n.all; $('vsSort').value = n.sort || 'near'; $('vsN').value = String(n.n || 10); $('vsAllRow').hidden = !n.all;
   $('vsNetInfo').textContent = !netIn() ? 'Dafür brauchst du ein Konto (Reiter „Konto und Freigabe“).' : NET.msg || 'Die Fahrten werden geladen, sobald eine Strecke gewählt ist.';
+  if (vsTab === 'gegner'){ try { fillRivalDlg(); avListFill(); } catch(e){} $('vsRoute').innerHTML = realRoute() ? `Für die Strecke <b>${esc(route.name)}</b> (${fmt(route.total/1000, 1)} km). Alles lässt sich frei kombinieren.` : 'Noch keine Strecke gewählt: Die Auswahl gilt, sobald du eine Strecke fährst.'; vsNetList(); }
   if (vsTab === 'konto') vsKonto(); if (vsTab === 'freunde') vsFriends(); if (vsTab === 'fahrten') vsRides(); }
+function vsNetList(){ const box = $('vsNetList'); box.innerHTML = '';
+  for (const x of NET.rides || []){ const d = document.createElement('div'); d.className = 'help'; d.style.margin = '0';
+    d.textContent = `${x.sc === 'fr' ? 'Freund' : 'Alle'}: ${x.disp} · Bestzeit ${mmss(x.t)} · Ø ${x.w || '–'} W${x.wkg ? ' · ' + fmt(x.wkg, 1) + ' W/kg' : ''} · ${new Date(x.created).toLocaleDateString('de-DE')}`; box.append(d); } }
 const vsSet = () => { const n = disp.net; n.fr = $('vsFr').checked; n.all = $('vsAll').checked; n.sort = $('vsSort').value; n.n = +$('vsN').value; store.set('disp', disp); NET.key = ''; netEnsure(true); vsShow(); };
 for (const id of ['vsFr', 'vsAll', 'vsSort', 'vsN']) $(id).onchange = vsSet;
 $('vsCompBtn').onclick = () => { rivFrom = 'vs'; $('vsDlg').close(); $('openRivals').click(); };
@@ -3014,7 +3029,7 @@ async function netEnsure(force){ if (!netIn() || !netCan() || !realRoute() || !r
     if (n.all){ const j = await api('GET', `rides?${q}&scope=all&sort=${n.sort}&n=${n.n}`); for (const x of j.rides) if (!out.some(y => y.uid === x.uid)) out.push(Object.assign(x, {sc: 'all'})); }
     NET.msg = out.length ? `Auf der gewählten Strecke: ${out.filter(x => x.sc === 'fr').length} von Freunden, ${out.filter(x => x.sc === 'all').length} von allen.` : 'Auf der gewählten Strecke gibt es noch keine passenden Fahrten.'; }
   catch(err){ NET.msg = err.message; out = []; }
-  NET.busy = false; if (NET.key !== key) return; NET.rides = out; buildRivals(); try { if ($('vsDlg').open) vsShow(); } catch(e){} }
+  NET.busy = false; if (NET.key !== key) return; NET.rides = out; buildRivals(); try { if ($('vsDlg').open){ $('vsNetInfo').textContent = NET.msg; vsNetList(); try { fillRivalDlg(); } catch(e){} } } catch(e){} }
 async function netUpload(){ // nach einer ganzen Fahrt: hochladen mit der eingestellten Freigabe
   if (!netIn() || !netCan() || !realRoute() || !route.geo || testMode || rec.length < 2) return '';
   try { const u = NET.st.user, {s, e} = routeEnds(), w = Math.round(energy/Math.max(1, elapsed)); let gpx = null;
@@ -3113,8 +3128,8 @@ function calloutEl(w, follow, st){
   wrap._co = {line, call, txt, st, off: null}; if (w.j.ghost) wrap.style.opacity = '.65';
   return wrap; }
 function coText(el, w, rv){ const gap = w.d - dist, g = Math.abs(gap) < 5 ? '=' : (gap > 0 ? '▲ ' : '▼ ') + (Math.abs(gap) >= 1000 ? fmt(Math.abs(gap)/1000, 1) + ' km' : Math.round(Math.abs(gap)) + ' m'), col = gap > 0 ? tok('--behind') : tok('--ahead');
-  const nm = w.name.replace(/ \(.*$/, ''), short = nm.length > 16 ? nm.slice(0, 15) + '…' : nm, wk = rv && rv.wkg ? fmt(rv.wkg, 1) + ' W/kg' : '';
-  const h = el._co.st === 'card' ? `<b>${esc(short)}</b>${wk ? `<small>${wk}</small>` : ''}<i style="color:${col}">${g}</i>` : (disp.mapLbl !== false ? `${esc(short)} <i style="color:${col}">${g}</i>` : '');
+  const nm = w.name.replace(/ \(.*$/, ''), short = nm.length > 16 ? nm.slice(0, 15) + '…' : nm, wk = rv && rv.wkg ? (rv.w ? rv.w + ' W · ' : '') + fmt(rv.wkg, 1) + ' W/kg' : '';
+  const h = el._co.st === 'card' ? `<b>${esc(short)}</b>${wk ? `<small>${wk}</small>` : ''}<i style="color:${col}">${g}</i>` : (disp.mapLbl !== false ? `${esc(short)}${rv && rv.wkg ? ' · ' + fmt(rv.wkg, 1) + ' W/kg' : ''} <i style="color:${col}">${g}</i>` : '');
   if (el._co.h !== h){ el._co.h = h; el._co.txt.innerHTML = h; el._co.txt.hidden = !h; el._co.sz = null; } }
 function coLayout(mp){ // Bilder/Karten um ihre Punkte verteilen, ohne Überlappung
   if (!mp.map || !mp.map.project) return; const items = [], placed = [], ll2 = m => { try { const p = mp.map.project(m._lngLat || m.getLngLat()); return {x: p.x, y: p.y}; } catch(e){ return null; } };
@@ -3164,11 +3179,11 @@ function raceBarDraw(){
   c.fillStyle = 'rgba(255,255,255,.45)'; c.font = '600 10px system-ui,sans-serif'; c.textAlign = 'center';
   for (const g of [-400, -200, 200, 400]){ const xx = X(g); c.fillRect(xx - .5, y - 4, 1, 8); c.fillText((g > 0 ? '+' : '') + g + ' m', xx, y + 19); }
   // Gegner: Punkt auf der Linie, Bild mit Namen in einer von drei Reihen darüber, mit Strich verbunden
-  const ws = rivals.map(r => ({id: r.id, name: r.name.replace(/ \(.*$/, ''), j: jerseyOf(r), gap: rivalDist(r, elapsed) - dist})).sort((a, b) => a.gap - b.gap);
+  const ws = rivals.map(r => ({id: r.id, name: r.name.replace(/ \(.*$/, '').slice(0, 14) + (r.wkg ? ' · ' + fmt(r.wkg, 1) + ' W/kg' : ''), j: jerseyOf(r), gap: rivalDist(r, elapsed) - dist})).sort((a, b) => a.gap - b.gap);
   const lanes = [58, 36, 14], laneEnd = [-1e9, -1e9, -1e9], meL = X(0) - 20, meR = X(0) + 20; c.font = '600 10px system-ui,sans-serif';
   for (const w of ws){ const out = Math.abs(w.gap) > span, xd = X(w.gap); c.fillStyle = w.j.c; c.beginPath(); c.arc(xd, y, 4, 0, Math.PI*2); c.fill(); if (out) continue;
-    const nm = w.name.slice(0, 14), tw = c.measureText(nm).width, bw = 24 + tw; let li = lanes.findIndex((ly, i) => laneEnd[i] < xd - 11 && !(i === 0 && xd + bw > meL && xd - 11 < meR));
-    if (li < 0) li = laneEnd.indexOf(Math.min(...laneEnd)); const lx = Math.max(xd, laneEnd[li] + 13), ly = lanes[li]; laneEnd[li] = lx + bw;
+    const nm = w.name, tw = c.measureText(nm).width, bw = 24 + tw; let li = lanes.findIndex((ly, i) => laneEnd[i] < xd - 11 && !(i === 0 && xd + bw > meL && xd - 11 < meR));
+    if (li < 0) li = laneEnd.indexOf(Math.min(...laneEnd)); const lx = Math.min(Math.max(xd, laneEnd[li] + 13), W - bw - 6), ly = lanes[li]; laneEnd[li] = lx + bw;
     c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(lx, ly + 10); c.lineTo(xd, y - 4); c.stroke();
     drawAvatar(c, lx, ly, 10, avImg(avIdOf(w)), w.j, w.name); c.fillStyle = 'rgba(10,14,17,.75)'; c.fillRect(lx + 12, ly - 7, tw + 8, 14); c.fillStyle = '#eef'; c.textAlign = 'left'; c.fillText(nm, lx + 16, ly + 4); c.textAlign = 'center'; }
   drawAvatar(c, X(0), y, 14, avImg(avIdOf({id: 'me'})), myJersey(), (curRider() && curRider().name) || 'Ich');
@@ -3185,7 +3200,7 @@ function rCardsDraw(){ const box = $('rCards'); if (disp.rCards === false){ box.
   box.hidden = !ws.length; if (box.children.length !== ws.length){ box.innerHTML = ws.map(() => '<div class="rc"><canvas width="68" height="68"></canvas><b></b><small></small><i></i></div>').join(''); }
   ws.forEach((w, k) => { const el = box.children[k], c = el.querySelector('canvas').getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 34, 34);
     drawAvatar(c, 17, 17, 15, avImg(avIdOf({id: w.r.id, name: w.r.name})), jerseyOf(w.r), w.r.name);
-    el.querySelector('b').textContent = w.r.name.replace(/ \(.*$/, ''); el.querySelector('small').textContent = w.r.wkg ? fmt(w.r.wkg, 1) + ' W/kg' : (w.r.kind === 'own' ? 'eigene Zeit' : w.r.kind === 'plan' ? 'Zeitplan' : '');
+    el.querySelector('b').textContent = w.r.name.replace(/ \(.*$/, ''); el.querySelector('small').textContent = w.r.wkg ? (w.r.w ? w.r.w + ' W · ' : '') + fmt(w.r.wkg, 1) + ' W/kg' : (w.r.kind === 'own' ? 'eigene Zeit' : w.r.kind === 'plan' ? 'Zeitplan' : '');
     const i = el.querySelector('i'), g = Math.round(w.gap); i.textContent = Math.abs(g) < 3 ? 'gleichauf' : (g > 0 ? '+' : '−') + fmt(Math.abs(g)) + ' m'; i.className = g > 2 ? 'b' : g < -2 ? 'a' : ''; }); }
 // Überholen melden
 var passSide = new Map();
@@ -4693,7 +4708,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '53';
+const PH_VER = '55';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -4966,6 +4981,31 @@ $('ptA').oninput = () => { if (+$('ptA').value > +$('ptB').value - 5) $('ptA').v
 $('ptB').oninput = () => { if (+$('ptB').value < +$('ptA').value + 5) $('ptB').value = +$('ptA').value + 5; ptDraw(); };
 $('ptW').oninput = ptDraw;
 $('ptClose').onclick = () => $('partDlg').close();
+// ===== Strecke bearbeiten: umbenennen, Start und Ziel verschieben, als neue Strecke speichern =====
+let ptEdit = null;
+function ptMode(edit){ $('partDlg').dataset.mode = edit ? 'edit' : ''; $('ptTitle').textContent = edit ? 'Strecke bearbeiten' : 'Teilstrecke wählen'; $('ptNameRow').hidden = !edit;
+  $('ptFull').hidden = $('ptTake').hidden = edit; $('ptRename').hidden = $('ptSaveNew').hidden = !edit; }
+async function libEdit(e){ let text = null; try { text = await idbDo(st => st.get('gpx:' + e.key)); } catch(err){}
+  if (!text && e.gpx){ try { const q = await fetch('strecken/' + encodeURIComponent(e.gpx)); if (q.ok) text = await q.text(); } catch(err){} }
+  if (!text){ toast('Die GPX-Datei dieser Strecke fehlt.'); return; }
+  const g = parseGpx(text); ptEdit = {e, g}; ptR = buildRoute(g.pts, e.name, {hasEle: g.hasEle, geo: g.geo});
+  $('ptA').value = 0; $('ptB').value = 1000; $('ptName').value = e.name; ptMode(true);
+  $('libDlg').dataset.keep = '1'; $('libDlg').close(); $('partDlg').showModal(); requestAnimationFrame(ptDraw); }
+$('partDlg').addEventListener('close', () => { if (ptEdit){ ptEdit = null; ptMode(false); setTimeout(() => openLib(), 30); } });
+function ptsToGpx(name, pts, geo){ const x = t => String(t).replace(/[<>&"]/g, c => ({'<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;'})[c]);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="RIDE EUROPE" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${x(name)}</name><trkseg>\n` +
+    pts.map(p => `<trkpt lat="${(geo.lat0 + p.y/110540).toFixed(6)}" lon="${(geo.lon0 + p.x/geo.kx).toFixed(6)}"><ele>${(+p.e || 0).toFixed(1)}</ele></trkpt>`).join('\n') + '\n</trkseg></trk></gpx>\n'; }
+$('ptRename').onclick = () => { const n = $('ptName').value.trim(); if (!n){ toast('Bitte einen Namen eingeben'); return; }
+  const m = libMeta(), x = m.find(y => y.key === ptEdit.e.key); if (x){ x.name = n; store.set('lib', m); } toast('Umbenannt in „' + n + '“'); $('partDlg').close(); };
+$('ptSaveNew').onclick = async () => { const {e, g} = ptEdit, a = +$('ptA').value/1000*ptR.total, b = +$('ptB').value/1000*ptR.total;
+  if (b - a < 200){ toast('Die Strecke ist zu kurz'); return; }
+  const whole = a < 5 && b > ptR.total - 5; let n = $('ptName').value.trim() || e.name;
+  if (whole){ toast('Start und Ziel sind unverändert. Zum Umbenennen „Nur den Namen ändern“ nehmen.', 3500); return; }
+  if (n === e.name) n = `${e.name} (km ${fmt(a/1000, 1)}–${fmt(b/1000, 1)})`;
+  const pts = cutPts(g.pts, a, b), gpx = ptsToGpx(n, pts, g.geo), g2 = parseGpx(gpx), r = buildRoute(g2.pts, n, {hasEle: g2.hasEle, geo: g2.geo});
+  const res = await libSaveRoute(r, gpx, n + '.gpx', {imported: true});
+  if (res){ const m = libMeta(), x = m.find(y => y.key === res.e.key); if (x){ x.name = n; x.type = x.type || e.type; delete x.web; delete x.gpx; store.set('lib', m); } toast(res.isNew ? `Neue Strecke „${n}“ gespeichert (${fmt((b - a)/1000, 1)} km)` : 'Diese Strecke gibt es schon in Meine Strecken', 3500); }
+  $('partDlg').close(); };
 $('ptFull').onclick = () => { pending.part = null; $('partDlg').close(); showPartRow(); };
 $('ptTake').onclick = () => { const a = +$('ptA').value/1000*ptR.total, b = +$('ptB').value/1000*ptR.total; pending.part = (a < 5 && b > ptR.total - 5) ? null : {a, b}; $('partDlg').close(); showPartRow(); };
 
