@@ -954,11 +954,11 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
       <button type="button" class="primary" id="hRideGo">▶ Weiterfahren</button><button type="button" id="hRideEnd">⏹ Fahrt beenden</button><button type="button" id="hRidePip" title="Werte klein über anderen Programmen, z. B. über Netflix im Browser">Mini-Fenster</button><button type="button" id="hRideFs">⛶ Vollbild</button></div>
     <div class="htiles" id="hTiles">
       <button type="button" class="htile" id="tTrainer"><i>🔌</i><b>Trainer &amp; Steuerung</b><span id="tTrainerS"></span><small>Trainer verbinden · Presenter, Handy oder Kettenschaltung</small></button>
-      <button type="button" class="htile" id="tRider"><i>🚴</i><b>Fahrer &amp; Rad</b><span id="tRiderS"></span><small>Profil, Gewicht, Rad am Trainer, Profilbild</small></button>
+      <button type="button" class="htile" id="tRider"><i>🚴</i><b>Fahrer &amp; Rad</b><span id="tRiderS"></span><small>Profil, Gewicht, Rad, Online-Konto, Freunde</small></button>
       <button type="button" class="htile" id="tDisplay"><i>🖥</i><b>Anzeige einrichten</b><span id="tDisplayS"></span><small>Werte, Fenster, Karte, Straßenfotos, Fahrer</small></button>
       <button type="button" class="htile main" id="tRoutes"><i>📚</i><b>Meine Strecken</b><span id="tRoutesS"></span><small>Suchen, auf der Karte wählen, importieren, losfahren</small></button>
       <button type="button" class="htile main" id="tTrain"><i>🏋</i><b>Training</b><span id="tTrainS"></span><small>Offen fahren oder nach Zeitplan mit Wattzahlen</small></button>
-      <button type="button" class="htile main" id="tVs"><i></i><b>Gegen wen?</b><span id="tVsS"></span><small>Computer-Fahrer, Freunde, alle · Konto und Freigabe</small></button>
+      <button type="button" class="htile main" id="tVs"><i></i><b>Gegen wen?</b><span id="tVsS"></span><small>Computer-Fahrer, ich selbst, Freunde, alle</small></button>
       <button type="button" class="htile" id="tLog"><i>📒</i><b>Fahrtenbuch</b><span id="tLogS"></span><small>Alle Fahrten und Trainings, löschen möglich</small></button>
     </div>
     <div class="hacts" style="display:flex;gap:12px;flex-wrap:wrap">
@@ -988,10 +988,34 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
   </div>
 </dialog>
 <dialog id="pnRider" style="width:min(820px, calc(100% - 32px))">
-  <div class="dlg" style="gap:14px">
+  <div class="dlg" style="gap:14px;max-height:calc(100vh - 60px);overflow:auto">
     <div class="row" style="justify-content:space-between"><h2>Fahrer &amp; Rad</h2><button type="button" data-pnclose>◂ Zurück</button></div>
-    <p class="help" style="margin:0">Wähle, wer fährt. Mit ✎ änderst du Gewicht, Rad und Profilbild.</p>
+    <p class="help" style="margin:0">Wähle, wer fährt. Mit ✎ änderst du Gewicht, Rad und Profilbild. Darunter: Online-Konto und Freunde des gewählten Profils.</p>
     <div class="pcards" id="pCards"></div>
+    <section id="pnNet"><h3 id="pnNetH">Online-Konto</h3><div id="vs-konto">
+      <div id="vsOut">
+        <div class="seg" role="group" id="vsAuthSeg"><button type="button" data-a="login">Anmelden</button><button type="button" data-a="reg">Neues Konto</button><button type="button" data-a="rec">Passwort vergessen</button></div>
+        <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px"><input type="text" id="vsName" placeholder="Name" maxlength="30" autocomplete="username" style="width:200px"><input type="password" id="vsPw" placeholder="Passwort" autocomplete="current-password" style="width:200px"><input type="password" id="vsPw2" placeholder="Passwort wiederholen" style="width:200px"><input type="text" id="vsRec" placeholder="Wiederherstellungscode" style="width:220px;text-transform:uppercase"><button type="button" class="primary" id="vsGo">Anmelden</button></div>
+        <p class="help" id="vsAuthHelp" style="margin:6px 0 0"></p>
+      </div>
+      <div id="vsIn" hidden>
+        <p style="margin:0">Angemeldet als <b id="vsWho"></b>. <button type="button" id="vsLogout">Abmelden</button></p>
+        <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><label>Anzeigename <input type="text" id="vsDisp" maxlength="30" style="width:200px"></label><button type="button" id="vsAvBtn">Mein Profilbild übernehmen</button><canvas id="vsAv" width="64" height="64" style="width:40px;height:40px"></canvas></div>
+        <div class="row"><label>Meine Fahrten sehen</label><div class="seg" role="group" id="vsShR"><button type="button" data-v="private">nur ich</button><button type="button" data-v="friends">Freunde</button><button type="button" data-v="all">alle</button></div></div>
+        <div class="row"><label>Welche Strecken ich gefahren bin</label><div class="seg" role="group" id="vsShS"><button type="button" data-v="private">nur ich</button><button type="button" data-v="friends">Freunde</button><button type="button" data-v="all">alle</button></div></div>
+        <p class="help" style="margin:0">Nach jeder ganzen Fahrt wird sie mit dieser Einstellung hochgeladen, bei „nur ich“ als private Sicherung. Freigegebene Strecken können deine Freunde mit einem Klick in ihre Strecken übernehmen. Ändern kannst du das für jede Fahrt im Fahrtenbuch.</p>
+        <p class="help" style="margin:0">Gespeichert werden nur: Name, Anzeigename, Profilbild (wenn du eins übernimmst), W/kg deiner Fahrten, Fahrten mit Zeiten und die Strecken. Keine E-Mail.</p>
+        <div class="row" style="margin-top:6px"><button type="button" id="vsDel">Konto und alle Online-Fahrten löschen</button></div>
+      </div>
+    </div>
+    </section>
+    <section id="pnFr"><h3>Freunde</h3><div id="vs-freunde" style="display:grid;gap:10px">
+      <div class="row" style="gap:10px;flex-wrap:wrap"><span>Dein Freundescode: <b id="vsMyCode" style="font-size:18px;letter-spacing:2px"></b></span><button type="button" id="vsCopy">Kopieren</button></div>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><input type="text" id="vsCode" placeholder="Code eines Freundes, z. B. K7MPQ2" maxlength="12" style="width:240px;text-transform:uppercase"><button type="button" class="primary" id="vsAdd">Als Freund hinzufügen</button></div>
+      <p class="help" style="margin:0">Freundschaft entsteht über den Code: Wer deinen Code eingibt, ist sofort mit dir befreundet, beide Seiten. Nach Personen suchen kann man nicht. Entfernen geht jederzeit.</p>
+      <div id="vsFriends" style="display:grid;gap:8px"></div>
+    </div>
+    </section>
   </div>
 </dialog>
 <dialog id="riderDlg">
@@ -1142,7 +1166,8 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
     <div class="row" style="gap:10px;flex-wrap:wrap"><label for="logWho" style="min-width:0;width:auto">Fahrer</label><select id="logWho"></select><label for="logType" style="min-width:0;width:auto;margin-left:10px">Rad</label><select id="logType"><option value="">Alle</option><option>Rennrad</option><option>Gravel</option><option>MTB</option><option>Allgemein</option><option value="Training">Training ohne Strecke</option></select></div>
     <p class="help" id="logSum" style="margin:0"></p>
     <div id="logList" style="overflow:auto"></div>
-    <p class="help" style="margin:0">Gespeichert in diesem Browser auf diesem Rechner. Wer fährt, wählst du auf der Startseite unter „Fahrer &amp; Rad“. Die Radart kommt von der Strecke (Meine Strecken). Bestzeiten je Strecke zählen nur ganze Fahrten.</p>
+    <div id="logNet" style="display:grid;gap:4px"></div>
+    <p class="help" style="margin:0">Gespeichert in diesem Browser auf diesem Rechner. Wer fährt, wählst du auf der Startseite unter „Fahrer &amp; Rad“. Die Radart kommt von der Strecke (Meine Strecken). Bestzeiten je Strecke zählen nur ganze Fahrten. „Online“: ganze Fahrten eines angemeldeten Profils liegen auch im Internet. Dort stellst du ein, wer sie sieht (nur ich, Freunde, alle), oder löschst die Online-Kopie.</p>
   </div>
 </dialog>
 <dialog id="stageDlg">
@@ -1198,46 +1223,19 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
 <dialog id="vsDlg" style="width:min(820px, calc(100% - 32px))">
   <div class="dlg" style="gap:12px;max-height:calc(100vh - 60px)">
     <div class="row" style="justify-content:space-between"><h2>Gegen wen?</h2><button type="button" id="vsClose">◂ Zurück</button></div>
-    <div class="seg tabs" role="tablist" id="vsTabs"><button type="button" data-t="gegner">Gegner</button><button type="button" data-t="freunde">Freunde</button><button type="button" data-t="fahrten">Meine Online-Fahrten</button><button type="button" data-t="konto">Konto und Freigabe</button></div>
     <p class="help" id="vsNoNet" hidden style="margin:0;color:var(--warn,#f4a259)"></p>
-    <div class="vsPane" id="vs-gegner">
+    <div id="vs-gegner" style="display:grid;gap:12px">
       <p class="help" style="margin:0" id="vsRoute"></p><span id="vsComp" hidden></span><button type="button" id="vsCompBtn" hidden></button>
       <div id="vsOffline"></div>
       <section><h3>Über das Internet</h3>
         <label class="chk"><input type="checkbox" id="vsFr"> <span><b>Freunde</b>: ihre beste Fahrt auf derselben Strecke fährt mit</span></label>
         <label class="chk"><input type="checkbox" id="vsAll"> <span><b>Alle</b>: öffentliche Fahrten anderer auf derselben Strecke</span></label>
         <div class="row" id="vsAllRow" style="gap:10px;flex-wrap:wrap;margin:4px 0 0 30px"><label>Auswahl <select id="vsSort"><option value="near">ähnlich stark wie ich (W/kg)</option><option value="fast">die Schnellsten</option><option value="recent">gefahren in den letzten 30 Tagen</option></select></label><label>Anzahl <select id="vsN"><option>5</option><option>10</option><option>20</option></select></label></div>
-        <p class="help" id="vsNetInfo" style="margin:6px 0 0"></p>
+        <p class="help" id="vsNetInfo" style="margin:6px 0 0"></p><button type="button" id="vsLoginBtn" hidden style="justify-self:start">Anmelden …</button>
         <div id="vsNetList" style="display:grid;gap:2px;margin-top:4px"></div>
         <p class="help" style="margin:4px 0 0">Gleiche Strecke heißt: gleicher Start, gleiches Ziel, gleiche Länge, auch wenn sie bei anderen anders heißt. Pro Person fährt ihre beste Fahrt mit.</p></section>
       <section><h3>Live, gemeinsamer Start</h3><p class="help" style="margin:0">Kommt als Nächstes: Einer lädt mit Code ein, alle starten gleichzeitig und sehen sich in Echtzeit.</p></section>
       <div id="vsOffline2"></div>
-    </div>
-    <div class="vsPane" id="vs-freunde" hidden>
-      <div class="row" style="gap:10px;flex-wrap:wrap"><span>Dein Freundescode: <b id="vsMyCode" style="font-size:18px;letter-spacing:2px"></b></span><button type="button" id="vsCopy">Kopieren</button></div>
-      <div class="row" style="gap:10px;flex-wrap:wrap"><input type="text" id="vsCode" placeholder="Code eines Freundes, z. B. K7MPQ2" maxlength="12" style="width:240px;text-transform:uppercase"><button type="button" class="primary" id="vsAdd">Als Freund hinzufügen</button></div>
-      <p class="help" style="margin:0">Freundschaft entsteht über den Code: Wer deinen Code eingibt, ist sofort mit dir befreundet, beide Seiten. Nach Personen suchen kann man nicht. Entfernen geht jederzeit.</p>
-      <div id="vsFriends" style="display:grid;gap:8px"></div>
-    </div>
-    <div class="vsPane" id="vs-fahrten" hidden>
-      <p class="help" style="margin:0">Fahrten, die du ins Internet geladen hast. Hier stellst du für jede einzelne ein, wer sie sieht, oder löschst sie.</p>
-      <div id="vsRides" style="display:grid;gap:4px"></div>
-    </div>
-    <div class="vsPane" id="vs-konto" hidden>
-      <div id="vsOut">
-        <div class="seg" role="group" id="vsAuthSeg"><button type="button" data-a="login">Anmelden</button><button type="button" data-a="reg">Neues Konto</button><button type="button" data-a="rec">Passwort vergessen</button></div>
-        <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px"><input type="text" id="vsName" placeholder="Name" maxlength="30" autocomplete="username" style="width:200px"><input type="password" id="vsPw" placeholder="Passwort" autocomplete="current-password" style="width:200px"><input type="password" id="vsPw2" placeholder="Passwort wiederholen" style="width:200px"><input type="text" id="vsRec" placeholder="Wiederherstellungscode" style="width:220px;text-transform:uppercase"><button type="button" class="primary" id="vsGo">Anmelden</button></div>
-        <p class="help" id="vsAuthHelp" style="margin:6px 0 0"></p>
-      </div>
-      <div id="vsIn" hidden>
-        <p style="margin:0">Angemeldet als <b id="vsWho"></b>. <button type="button" id="vsLogout">Abmelden</button></p>
-        <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px"><label>Anzeigename <input type="text" id="vsDisp" maxlength="30" style="width:200px"></label><button type="button" id="vsAvBtn">Mein Profilbild übernehmen</button><canvas id="vsAv" width="64" height="64" style="width:40px;height:40px"></canvas></div>
-        <div class="row"><label>Meine Fahrten sehen</label><div class="seg" role="group" id="vsShR"><button type="button" data-v="private">nur ich</button><button type="button" data-v="friends">Freunde</button><button type="button" data-v="all">alle</button></div></div>
-        <div class="row"><label>Welche Strecken ich gefahren bin</label><div class="seg" role="group" id="vsShS"><button type="button" data-v="private">nur ich</button><button type="button" data-v="friends">Freunde</button><button type="button" data-v="all">alle</button></div></div>
-        <p class="help" style="margin:0">Nach jeder ganzen Fahrt wird sie mit dieser Einstellung hochgeladen, bei „nur ich“ als private Sicherung. Freigegebene Strecken können deine Freunde mit einem Klick in ihre Strecken übernehmen. Ändern kannst du das für jede Fahrt unter „Meine Online-Fahrten“.</p>
-        <p class="help" style="margin:0">Gespeichert werden nur: Name, Anzeigename, Profilbild (wenn du eins übernimmst), W/kg deiner Fahrten, Fahrten mit Zeiten und die Strecken. Keine E-Mail.</p>
-        <div class="row" style="margin-top:6px"><button type="button" id="vsDel">Konto und alle Online-Fahrten löschen</button></div>
-      </div>
     </div>
   </div>
 </dialog>
@@ -2229,10 +2227,29 @@ function openLog(onlyKey){ $('logDlg').dataset.only = onlyKey || '';
   log = log.filter(x => (!onlyKey || x.key === onlyKey) && (!tv || (tv === 'Training' ? !x.key : x._type === tv))).sort((a, b) => a.at < b.at ? 1 : -1);
   const tot = log.reduce((a, x) => (a.km += x.km || 0, a.t += x.t || 0, a.kj += x.kj || 0, a), {km: 0, t: 0, kj: 0});
   $('logSum').textContent = log.length ? `${log.length} Einträge · ${fmt(tot.km, 0)} km · ${mmss(tot.t)} Fahrzeit · ${fmt(tot.kj)} kJ` : '';
-  $('logList').innerHTML = log.length ? `<table class="logT"><thead><tr><th>Datum</th><th>Fahrer</th><th>Art</th><th>Strecke / Training</th><th>Rad</th><th class="n">Zeit</th><th class="n">km</th><th class="n">Hm</th><th class="n">Ø W</th><th class="n">Ø km/h</th><th class="n">kJ</th><th class="n">max km/h</th><th></th><th></th></tr></thead><tbody>${log.map(x => `<tr data-at="${x.at}" data-ns="${esc(x._ns)}"><td>${new Date(x.at).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'})}</td><td>${esc(x._who)}</td><td>${x.kind}</td><td>${esc([x.route, x.wk].filter(Boolean).join(' · ') || '–')}</td><td>${esc(x._type || '–')}</td><td class="n">${mmss(x.t)}</td><td class="n">${fmt(x.km, 1)}</td><td class="n">${fmt(x.hm)}</td><td class="n">${x.w}</td><td class="n">${x.t > 0 ? fmt(x.km/x.t*3600, 1) : '–'}</td><td class="n">${x.kj}</td><td class="n">${fmt(x.vmax, 1)}</td><td>${x.done ? '🏁' : ''}</td><td><button type="button" class="logDel" title="Eintrag löschen" style="padding:2px 8px">🗑</button></td></tr>`).join('')}</tbody></table>`
+  $('logList').innerHTML = log.length ? `<table class="logT"><thead><tr><th>Datum</th><th>Fahrer</th><th>Art</th><th>Strecke / Training</th><th>Rad</th><th class="n">Zeit</th><th class="n">km</th><th class="n">Hm</th><th class="n">Ø W</th><th class="n">Ø km/h</th><th class="n">kJ</th><th class="n">max km/h</th><th>Online</th><th></th><th></th></tr></thead><tbody>${log.map(x => `<tr data-at="${x.at}" data-ns="${esc(x._ns)}"><td>${new Date(x.at).toLocaleString('de-DE', {dateStyle: 'short', timeStyle: 'short'})}</td><td>${esc(x._who)}</td><td>${x.kind}</td><td>${esc([x.route, x.wk].filter(Boolean).join(' · ') || '–')}</td><td>${esc(x._type || '–')}</td><td class="n">${mmss(x.t)}</td><td class="n">${fmt(x.km, 1)}</td><td class="n">${fmt(x.hm)}</td><td class="n">${x.w}</td><td class="n">${x.t > 0 ? fmt(x.km/x.t*3600, 1) : '–'}</td><td class="n">${x.kj}</td><td class="n">${fmt(x.vmax, 1)}</td><td class="lgOn"></td><td>${x.done ? '🏁' : ''}</td><td><button type="button" class="logDel" title="Eintrag löschen" style="padding:2px 8px">🗑</button></td></tr>`).join('')}</tbody></table>`
     : '<p class="help">Keine Einträge für diese Auswahl. Jede Fahrt und jedes Training ab 30 Sekunden wird hier eingetragen.</p>';
   if (!$('logDlg').open) $('logDlg').showModal();
+  logOnline(log, rs, ws.value, !onlyKey && !tv);
 }
+// Online-Fahrten im Fahrtenbuch: pro Zeile Sichtbarkeit, oben nicht gefundene als „nur online“
+const VIS_OPT = '<option value="private">nur ich</option><option value="friends">Freunde</option><option value="all">alle</option>';
+function logVisCtl(cell, x, st, after){ cell.innerHTML = `<span style="display:flex;gap:4px;align-items:center"><select title="Wer sieht die Fahrt online?" style="padding:2px 4px">${VIS_OPT}</select><button type="button" title="Online-Kopie löschen" style="padding:2px 8px">✕</button></span>`;
+  const sel = cell.querySelector('select'), del = cell.querySelector('button'); sel.value = x.vis;
+  sel.onchange = async () => { try { await api('PATCH', 'rides/' + x.id, {vis: sel.value}, st); x.vis = sel.value; toast('Gespeichert'); } catch(err){ toast(err.message); sel.value = x.vis; } };
+  del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Online löschen?'; return; } try { await api('DELETE', 'rides/' + x.id, null, st); after(); toast('Online-Kopie gelöscht'); } catch(err){ toast(err.message); } }; }
+async function logOnline(log, rs, who, showRest){ const box = $('logNet'); box.innerHTML = ''; if (!netCan()) return;
+  const cells = [...$('logList').querySelectorAll('tr[data-at]')], seq = (logOnline.n = (logOnline.n || 0) + 1);
+  for (const r of rs){ if (who !== '*' && who !== (r.ns || '')) continue; const st = store.get('net:' + r.id, null); if (!st || !st.token) continue;
+    let rides; try { rides = (await api('GET', 'rides/mine', null, st)).rides; } catch(e){ continue; } if (seq !== logOnline.n) return;
+    const used = new Set();
+    log.forEach((x, k) => { if (x._ns !== (r.ns || '')) return; const tr = cells[k]; if (!tr) return;
+      const at = Date.parse(x.at), m = rides.find(o => !used.has(o.id) && (o.id === x.oid || (!x.oid && x.done && Math.abs(o.created - at) < 15*60e3 && Math.abs(o.t - x.t) < 3)));
+      const cell = tr.querySelector('.lgOn'); if (!m){ cell.textContent = x.done && x.key ? '–' : ''; return; } used.add(m.id); logVisCtl(cell, m, st, () => { cell.textContent = '–'; }); });
+    const rest = rides.filter(o => !used.has(o.id)); if (!showRest || !rest.length) continue;
+    const h = document.createElement('p'); h.className = 'help'; h.style.margin = '8px 0 0'; h.innerHTML = `<b></b> Fahrten, die nur online liegen (z. B. von einem anderen Gerät oder von früher):`; h.firstChild.textContent = (rs.length > 1 ? r.name + ': ' : ''); box.append(h);
+    for (const o of rest){ const d = document.createElement('div'); d.className = 'row'; d.style.cssText = 'gap:10px;flex-wrap:wrap'; d.innerHTML = '<span style="flex:1;min-width:220px"></span><span></span>';
+      d.firstChild.textContent = `${new Date(o.created).toLocaleDateString('de-DE')} · ${o.name} · ${mmss(o.t)} · Ø ${o.w} W${o.wkg ? ' · ' + fmt(o.wkg, 1) + ' W/kg' : ''}`; logVisCtl(d.lastChild, o, st, () => d.remove()); box.append(d); } } }
 $('logWho').onchange = $('logType').onchange = () => openLog($('logDlg').dataset.only || undefined);
 $('logClose').onclick = () => $('logDlg').close();
 $('logList').addEventListener('click', e => { const b = e.target.closest('.logDel'); if (!b) return; const tr = b.closest('tr');
@@ -2926,35 +2943,36 @@ function avListFill(){ const box = $('avList'); if (!box) return; box.innerHTML 
     d.append(cv, t, x); box.append(d); } }
 
 // =================== Gegen wen? Konto, Freunde, Fahrten im Internet ===================
-const NET = {st: store.get('net', null), rides: [], key: '', busy: false, av: new Map(), msg: ''};
+const netK = id => 'net:' + (id || (typeof riderId !== 'undefined' && riderId) || store.get('riderId', 'allg'));
+(function netMigrate(){ const old = store.get('net', null); if (old){ const k = netK(); if (!store.get(k, null)) store.set(k, old); store.set('net', null); } })(); // früher ein Konto fürs ganze Gerät
+const NET = {st: store.get(netK(), null), rides: [], key: '', busy: false, av: new Map(), msg: ''};
+function netSwitch(){ NET.st = store.get(netK(), null); NET.rides = []; NET.key = ''; NET.msg = ''; } // anderes Fahrerprofil
 const netCan = () => /^https?:$/.test(location.protocol) && !/claude|localhost:0/.test(location.hostname);
 const netIn = () => !!(NET.st && NET.st.token);
-async function api(method, path, body){
-  const r = await fetch('/api/' + path, {method, headers: Object.assign({'content-type': 'application/json'}, netIn() ? {authorization: 'Bearer ' + NET.st.token} : {}), body: body ? JSON.stringify(body) : undefined});
+async function api(method, path, body, st){ const own = !st; st = st || NET.st;
+  const r = await fetch('/api/' + path, {method, headers: Object.assign({'content-type': 'application/json'}, st && st.token ? {authorization: 'Bearer ' + st.token} : {}), body: body ? JSON.stringify(body) : undefined});
   let j = {}; try { j = await r.json(); } catch(e){ throw new Error(r.status === 404 ? 'Der Server für Konten ist noch nicht eingerichtet.' : 'Keine Antwort vom Server.'); }
-  if (r.status === 401 && netIn() && !/login|register|recover/.test(path)){ NET.st = null; store.set('net', null); }
+  if (r.status === 401 && own && netIn() && !/login|register|recover/.test(path)){ NET.st = null; store.set(netK(), null); }
   if (!r.ok) throw new Error(j.error || 'Fehler ' + r.status); return j; }
 async function pwKey(name, pw){ // Passwort wird im Browser verschlüsselt, der Server sieht es nie
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
   const b = await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('rideeurope:' + name.trim().toLowerCase()), iterations: 150000}, k, 256);
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-function netSave(j){ NET.st = {token: j.token || (NET.st && NET.st.token), user: j.user}; store.set('net', NET.st); NET.key = ''; }
+function netSave(j){ NET.st = {token: j.token || (NET.st && NET.st.token), user: j.user}; store.set(netK(), NET.st); NET.key = ''; }
 
-function openVs(tab){ if (tab) vsTab = tab; else if (!netIn() && vsTab !== 'gegner') vsTab = 'konto'; vsShow(); if (!$('vsDlg').open) $('vsDlg').showModal(); }
+function openVs(){ vsTab = 'gegner'; vsShow(); if (!$('vsDlg').open) $('vsDlg').showModal(); }
 $('tVs').onclick = () => openVs();
 $('vsClose').onclick = () => $('vsDlg').close();
 $('vsDlg').addEventListener('close', () => setTimeout(() => { if (rivFrom === 'vs') return; if (vsFrom === 'ride' && RD.e){ vsFrom = ''; openRide(RD.e, true); return; } if (vsFrom === 'set'){ vsFrom = ''; openSettings('anzeige'); return; } vsFrom = ''; if (!document.querySelector('dialog[open]')) goHomeIfIdle(); try { homeTiles(); } catch(e){} }, 30));
-$('vsTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b){ vsTab = b.dataset.t; vsShow(); } };
 function vsShow(){
-  for (const b of $('vsTabs').children) b.setAttribute('aria-pressed', b.dataset.t === vsTab);
-  for (const el of document.querySelectorAll('.vsPane')) el.hidden = el.id !== 'vs-' + vsTab;
-  const nn = $('vsNoNet'); nn.hidden = netCan(); nn.textContent = 'Freunde, „Alle“ und das Konto gehen nur auf deiner Website (rideeurope…workers.dev), nicht in dieser Vorschau.';
+  const nn = $('vsNoNet'); nn.hidden = netCan(); nn.textContent = 'Freunde und „Alle“ gehen nur auf deiner Website (rideeurope…workers.dev), nicht in dieser Vorschau.';
   const n = disp.net || (disp.net = {fr: true, all: false, sort: 'near', n: 10});
   $('vsComp').textContent = (() => { const t = $('rivalName').textContent; return t === 'Freie Fahrt' ? 'Keine Computer-Fahrer gewählt' : t; })();
   $('vsFr').checked = !!n.fr; $('vsAll').checked = !!n.all; $('vsSort').value = n.sort || 'near'; $('vsN').value = String(n.n || 10); $('vsAllRow').hidden = !n.all;
-  $('vsNetInfo').textContent = !netIn() ? 'Dafür brauchst du ein Konto (Reiter „Konto und Freigabe“).' : NET.msg || 'Die Fahrten werden geladen, sobald eine Strecke gewählt ist.';
+  $('vsNetInfo').textContent = !netIn() ? `Dafür muss ${curRider().id === 'allg' ? 'das Profil' : curRider().name} online angemeldet sein. Das geht unter „Fahrer & Rad“.` : NET.msg || 'Die Fahrten werden geladen, sobald eine Strecke gewählt ist.'; $('vsLoginBtn').hidden = netIn() || !netCan();
   if (vsTab === 'gegner'){ try { fillRivalDlg(); avListFill(); } catch(e){} $('vsRoute').innerHTML = realRoute() ? `Für die Strecke <b>${esc(route.name)}</b> (${fmt(route.total/1000, 1)} km). Alles lässt sich frei kombinieren.` : 'Noch keine Strecke gewählt: Die Auswahl gilt, sobald du eine Strecke fährst.'; vsNetList(); }
-  if (vsTab === 'konto') vsKonto(); if (vsTab === 'freunde') vsFriends(); if (vsTab === 'fahrten') vsRides(); }
+}
+$('vsLoginBtn').onclick = () => openPnRider(true);
 function vsNetList(){ const box = $('vsNetList'); box.innerHTML = '';
   for (const x of NET.rides || []){ const d = document.createElement('div'); d.className = 'help'; d.style.margin = '0';
     d.textContent = `${x.sc === 'fr' ? 'Freund' : 'Alle'}: ${x.disp} · Bestzeit ${mmss(x.t)} · Ø ${x.w || '–'} W${x.wkg ? ' · ' + fmt(x.wkg, 1) + ' W/kg' : ''} · ${new Date(x.created).toLocaleDateString('de-DE')}`; box.append(d); } }
@@ -2980,21 +2998,21 @@ $('vsGo').onclick = async () => { if (!netCan()){ toast('Das geht nur auf deiner
     const j = vsAuth === 'reg' ? await api('POST', 'register', {name, key}) : vsAuth === 'rec' ? await api('POST', 'recover', {name, code: $('vsRec').value, key}) : await api('POST', 'login', {name, key});
     netSave(j); $('vsPw').value = $('vsPw2').value = $('vsRec').value = '';
     if (j.recovery){ $('vsAuthHelp').textContent = ''; alertRec(j.recovery); }
-    toast(vsAuth === 'reg' ? 'Konto angelegt' : 'Angemeldet als ' + j.user.name); vsShow(); netEnsure(true); }
+    toast(vsAuth === 'reg' ? 'Konto angelegt' : 'Angemeldet als ' + j.user.name); pnNetFill(); netEnsure(true); }
   catch(err){ toast(err.message, 3500); } finally { $('vsGo').disabled = false; } };
 function alertRec(code){ const d = document.createElement('div'); d.className = 'recBox'; d.innerHTML = `<b>Dein Wiederherstellungscode</b><div style="font:800 26px/1.4 ui-monospace,monospace;letter-spacing:2px">${code}</div><p class="help" style="margin:0">Notiere ihn oder mach ein Foto. Nur damit kannst du ein vergessenes Passwort neu setzen. Er wird nicht noch einmal angezeigt.</p><button type="button" class="primary">Ich habe ihn notiert</button>`;
   d.style.cssText = 'margin-top:10px;padding:12px;border:2px solid var(--accent,#e8572a);border-radius:12px;display:grid;gap:6px'; d.querySelector('button').onclick = () => d.remove(); $('vs-konto').prepend(d); }
-$('vsLogout').onclick = async () => { try { await api('POST', 'logout'); } catch(e){} NET.st = null; store.set('net', null); NET.rides = []; NET.key = ''; buildRivals(); vsShow(); };
+$('vsLogout').onclick = async () => { try { await api('POST', 'logout'); } catch(e){} NET.st = null; store.set(netK(), null); NET.rides = []; NET.key = ''; buildRivals(); pnNetFill(); };
 $('vsDisp').onchange = async () => { try { netSave(await api('PUT', 'me', {disp: $('vsDisp').value})); toast('Anzeigename gespeichert'); } catch(err){ toast(err.message); } };
-$('vsAvBtn').onclick = async () => { const url = avGet('me:' + (riderId || 'allg')); if (!url){ toast('Erst unter „Fahrer & Rad“ ein Profilbild wählen'); return; }
+$('vsAvBtn').onclick = async () => { const url = avGet('me:' + (riderId || 'allg')); if (!url){ toast('Erst mit ✎ beim Profil ein Profilbild wählen'); return; }
   try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; }); const c = document.createElement('canvas'); c.width = c.height = 96; c.getContext('2d').drawImage(im, 0, 0, 96, 96);
     netSave(await api('PUT', 'me', {av: c.toDataURL('image/webp', 0.8)})); vsKonto(); toast('Profilbild übernommen'); } catch(err){ toast(err.message || 'Bild ging nicht'); } };
 for (const [id, k] of [['vsShR', 'shareRides'], ['vsShS', 'shareRoutes']]) $(id).onclick = async e => { const b = e.target.closest('[data-v]'); if (!b) return; try { netSave(await api('PUT', 'me', {[k]: b.dataset.v})); vsKonto(); } catch(err){ toast(err.message); } };
 $('vsDel').onclick = async () => { const b = $('vsDel'); if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Wirklich alles löschen? Nochmal klicken'; return; }
-  try { await api('DELETE', 'me'); NET.st = null; store.set('net', null); toast('Konto gelöscht'); vsShow(); } catch(err){ toast(err.message); } delete b.dataset.sure; b.textContent = 'Konto und alle Online-Fahrten löschen'; };
+  try { await api('DELETE', 'me'); NET.st = null; store.set(netK(), null); toast('Konto gelöscht'); pnNetFill(); } catch(err){ toast(err.message); } delete b.dataset.sure; b.textContent = 'Konto und alle Online-Fahrten löschen'; };
 // --- Freunde
 async function vsFriends(){ const box = $('vsFriends'); $('vsMyCode').textContent = netIn() ? NET.st.user.fcode : '–';
-  if (!netIn()){ box.innerHTML = '<p class="help">Erst anmelden (Reiter „Konto und Freigabe“).</p>'; return; }
+  if (!netIn()){ box.innerHTML = '<p class="help">Erst oben anmelden.</p>'; return; }
   box.innerHTML = '<p class="help">Lade …</p>';
   try { const {friends} = await api('GET', 'friends'); box.innerHTML = friends.length ? '' : '<p class="help">Noch keine Freunde. Gib deinen Code weiter oder trage oben einen Code ein.</p>';
     for (const f of friends){ const d = document.createElement('div'); d.className = 'vsFr'; d.innerHTML = `<canvas width="80" height="80"></canvas><div><b></b><div class="help" style="margin:0"></div></div><button type="button">Entfernen</button><div class="vsRt"></div>`;
@@ -3010,14 +3028,6 @@ $('vsAdd').onclick = async () => { if (!netIn()){ toast('Erst anmelden'); return
 $('vsCopy').onclick = () => { try { navigator.clipboard.writeText(NET.st.user.fcode); toast('Code kopiert'); } catch(e){} };
 async function netImportRoute(id, btn){ try { btn.disabled = true; const {name, gpx} = await api('GET', 'routes/' + id + '/gpx'); const g = parseGpx(gpx), r = buildRoute(g.pts, g.name || name, {hasEle: g.hasEle, geo: g.geo});
     const res = await libSaveRoute(r, gpx, name + '.gpx', {imported: true}); toast(res && res.isNew ? `„${name}“ ist jetzt in Meine Strecken` : 'Die Strecke hast du schon'); btn.textContent = '✓ übernommen'; } catch(err){ btn.disabled = false; toast(err.message || 'Ging nicht'); } }
-// --- Meine Online-Fahrten
-async function vsRides(){ const box = $('vsRides'); if (!netIn()){ box.innerHTML = '<p class="help">Erst anmelden.</p>'; return; } box.innerHTML = '<p class="help">Lade …</p>';
-  try { const {rides} = await api('GET', 'rides/mine'); box.innerHTML = rides.length ? '' : '<p class="help">Noch keine. Nach jeder ganzen Fahrt auf einer Strecke wird sie hier gespeichert.</p>';
-    for (const r of rides){ const d = document.createElement('div'); d.className = 'vsRide'; d.innerHTML = `<span></span><select><option value="private">nur ich</option><option value="friends">Freunde</option><option value="all">alle</option></select><button type="button" title="Löschen">Löschen</button>`;
-      d.firstChild.textContent = `${new Date(r.created).toLocaleDateString('de-DE')} · ${r.name} · ${mmss(r.t)} · Ø ${r.w} W${r.wkg ? ' · ' + fmt(r.wkg, 1) + ' W/kg' : ''}`;
-      const sel = d.querySelector('select'); sel.value = r.vis; sel.onchange = async () => { try { await api('PATCH', 'rides/' + r.id, {vis: sel.value}); toast('Gespeichert'); } catch(err){ toast(err.message); } };
-      const del = d.querySelector('button'); del.onclick = async () => { if (!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'Wirklich?'; return; } try { await api('DELETE', 'rides/' + r.id); d.remove(); } catch(err){ toast(err.message); } };
-      box.append(d); } } catch(err){ box.innerHTML = `<p class="help">${esc(err.message)}</p>`; } }
 // --- Gegner aus dem Internet laden
 function netAvImg(uid, url){ let im = NET.av.get(uid); if (!im || im.src !== url){ im = new Image(); im.src = url; NET.av.set(uid, im); } return im.complete && im.naturalWidth ? im : null; }
 function routeEnds(){ const ln = routeLine(route); return {s: ln[0], e: ln[ln.length - 1]}; }
@@ -3035,6 +3045,7 @@ async function netUpload(){ // nach einer ganzen Fahrt: hochladen mit der einges
   try { const u = NET.st.user, {s, e} = routeEnds(), w = Math.round(energy/Math.max(1, elapsed)); let gpx = null;
     if (u.shareRoutes !== 'private'){ try { gpx = await idbDo(st => st.get('gpx:' + route.key)); } catch(err){} }
     const j = await api('POST', 'rides', {name: route.name.replace(/ \(km .*\)$/, ''), km: +(route.total/1000).toFixed(2), hm: Math.round(route.gain), start: s, end: e, t: +elapsed.toFixed(1), w, wkg: +(w/(settings.mass || 75)).toFixed(2), s: rec.slice(), gpx});
+    try { const log = store.get('log:' + rns(), []), le = log.find(x => x.at === lastLogAt); if (le){ le.oid = j.id; store.set('log:' + rns(), log); } } catch(e){}
     return {private: 'Online gesichert (nur für dich).', friends: 'Online geteilt mit deinen Freunden.', all: 'Online geteilt mit allen.'}[j.vis] || ''; }
   catch(err){ return 'Hochladen ging nicht: ' + err.message; } }
 // Bild-Vorlagen für Fahrer (Kopf und Schultern, Trikot in verschiedenen Farben)
@@ -4708,7 +4719,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '55';
+const PH_VER = '56';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -5480,7 +5491,7 @@ if (!riders){ riders = [{id:'allg', name:'Allgemein', mass: settings.mass || 75,
 var riderId = store.get('riderId', 'allg');
 function curRider(){ return (riders || []).find(r => r.id === riderId) || (riders || [{ns:''}])[0]; }
 function applyRider(r){
-  riderId = r.id; store.set('riderId', riderId);
+  const was = riderId; riderId = r.id; store.set('riderId', riderId); if (was !== r.id) try { netSwitch(); if ($('pnRider').open) pnNetFill(); setTimeout(() => netEnsure(true), 0); } catch(e){}
   Object.assign(settings, {mass: r.mass, ring: r.ring, realCog: r.realCog, who: r.id === 'allg' ? '' : r.name, vshift: r.bike !== 'chain', fixW: r.shift === 'fixed' ? (r.fixW || 150) : 0}); store.set('settings', settings); if (settings.fixW) try { setWatt(settings.fixW); } catch(e){}
   for (const id of ['mass','ring','realCog']) $(id).value = settings[id]; $('who').value = settings.who;
   showGear(); lastSim = null; buildRivals(); try { updateHud(); } catch(e){}
@@ -5511,7 +5522,7 @@ $('riderForm').onsubmit = e => {
 };
 $('rDel').onclick = () => { const r = rEdit; if (!r || r.id === 'allg') return; const b = $('rDel');
   if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = 'Wirklich löschen?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Profil löschen'; }, 4000); return; }
-  riders = riders.filter(x => x !== r); store.set('riders', riders); if (riderId === r.id) applyRider(riders[0]); riderDlg.close(); showHome(); };
+  riders = riders.filter(x => x !== r); store.set('riders', riders); store.set('net:' + r.id, null); if (riderId === r.id) applyRider(riders[0]); riderDlg.close(); showHome(); };
 
 // ============ Automatisch verbinden und ganzer Bildschirm ============
 // Browser erlauben Bluetooth-Auswahl und Vollbild nur nach einem Klick. Deshalb: still verbinden, wenn der Browser den Trainer schon kennt,
@@ -5569,7 +5580,11 @@ function pnTrainerFill(){ $('pnBtState').textContent = BT.kind ? `✓ Verbunden:
 $('tTrainer').onclick = () => { pnTrainerFill(); showShift(); $('pnTrainer').showModal(); };
 $('pnBtGo').onclick = () => { $('btBtn').click(); setTimeout(pnTrainerFill, 1500); };
 $('pnPhGo').onclick = () => { $('pnTrainer').close(); $('xPhone').click(); };
-$('tRider').onclick = () => $('pnRider').showModal();
+function pnNetFill(){ const r = curRider(); $('pnNetH').textContent = 'Online-Konto' + (r && r.id !== 'allg' ? ' von ' + r.name : ' (Profil Allgemein)'); vsKonto(); $('pnFr').hidden = !netIn(); if (netIn()) vsFriends();
+  if (!netIn()) $('vsAuthHelp').textContent = ($('vsAuthHelp').textContent.replace(/ Jedes Profil hat sein eigenes Konto\.$/, '')) + ' Jedes Profil hat sein eigenes Konto.'; }
+function openPnRider(toNet){ pnNetFill(); if (!$('pnRider').open) $('pnRider').showModal(); if (toNet) setTimeout(() => $('pnNet').scrollIntoView({block: 'start', behavior: 'smooth'}), 60); }
+$('tRider').onclick = () => openPnRider();
+$('pnRider').addEventListener('close', () => { try { if ($('vsDlg').open) vsShow(); } catch(e){} });
 $('tDisplay').onclick = () => openSettings('anzeige');
 $('tRoutes').onclick = () => { hideHome(); libFrom = 'home'; openLib(); };
 var wkFrom = '';
