@@ -199,8 +199,8 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finish.photo > *{position:relative}
 /* Aufgeräumt: keine große Leiste mehr, dafür eine schmale Symbolleiste */
 .deck,#deckTog,#ovArrange,#ovHideBtn,#ovHint{display:none!important}
-.tbx.min > :not(#xMenu):not(#xSet){display:none!important} .tbx.min #xSet{order:-1} .tbx:not(.min) #xMenu{display:none}
-#xMenu{font-weight:700} #xClose{border-color:#7a3a33}
+#xMore{font-weight:700} .ovarr{display:none!important}
+.ddm .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#c0392b;margin-right:8px;vertical-align:1px} .ddm .dot.on{background:#5cc98a}
 .tbx{position:absolute;z-index:40;top:10px;right:10px;display:flex;gap:6px;align-items:center;padding:5px;border-radius:14px;background:rgba(12,16,19,.7);backdrop-filter:blur(6px)}
 .tbx:hover,.tbx:focus-within,.tbx.open{opacity:1}
 .tbx > button,.tbx .dd > button{font-size:17px;padding:9px 14px;border-radius:11px;background:rgba(21,29,34,.92);white-space:nowrap}
@@ -213,6 +213,9 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .ddm button{font-size:16px;text-align:left;padding:10px 12px;border-radius:8px;background:transparent;border:0} .ddm button:hover{background:#1d2329}
 .ddm h4{margin:8px 8px 3px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc,#e8572a)}
 .ddm .seg{margin:0 6px} .ddm .seg button{text-align:center;background:#1d2329}
+.dlgHead{position:sticky;top:-1px;z-index:8;background:var(--panel-solid);margin:-4px -4px 0;padding:4px 4px 8px;border-bottom:1px solid transparent} .dlgHead.stuck{border-bottom-color:var(--line)}
+button.backBtn{border:1px solid var(--acc,#e8572a)!important;font-weight:600}
+.moreOpts{margin-top:10px;border-top:1px solid var(--line);padding-top:8px} .moreOpts > summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--acc,#e8572a)} .moreOpts .moreIn{display:grid;gap:12px;margin-top:6px}
 .ddm hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .ddm .vrow{display:flex;gap:4px;align-items:center} .ddm .vrow button:first-child{flex:1} .ddm .vrow .del{flex:none;color:var(--muted)}
 /* Trainingsbildschirm */
@@ -363,6 +366,7 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
 .finStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:6px 0 10px}
 .finStats div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px;text-align:left} .finStats small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.05em} .finStats b{font-size:22px}
 .raceBar{}
+#stage.raceTop .raceBar{top:110px;bottom:auto} #stage.raceTop .rCards{top:236px;bottom:auto}
 .raceBar{position:absolute;z-index:7;left:50%;bottom:10px;transform:translateX(-50%);width:min(56vw,760px);height:118px;pointer-events:none}
 .rCards{position:absolute;z-index:7;left:50%;bottom:134px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:none}
 .rCards .rc{width:116px;background:rgba(10,14,17,.82);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:6px 8px;display:grid;grid-template-columns:34px 1fr;gap:2px 6px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -423,13 +427,9 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
   <div class="ovp" id="ovProf" data-p="prof"><div class="ovh"><span>Höhenprofil</span><button class="ovx" data-hide="prof" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovMap" data-p="map"><div class="ovh"><span>Karte</span><button class="ovx" data-hide="map" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
   <div class="ovp" id="ovRank" data-p="rank"><div class="ovh"><span>Rangliste</span><button class="ovx" data-hide="rank" aria-label="Fenster ausblenden">×</button></div><div class="ovb"></div></div>
-  <div class="tbx min" id="tbx">
-    <button type="button" id="xMenu" title="Leiste ausklappen: Start, Pause, Trainer, Ansicht, Einstellungen"><span class="dot" id="xMenuDot"></span>☰ Menü</button>
-    <button type="button" id="xHome" title="Startseite: Strecke oder Training">⌂ Start</button>
+  <div class="tbx" id="tbx">
     <button type="button" id="xPause" title="Pause (Leertaste)">⏸ Pause</button>
-    <button type="button" id="xQuit" title="Fahrt beenden">⏹ Beenden</button>
-    <button type="button" id="xBt" title="Trainer verbinden oder trennen"><span class="dot" id="xBtDot"></span><span id="xBtT">Trainer verbinden</span></button>
-    <button type="button" id="xPhone" title="Handy als Fernbedienung">Handy</button>
+    <button type="button" id="xQuit" title="Fahrt beenden und speichern">⏹ Beenden</button>
     <div class="dd" id="ddView"><button type="button" id="xView" title="Fenster, Ansichten, Werte">▦ Ansicht ▾</button>
       <div class="ddm">
         <button type="button" id="mHide">Alle Fenster ausblenden <small>(F)</small></button>
@@ -438,6 +438,9 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
         <div class="seg" id="mN"><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button><button type="button" data-n="9">9</button><button type="button" data-n="12">12</button></div>
         <h4>Fenster</h4>
         <div class="seg" id="mWin"><button type="button" data-w="values">Werte</button><button type="button" data-w="prof">Profil</button><button type="button" data-w="map">Karte</button><button type="button" data-w="rank">Rangliste</button></div>
+        <h4>Fahrerleiste</h4>
+        <div class="seg" id="mRace"><button type="button" data-rb="bottom">unten</button><button type="button" data-rb="top">oben</button><button type="button" data-rb="off">aus</button></div>
+        <div class="seg" id="mRc"><button type="button" data-rc="on">mit Fahrerkarten</button><button type="button" data-rc="off">ohne</button></div>
         <h4>Anzeigeprofile</h4>
         <div id="mViews"></div>
         <button type="button" id="mSave">+ Als Anzeigeprofil speichern …</button>
@@ -445,19 +448,22 @@ body.pip .photoPop,body.pip .photoPop.big{left:8px;right:8px;top:8px;width:auto;
         <button type="button" id="mPip">⧉ Mini-Fenster (schwebt über anderen Programmen)</button>
         <button type="button" id="mFs">⛶ Ganzer Bildschirm</button>
       </div></div>
-    <div class="dd" id="ddMore"><button type="button" id="xMore" title="Weitere Funktionen">⋯ Mehr</button>
+    <div class="dd" id="ddMore"><button type="button" id="xMore" title="Startseite, Trainer, Handy, Strecken, Einstellungen"><span class="dot" id="xMenuDot"></span>☰ Menü ▾</button>
       <div class="ddm">
-        <button type="button" id="mRoute">Strecke laden …</button>
+        <button type="button" id="xMenu">⌂ Zur Startseite <small>(Fahrt pausiert)</small></button>
+        <hr>
+        <button type="button" id="xBt" title="Trainer verbinden oder trennen"><span class="dot" id="xBtDot"></span><span id="xBtT">Trainer verbinden</span></button>
+        <button type="button" id="xPhone">Handy als Fernbedienung</button>
+        <hr>
         <button type="button" id="mLib">Meine Strecken</button>
         <button type="button" id="mLog">Fahrtenbuch</button>
-        <button type="button" id="mRivals">Fahren gegen …</button>
         <button type="button" id="mTest">Testfahrt (Zeitraffer)</button>
-        <button type="button" id="mRestart">Neustart</button>
+        <button type="button" id="mRestart">Strecke neu starten</button>
+        <hr>
+        <button type="button" id="xSet">⚙ Einstellungen</button>
+        <button type="button" id="xClose">⏻ Programm schließen</button>
         <hr><div class="help" id="mVer" style="margin:2px 10px">Version</div>
       </div></div>
-    <button type="button" id="xSet" title="Einstellungen: Anzeige, Rad, Regeln, Trainer, Treten, Schwierigkeit">⚙ Einstellungen</button>
-    <button type="button" id="xClose" title="RIDE EUROPE beenden und Fenster schließen">⏻ Schließen</button>
-    <button type="button" id="xFold" title="Leiste einklappen">▴</button>
   </div>
   <div class="ovhint" id="ovHint">Fenster oben am Titel verschieben, unten rechts größer ziehen · Steuerleiste mit dem Pfeil unten einklappen</div>
   <button type="button" class="ovarr" id="ovHideBtn" style="right:170px" title="Alle Fenster aus- oder einblenden (Taste F)">◻ Fenster ausblenden</button>
@@ -852,12 +858,13 @@ kbd{font-family:var(--font-num);font-size:15px;background:var(--field);border:1p
     </section>
     <section>
       <h3>Mitfahrer</h3>
-      <div class="row"><label>Gegen wen?</label><span id="setRiv" style="flex:1;min-width:180px"></span><button type="button" id="setRivBtn">Gegner und Fahrerfeld wählen …</button></div>
-      <div class="row"><label>Fahrer in Höhenprofil und Karte</label><div class="seg" role="group" aria-label="Fahrerdarstellung"><button type="button" id="figDot">Markierung</button><button type="button" id="figComic">Radfahrer-Figur</button></div></div>
+      <p class="help" style="margin:0">Hier stellst du nur ein, <b>wie</b> die Mitfahrer angezeigt werden. <b>Wer</b> mitfährt, wählst du auf der Startseite unter „Gegen wen?“ oder beim Losfahren. Aktuell: <span id="setRiv"></span></p><button type="button" id="setRivBtn" hidden></button>
+      <span hidden><button type="button" id="figDot"></button><button type="button" id="figComic"></button></span>
       <div class="row" hidden><label>Beispielstrecke</label><div class="seg" role="group" aria-label="Beispielstrecke"><button type="button" id="demoPhoto">Fotofahrt</button><button type="button" id="demoWorld">Gezeichnete Welt</button></div></div>
-      <div class="row"><label for="raceBarOn">Fahrerleiste unten</label><input type="checkbox" id="raceBarOn"> <span class="help">zeigt die anderen Fahrer als Punkte mit Bild, ±400 m um dich</span></div>
-      <div class="row"><label for="rCardsOn">Fahrerkarten darüber</label><input type="checkbox" id="rCardsOn"> <span class="help">die 5 nächsten Fahrer als Karte mit Bild, W/kg und Abstand</span></div>
-      <div class="row"><label>Fahrer auf der Karte</label><div class="seg" role="group" aria-label="Fahrer auf der Karte" id="mapRiderSeg"><button type="button" data-mr="avatar">Punkt mit Bild</button><button type="button" data-mr="top">Radfahrer von oben</button><button type="button" data-mr="card">Spielkarte</button><button type="button" data-mr="arrow">Pfeil</button><button type="button" data-mr="comic">Figur (bisher)</button></div></div>
+      <div class="row"><label>Fahrerleiste</label><div class="seg" role="group" aria-label="Fahrerleiste" id="raceSeg"><button type="button" data-rb="bottom">unten</button><button type="button" data-rb="top">oben</button><button type="button" data-rb="off">aus</button></div> <span class="help">die anderen Fahrer als Punkte mit Bild, ±400 m um dich, mit Vorsprung und Rückstand</span></div>
+      <div class="row"><label for="rCardsOn">Fahrerkarten dazu</label><input type="checkbox" id="rCardsOn"> <span class="help">die 5 nächsten Fahrer als Karte mit Bild, W/kg und Abstand</span></div>
+      <div class="row"><label for="ovMapRiv">Fahrer in der kleinen Karte</label><input type="checkbox" id="ovMapRiv"> <span class="help">aus: im Kartenfenster nur du, die Gegner nur in der großen Karte</span></div>
+      <div class="row"><label>Fahrer auf der Karte</label><div class="seg" role="group" aria-label="Fahrer auf der Karte" id="mapRiderSeg"><button type="button" data-mr="avatar">Punkt mit Bild</button><button type="button" data-mr="card">Spielkarte</button></div></div>
       <p class="help">Gilt überall: bei Video, Karte und Straßenfotos. Unterwegs stellst du die Gegner vor dem Losfahren in „Fahrt vorbereiten“ ein.</p>
     </section>
     <section>
@@ -1076,7 +1083,7 @@ body.sideWk #ovMap, body.sideWk #ovProf, body.sideWk #vtabs{display:none!importa
 </dialog>
 <dialog id="partDlg" style="width:min(980px, calc(100% - 32px))">
   <div class="dlg" style="gap:10px">
-    <div class="row" style="justify-content:space-between"><h2 id="ptTitle">Teilstrecke wählen</h2><button type="button" id="ptClose">Abbrechen</button></div>
+    <div class="row" style="justify-content:space-between"><h2 id="ptTitle">Teilstrecke wählen</h2><button type="button" id="ptClose">◂ Zurück</button></div>
     <div class="row" id="ptNameRow" hidden><label for="ptName">Name</label><input type="text" id="ptName" maxlength="80" style="flex:1;font-size:16px"></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px">
       <canvas id="ptMap" style="width:100%;height:260px;background:#12181c;border-radius:10px"></canvas>
@@ -1463,7 +1470,7 @@ const settings = Object.assign({mass:80, ring:40, realCog:14, diff:50, cadSpeed:
 const OV_DEFAULT = {values:{x:.71,y:.02,w:.27,h:.56,on:true}, map:{x:.71,y:.6,w:.27,h:.37,on:true}, prof:{x:.02,y:.74,w:.67,h:.23,on:true}, rank:{x:.02,y:.09,w:.2,h:.3,on:false}};
 const disp = Object.assign({svFade:0.8, svHold:1, svGap:'map', svGapM:150, svFit:'cover', phOn:true, phDur:8, phLead:30, phNear:200, phMode:'fill', pipProf:true, pWin:0, pTall:0, pEx:3, mapStyle:'sat', mapEx:1.5, sideLeft:false, fit:'contain', ovA:0.7, ov:JSON.parse(JSON.stringify(OV_DEFAULT))}, store.get('disp', {}));
 for (const k in OV_DEFAULT) if (!disp.ov[k]) disp.ov[k] = Object.assign({}, OV_DEFAULT[k]);
-disp.pTall = +disp.pTall || 0; if (disp.mapRider === 'pin') disp.mapRider = 'avatar';
+disp.pTall = +disp.pTall || 0; if (disp.mapRider === 'pin' || disp.mapRider === 'comic') disp.mapRider = 'avatar'; if (disp.mapRider === 'top' || disp.mapRider === 'arrow') disp.mapRider = 'card'; disp.figStyle = 'dot'; // weniger Varianten (v58)
 let started = false, stopped = false;
 const DEFAULT_KEYS = {up:['ArrowUp','PageUp'], down:['ArrowDown','PageDown']};
 let keymap = Object.assign({}, DEFAULT_KEYS, store.get('keys', {}));
@@ -1634,10 +1641,10 @@ function applyPanels(){
   // Leiste oben rechts und Bild-Umschalter oben links freihalten: Fenster, die darunter lägen, beginnen erst darunter
   const st = $('stage').getBoundingClientRect(), keep = [];
   if (st.width && st.height) for (const id of ['tbx', 'vtabs']){ const e = $(id); if (!e || e.hidden || !e.offsetHeight) continue;
-    if (id === 'tbx' && !e.classList.contains('min')){ if (applyPanels.tb) keep.push(applyPanels.tb); continue; } // ausgeklappt: Platz der eingeklappten Leiste freihalten, Fenster springen nicht
     const r = e.getBoundingClientRect(), k = {l:(r.left - st.left)/st.width, r:(r.right - st.left)/st.width, b:(r.bottom - st.top + 6)/st.height};
     if (id === 'tbx') applyPanels.tb = k; keep.push(k); }
-  let rb = null; if ($('stage').classList.contains('hasRace') && st.width){ const r = $('raceBar').getBoundingClientRect(), top = r.top - (disp.rCards === false ? 0 : 92) - 6; rb = {l: (r.left - st.left)/st.width, r: (r.right - st.left)/st.width, t: (top - st.top)/st.height}; }
+  if ($('stage').classList.contains('hasRace') && disp.raceBarPos === 'top' && st.width){ const r = $('raceBar').getBoundingClientRect(), bot = r.bottom + (disp.rCards === false ? 0 : 92) + 6; keep.push({l: (r.left - st.left)/st.width, r: (r.right - st.left)/st.width, b: (bot - st.top)/st.height}); }
+  let rb = null; if ($('stage').classList.contains('hasRace') && disp.raceBarPos !== 'top' && st.width){ const r = $('raceBar').getBoundingClientRect(), top = r.top - (disp.rCards === false ? 0 : 92) - 6; rb = {l: (r.left - st.left)/st.width, r: (r.right - st.left)/st.width, t: (top - st.top)/st.height}; }
   for (const el of document.querySelectorAll('.ovp')){ const c0 = disp.ov[el.dataset.p] || OV_DEFAULT[el.dataset.p], c = Object.assign({}, c0);
     for (const k of keep) if (c.x < k.r && c.x + c.w > k.l && c.y < k.b){ c.y = k.b; c.h = Math.max(0.08, Math.min(c.h, 0.98 - c.y)); } // unter die Leiste schieben, Größe behalten
     if (rb && c.x < rb.r && c.x + c.w > rb.l && c.y + c.h > rb.t){ if (c.y < rb.t - 0.1) c.h = rb.t - c.y; else c.y = Math.max(0.02, rb.t - c.h); } // Fahrerleiste unten frei lassen
@@ -3161,7 +3168,7 @@ function coLayout(mp){ // Bilder/Karten um ihre Punkte verteilen, ohne Überlapp
     co.call.style.left = (best[0] - w/2) + 'px'; co.call.style.top = (best[1] - h/2) + 'px';
     const len = Math.hypot(best[0], best[1]); co.line.style.width = Math.max(0, len - Math.min(w, h)/2) + 'px'; co.line.style.transform = `rotate(${Math.atan2(best[1], best[0])}rad)`; } }
 function syncMarkers(mp){
-  const ml = window.maplibregl, st = disp.mapRider || 'avatar', want = [{id:'me', name:'Ich', j:myJersey(), d:dist, ph:myPhase(), mv:meMoving()}].concat(rivals.map((r,k) => ({id:r.id, name:r.name, j:jerseyOf(r), d:rivalDist(r, elapsed), ph:rivalPhase(r,k), mv:rivalMoving(r)})));
+  const ml = window.maplibregl, st = disp.mapRider || 'avatar', want = [{id:'me', name:'Ich', j:myJersey(), d:dist, ph:myPhase(), mv:meMoving()}].concat((mp === maps.ov && !disp.ovMapRiv ? [] : rivals).map((r,k) => ({id:r.id, name:r.name, j:jerseyOf(r), d:rivalDist(r, elapsed), ph:rivalPhase(r,k), mv:rivalMoving(r)})));
   const kOf = w => w.id + '|' + w.j.c + (w.j.ghost ? 'g' : '') + '|' + st + (disp.mapLbl !== false ? 'L' : '');
   const keep = new Set(want.map(kOf));
   for (const [k, m] of mp.markers) if (!keep.has(k)){ m.remove(); mp.markers.delete(k); }
@@ -4719,7 +4726,7 @@ return {QRCode:R("./index"),L:R("./QRErrorCorrectLevel")};})();
 // ============ Handy als Fernbedienung (PeerJS, direkt über WLAN) ============
 const PH = {peer:null, conns:new Set(), id: store.get('remoteId', null), lib:null, state:'aus', lastWk:null};
 if (!PH.id){ PH.id = 'rideeurope-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join(''); store.set('remoteId', PH.id); }
-const PH_VER = '56';
+const PH_VER = '58';
 $('mVer').textContent = `Version ${PH_VER}`; $('hVer').textContent = `Version ${PH_VER}`;
 const phUrl = () => (store.get('remoteUrl', null) || (location.protocol === 'https:' ? location.origin + location.pathname.replace(/[^/]*$/, '') + 'fernbedienung.html' : 'https://rideeurope.peterspitznagel65.workers.dev/fernbedienung.html')) + '?v=' + PH_VER; // online: eigene Adresse; ?v= holt immer die neue Handy-Seite
 function loadPeerLib(){
@@ -5129,6 +5136,17 @@ $('pane-anzeige').append($('display').querySelector('form'));
   const h2 = document.createElement('h3'); h2.textContent = 'Was der Trainer gerade einstellt'; box.append(h2, dif.querySelector('.trainer'));
   $('pane-trainer').append(box); }
 $('pane-rad').append($('keys').querySelector('form'));
+// Zurück-Knöpfe: überall gleich aussehend, Kopfzeile bleibt beim Blättern oben stehen
+(function backBtns(){ for (const b of document.querySelectorAll('dialog button')) if (/^◂ Zurück/.test(b.textContent.trim())) b.classList.add('backBtn');
+  for (const d of document.querySelectorAll('dialog')){ const b = d.querySelector('button.backBtn'); if (!b) continue; const h = b.closest('.row, h2'); if (!h || !h.querySelector('h2, h2 *') && h.tagName !== 'H2') continue;
+    const head = h.tagName === 'H2' ? h : h; head.classList.add('dlgHead'); } })();
+// Selten Gebrauchtes je Reiter hinter „Weitere Optionen“
+(function moreOpts(){ const MORE = {'pane-anzeige': ['Höhenprofil', 'Dein Radfahrer', 'Bilder unterwegs', 'Straßenfoto-Fahrt', 'Mini-Fenster'], 'pane-trainer': ['Realitäts-Check', 'Was der Trainer gerade einstellt']};
+  for (const [pid, heads] of Object.entries(MORE)){ const pane = $(pid); if (!pane) continue; const det = document.createElement('details'); det.className = 'moreOpts'; det.innerHTML = '<summary>Weitere Optionen</summary><div class="moreIn"></div>';
+    const hs = [...pane.querySelectorAll('h3')].filter(h => heads.some(t => h.textContent.trim().startsWith(t)));
+    for (const h of hs){ const sec = h.closest('section'); if (sec && pane.contains(sec)) det.lastChild.append(sec); else { // ohne Abschnitt: Überschrift bis zur nächsten Überschrift mitnehmen
+        const part = [h]; let n = h.nextElementSibling; while (n && n.tagName !== 'H3' && !n.querySelector('h3')){ part.push(n); n = n.nextElementSibling; } det.lastChild.append(...part); } }
+    if (det.lastChild.children.length){ const host = pane.querySelector('form') || pane; host.append(det); } } })();
 $('rulesForm').insertBefore($('ruleStart').closest('section'), $('autoSec'));
 function showTab(t){ setDlg.dataset.tab = t; for (const p of setDlg.querySelectorAll('.pane')) p.hidden = p.id !== 'pane-' + t; for (const b of $('setTabs').children) b.setAttribute('aria-pressed', b.dataset.tab === t); }
 function syncBtPane(){ $('btBtn2').textContent = BT.dev ? 'Trennen' : 'Trainer verbinden'; $('btMsg2').textContent = $('btMsg').textContent; }
@@ -5143,7 +5161,7 @@ $('setPreview').onclick = () => { prevFrom = ''; prevHome = !$('home').hidden; s
 function startPreview(){ $('home').hidden = true; $('prevBar').hidden = false; $('prevClose').textContent = prevFrom === 'ride' ? '◂ Zurück zur Fahrt-Vorbereitung' : '◂ Vorschau schließen';
   prevHid = ['startCard', 'finish', 'wkAskDlg'].filter(id => $(id) && !$(id).hidden && $(id).tagName !== 'DIALOG'); for (const id of prevHid) $(id).hidden = true; document.body.classList.add('previewing'); setTimeout(() => valEnsure(true), 80); document.body.classList.toggle('noGeo', !(route && route.geo));
   try { setLayout(layout); applyPanels(); } catch(e){} requestAnimationFrame(resize); };
-function dispSnap(){ return {tiles: tileIds.slice(), ov: JSON.parse(JSON.stringify(disp.ov || {})), ovA: disp.ovA, ovHide: !!disp.ovHide}; }
+function dispSnap(){ return {tiles: tileIds.slice(), ov: JSON.parse(JSON.stringify(disp.ov || {})), ovA: disp.ovA, ovHide: !!disp.ovHide, race: raceMode(), rCards: disp.rCards !== false}; }
 $('prevSave').onclick = () => { const n = $('prevName').value.trim().slice(0,30); if (!n){ $('prevName').focus(); toast('Bitte erst einen Namen eingeben'); return; }
   const p = store.get('profiles', {}); const had = !!p[n]; p[n] = dispSnap(); store.set('profiles', p); $('prevName').value = ''; toast(had ? `Profil „${n}“ überschrieben` : `Profil „${n}“ gespeichert: Werte und Fenster`); };
 $('prevClose').onclick = () => { $('prevBar').hidden = true; for (const id of prevHid) $(id).hidden = false; prevHid = []; document.body.classList.remove('previewing', 'noGeo'); if (prevFrom === 'ride'){ prevFrom = ''; requestAnimationFrame(resize); openRide(RD.e, true); $('rdView').value = 'last'; RD.snap = dispSnap(); return; }
@@ -5952,12 +5970,19 @@ $('svFade').oninput = () => { disp.svFade = +$('svFade').value; store.set('disp'
 $('svHold').oninput = () => { disp.svHold = +$('svHold').value; store.set('disp', disp); fillSvOpts(); };
 $('svQN').onclick = () => { disp.svHQ = false; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
 $('svQH').onclick = () => { disp.svHQ = true; store.set('disp', disp); SV.key = null; if (viewSub === 'street') svStart(); fillSvOpts(); };
-function fillSvOpts(){ for (const b of $('svBackSeg').children) b.setAttribute('aria-pressed', b.dataset.b === (disp.svBack || 'fallback')); for (const b of $('svSrcSeg').children) b.setAttribute('aria-pressed', b.dataset.src === (disp.svSrc || 'pano')); try { restFill(); restPosFill(); } catch(e){} for (const b of $('mapRiderSeg').children) b.setAttribute('aria-pressed', b.dataset.mr === (disp.mapRider || 'avatar')); $('mapLbl').checked = disp.mapLbl !== false; $('raceBarOn').checked = disp.raceBar !== false; $('rCardsOn').checked = disp.rCards !== false;  $('svHorizon').value = disp.svHorizon || 0; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon || 0) + ' %'; $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
+function fillSvOpts(){ for (const b of $('svBackSeg').children) b.setAttribute('aria-pressed', b.dataset.b === (disp.svBack || 'fallback')); for (const b of $('svSrcSeg').children) b.setAttribute('aria-pressed', b.dataset.src === (disp.svSrc || 'pano')); try { restFill(); restPosFill(); } catch(e){} for (const b of $('mapRiderSeg').children) b.setAttribute('aria-pressed', b.dataset.mr === (disp.mapRider || 'avatar')); $('mapLbl').checked = disp.mapLbl !== false; raceSegFill(); $('ovMapRiv').checked = !!disp.ovMapRiv; $('rCardsOn').checked = disp.rCards !== false;  $('svHorizon').value = disp.svHorizon || 0; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon || 0) + ' %'; $('svOne1').setAttribute('aria-pressed', disp.svOne !== false); $('svOne0').setAttribute('aria-pressed', disp.svOne === false); $('svQN').setAttribute('aria-pressed', !disp.svHQ); $('svQH').setAttribute('aria-pressed', !!disp.svHQ); $('svFade').value = disp.svFade; $('svFadeV').textContent = disp.svFade ? fmt(disp.svFade,1) + ' s' : 'aus'; $('svHold').value = disp.svHold; $('svHoldV').textContent = disp.svHold ? fmt(disp.svHold,1) + ' s' : 'so kurz wie möglich'; $('svBlockInfo').textContent = svBlock.size ? `${svBlock.size} Aufnahmefahrten ausgeblendet.` : 'Keine Aufnahmen ausgeblendet.'; $('svUnblock').disabled = !svBlock.size; $('svGapMap').setAttribute('aria-pressed', disp.svGap !== 'hold'); $('svGapHold').setAttribute('aria-pressed', disp.svGap === 'hold'); $('svGapM').value = disp.svGapM; $('svGapMV').textContent = disp.svGapM + ' m ohne Foto'; $('svCover').setAttribute('aria-pressed', disp.svFit !== 'contain'); $('svContain').setAttribute('aria-pressed', disp.svFit === 'contain'); }
 $('mapRiderSeg').addEventListener('click', e => { const b = e.target.closest('[data-mr]'); if (!b) return; disp.mapRider = b.dataset.mr; store.set('disp', disp); fillSvOpts(); });
 $('svHorizon').oninput = () => { disp.svHorizon = +$('svHorizon').value; $('svHorizonV').textContent = (disp.svHorizon > 0 ? 'tiefer ' : disp.svHorizon < 0 ? 'höher ' : '') + Math.abs(disp.svHorizon) + ' %'; store.set('disp', disp); };
 
-$('raceBarOn').onchange = () => { disp.raceBar = $('raceBarOn').checked; store.set('disp', disp); };
-$('rCardsOn').onchange = () => { disp.rCards = $('rCardsOn').checked; store.set('disp', disp); };
+function raceMode(){ return disp.raceBar === false ? 'off' : disp.raceBarPos === 'top' ? 'top' : 'bottom'; }
+function raceSet(m){ disp.raceBar = m !== 'off'; if (m !== 'off') disp.raceBarPos = m; store.set('disp', disp); $('stage').classList.toggle('raceTop', disp.raceBarPos === 'top'); raceSegFill(); raceT = 0; try { raceBarDraw(); applyPanels(); } catch(e){} }
+function raceSegFill(){ const m = raceMode(); for (const seg of [$('raceSeg'), $('mRace')]) if (seg) for (const b of seg.children) b.setAttribute('aria-pressed', b.dataset.rb === m);
+  if ($('mRc')) for (const b of $('mRc').children) b.setAttribute('aria-pressed', (b.dataset.rc === 'on') === (disp.rCards !== false)); }
+for (const id of ['raceSeg', 'mRace']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-rb]'); if (b) raceSet(b.dataset.rb); });
+$('mRc').addEventListener('click', e => { const b = e.target.closest('[data-rc]'); if (!b) return; disp.rCards = b.dataset.rc === 'on'; $('rCardsOn').checked = disp.rCards; store.set('disp', disp); raceSegFill(); raceT = 0; try { raceBarDraw(); applyPanels(); } catch(e){} });
+$('ovMapRiv').onchange = () => { disp.ovMapRiv = $('ovMapRiv').checked; store.set('disp', disp); };
+$('stage').classList.toggle('raceTop', disp.raceBarPos === 'top');
+$('rCardsOn').onchange = () => { disp.rCards = $('rCardsOn').checked; store.set('disp', disp); raceSegFill(); };
 $('mapLbl').onchange = () => { disp.mapLbl = $('mapLbl').checked; store.set('disp', disp); };
 $('svSrcSeg').addEventListener('click', e => { const b = e.target.closest('[data-src]'); if (!b) return; disp.svSrc = b.dataset.src; store.set('disp', disp); fillSvOpts(); SV.key = null; SV.cur = null; if (viewSub === 'street' && bigGeo()) svStart(); toast(b.textContent); });
 $('svBackSeg').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; disp.svBack = b.dataset.b; store.set('disp', disp); fillSvOpts(); });
@@ -6008,12 +6033,9 @@ function confirmAll(){ const b = $('mgrAll'); if (b.dataset.sure){ delete b.data
 for (const dd of document.querySelectorAll('.dd')) dd.firstElementChild.addEventListener('click', e => { e.stopPropagation(); const o = !dd.classList.contains('open'); for (const x of document.querySelectorAll('.dd')) x.classList.remove('open'); dd.classList.toggle('open', o); $('tbx').classList.toggle('open', o); if (o) fillViewMenu(); });
 document.addEventListener('click', e => { if (e.isTrusted && !e.target.closest('.dd')){ for (const x of document.querySelectorAll('.dd')) x.classList.remove('open'); $('tbx').classList.remove('open'); } });
 for (const id of ['tbx']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
-$('xHome').onclick = () => showHome();
 $('xPause').onclick = () => { if (started && !finished) togglePause(); else if (!$('startCard').hidden) countdown(); };
 $('xQuit').onclick = () => $('quitBtn').click();
-function tbFold(min){ $('tbx').classList.toggle('min', min); if (min) for (const d of document.querySelectorAll('.tbx .dd.open')) d.classList.remove('open'); }
-// (Menü-Knopf öffnet jetzt die Startseite, siehe oben)
-$('xFold').onclick = () => tbFold(true);
+function tbFold(){ for (const d of document.querySelectorAll('.tbx .dd.open')) d.classList.remove('open'); }
 $('xClose').onclick = () => {
   const running = started && !finished && dist > 20;
   $('closeText').innerHTML = running ? `Deine Fahrt läuft noch (${fmt(dist/1000,2)} km). Willst du sie vorher speichern, klick auf <b>Erst Fahrt beenden …</b>.` : 'Der Trainer wird getrennt und das Fenster geschlossen. Deine Einstellungen, Strecken und Fahrten bleiben gespeichert.';
@@ -6035,7 +6057,8 @@ $('closeGo').onclick = async () => {
 $('xBt').onclick = () => $('btBtn').click();
 $('xPhone').onclick = () => $('phoneBtn').click();
 $('xSet').onclick = () => $('openSettings').click();
-$('mRoute').onclick = () => { libFrom = ''; openLib(); }; $('mRivals').onclick = () => $('openRivals').click(); $('mTest').onclick = () => $('testBtn').click(); $('mRestart').onclick = () => $('restart').click();
+document.querySelector('#ddMore .ddm').addEventListener('click', e => { if (e.target.closest('button')) tbFold(); });
+$('mTest').onclick = () => $('testBtn').click(); $('mRestart').onclick = () => $('restart').click();
 $('mHide').onclick = () => toggleOvHide(); $('mArr').onclick = () => arrangeOv();
 $('mPip').onclick = () => $('pipBtn').click(); $('mFs').onclick = () => $('fs').click();
 $('mN').onclick = e => { const b = e.target.closest('[data-n]'); if (b){ const t = document.querySelector(`#dCount [data-n="${b.dataset.n}"]`); if (t) t.click(); fillViewMenu(); } };
@@ -6049,14 +6072,16 @@ function profAll(){ return Object.assign({}, BUILTIN, store.get('profiles', {}))
 function profApply(name){ const pr = profAll()[name]; if (!pr) return;
   if (pr.ov){ if (pr.ovA != null){ disp.ovA = pr.ovA; } viewApply(Object.assign({name}, pr, {tiles: (pr.tiles || []).filter(id => VALUES[id])})); lastTileN = tileIds.length; }
   else { tileIds = (pr.tiles || pr).filter(id => VALUES[id]); store.set('tiles', tileIds); renderTiles(); setTimeout(() => { try { valEnsure(); } catch(e){} }, 0); toast(`Profil „${name}“`); } }
-function viewSnap(name){ return {name, ov: JSON.parse(JSON.stringify(disp.ov)), ovHide: !!disp.ovHide, tiles: tileIds.slice()}; }
+function viewSnap(name){ return {name, ov: JSON.parse(JSON.stringify(disp.ov)), ovHide: !!disp.ovHide, tiles: tileIds.slice(), race: raceMode(), rCards: disp.rCards !== false}; }
 function viewApply(v){ disp.ov = Object.assign(JSON.parse(JSON.stringify(OV_DEFAULT)), JSON.parse(JSON.stringify(v.ov || {}))); disp.ovHide = !!v.ovHide; store.set('disp', disp);
   if (v.tiles && v.tiles.length){ tileIds = v.tiles.filter(id => VALUES[id]); store.set('tiles', tileIds); renderTiles(); }
+  if (v.race){ disp.rCards = v.rCards !== false; try { $('rCardsOn').checked = disp.rCards; raceSet(v.race); } catch(e){} }
   applyPanels(); applyOvHide(); placeBlocks(); requestAnimationFrame(resize); toast(`Profil „${v.name}“`); }
 function viewReset(){ disp.ovHide = false; for (const k in OV_DEFAULT) disp.ov[k] = Object.assign({}, OV_DEFAULT[k]); store.set('disp', disp); applyPanels(); applyOvHide(); arrangeOv(); }
 function fillViewMenu(){
   for (const b of $('mN').children) b.setAttribute('aria-pressed', +b.dataset.n === tileIds.length);
   for (const b of $('mWin').children) b.setAttribute('aria-pressed', !!(disp.ov[b.dataset.w] && disp.ov[b.dataset.w].on));
+  try { raceSegFill(); } catch(e){}
   $('mHide').firstChild.textContent = disp.ovHide ? 'Alle Fenster einblenden ' : 'Alle Fenster ausblenden ';
   const box = $('mViews'); box.innerHTML = ''; const own = store.get('profiles', {}), vs = Object.keys(profAll()).map(n => ({name: n, own: !!own[n]}));
   if (!vs.length){ const p = document.createElement('div'); p.className = 'help'; p.style.margin = '2px 10px'; p.textContent = 'Noch keine gespeichert.'; box.append(p); }

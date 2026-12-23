@@ -77,7 +77,7 @@ header .logo{font-weight:800;font-size:14px;white-space:nowrap} header .logo spa
 <body>
 <div id="app">
 <header>
-  <div class="logo">RIDE <span>EUROPE</span> <small id="ver">Handy v56</small></div>
+  <div class="logo">RIDE <span>EUROPE</span> <small id="ver">Handy v58</small></div>
   <div id="st"><i></i><span id="stT">Verbinde …</span></div>
   <button id="bStart" hidden>Start</button><button id="bPause" hidden>Pause</button>
   <button id="bSet" aria-label="Einstellungen am Handy">⚙</button><button id="bFull" aria-label="Bild maximieren">⛶</button>
@@ -130,7 +130,7 @@ header .logo{font-weight:800;font-size:14px;white-space:nowrap} header .logo spa
 </div>
 <script>
 const $ = id => document.getElementById(id);
-const VER = '56';
+const VER = '58';
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
 let target = (location.hash.match(/rideeurope-[a-z0-9]+/) || [])[0] || null;
 try { if (target) localStorage.setItem('re-target', target); else target = localStorage.getItem('re-target'); } catch(e){}
